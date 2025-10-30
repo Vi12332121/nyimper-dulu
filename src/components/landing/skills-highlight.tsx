@@ -25,13 +25,6 @@ const SkillsHighlight = () => {
                         <p className="font-body text-neutral dark:text-gray-400 text-sm">Bangun kerjasama tim dan pimpin 'suku' digitalmu menuju kesuksesan.</p>
                     </div>
                 </div>
-                <div className="mt-12 flex justify-center">
-                    <Button asChild>
-                        <Link href="/events">
-                            Lihat Jadwal Event
-                        </Link>
-                    </Button>
-                </div>
             </div>
         </section>
     );
