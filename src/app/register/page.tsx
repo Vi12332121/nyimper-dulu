@@ -1,0 +1,233 @@
+'use client';
+
+import React from 'react';
+import Header from '@/components/landing/header';
+import Footer from '@/components/landing/footer';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@/components/ui/button';
+
+const ProgressStep = ({
+  step,
+  title,
+  isActive,
+  isLast = false,
+}: {
+  step: number;
+  title: string;
+  isActive: boolean;
+  isLast?: boolean;
+}) => {
+  return (
+    <>
+      <div className="flex flex-col items-center relative">
+        <div
+          className={`w-10 h-10 rounded-full flex items-center justify-center font-display font-bold text-lg ${
+            isActive
+              ? 'bg-primary text-white'
+              : 'bg-gray-200 dark:bg-gray-700 text-neutral dark:text-gray-400'
+          }`}
+        >
+          {step}
+        </div>
+        <p
+          className={`text-xs mt-2 absolute top-10 whitespace-nowrap ${
+            isActive
+              ? 'font-bold text-primary dark:text-white'
+              : 'font-medium text-neutral dark:text-gray-400'
+          }`}
+        >
+          {title}
+        </p>
+      </div>
+      {!isLast && (
+        <div
+          className={`flex-auto border-t-2 mx-4 ${
+            isActive ? 'border-primary' : 'border-gray-200 dark:border-gray-700'
+          }`}
+        ></div>
+      )}
+    </>
+  );
+};
+
+const StudentInfoForm = () => {
+  return (
+    <div className="p-8 bg-white dark:bg-primary/5 rounded-xl shadow-sm">
+      <h2 className="font-display text-2xl font-bold text-primary dark:text-white mb-6">
+        1. Informasi Siswa &amp; Orang Tua
+      </h2>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <Label
+            className="block text-sm font-bold text-primary dark:text-gray-300 mb-2"
+            htmlFor="student-name"
+          >
+            Nama Lengkap Siswa
+          </Label>
+          <Input
+            id="student-name"
+            name="student-name"
+            placeholder="Contoh: Budi Santoso"
+            type="text"
+          />
+        </div>
+        <div>
+          <Label
+            className="block text-sm font-bold text-primary dark:text-gray-300 mb-2"
+            htmlFor="student-dob"
+          >
+            Tanggal Lahir Siswa
+          </Label>
+          <Input id="student-dob" name="student-dob" type="date" />
+        </div>
+        <div>
+          <Label
+            className="block text-sm font-bold text-primary dark:text-gray-300 mb-2"
+            htmlFor="parent-name"
+          >
+            Nama Orang Tua/Wali
+          </Label>
+          <Input
+            id="parent-name"
+            name="parent-name"
+            placeholder="Contoh: Siti Aminah"
+            type="text"
+          />
+        </div>
+        <div>
+          <Label
+            className="block text-sm font-bold text-primary dark:text-gray-300 mb-2"
+            htmlFor="parent-email"
+          >
+            Email Orang Tua/Wali
+          </Label>
+          <Input
+            id="parent-email"
+            name="parent-email"
+            placeholder="email@contoh.com"
+            type="email"
+          />
+        </div>
+        <div className="md:col-span-2">
+          <Label
+            className="block text-sm font-bold text-primary dark:text-gray-300 mb-2"
+            htmlFor="parent-phone"
+          >
+            Nomor Telepon
+          </Label>
+          <Input
+            id="parent-phone"
+            name="parent-phone"
+            placeholder="081234567890"
+            type="tel"
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const SoftSkillsForm = () => {
+    const skills = ["Kepemimpinan", "Kerja Tim", "Berpikir Kritis", "Kreativitas", "Komunikasi"];
+    return (
+        <div className="p-8 bg-white dark:bg-primary/5 rounded-xl shadow-sm">
+            <h3 className="font-display text-xl font-bold text-primary dark:text-white mb-1">Minat Soft Skill (Opsional)</h3>
+            <p className="text-sm text-neutral dark:text-gray-400 mb-4">Pilih hingga 2 area yang paling diminati anak Anda.</p>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                {skills.map(skill => (
+                    <Label key={skill} className="flex items-center gap-3 p-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg cursor-pointer has-[:checked]:border-accent-2 has-[:checked]:bg-accent-2/10">
+                        <Checkbox className="rounded text-accent-2 focus:ring-accent-2/50" />
+                        <span className="font-medium text-neutral dark:text-gray-300">{skill}</span>
+                    </Label>
+                ))}
+            </div>
+      </div>
+    )
+}
+
+const OrderSummary = () => {
+    return (
+        <div className="sticky top-28 bg-white dark:bg-primary/5 p-8 rounded-xl shadow-sm">
+            <h3 className="font-display text-xl font-bold text-primary dark:text-white mb-6">Ringkasan Pendaftaran</h3>
+            <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                    <span className="font-bold text-neutral dark:text-gray-300">Camp Pilihan:</span>
+                </div>
+                <div className="flex items-start gap-4 p-4 border rounded-lg bg-background-light dark:bg-background-dark dark:border-gray-700">
+                    <span className="material-symbols-outlined text-3xl text-accent-1 mt-1">code</span>
+                    <div>
+                        <p className="font-display font-bold text-primary dark:text-white">AI &amp; Machine Learning</p>
+                        <p className="text-sm text-neutral dark:text-gray-400">14-28 Juli 2024</p>
+                    </div>
+                </div>
+            </div>
+            <div className="border-t my-6 border-gray-200 dark:border-gray-700"></div>
+            <div className="space-y-2">
+                <div className="flex justify-between">
+                    <span className="text-neutral dark:text-gray-400">Biaya Camp</span>
+                    <span className="font-medium text-neutral dark:text-gray-300">Rp 2.500.000</span>
+                </div>
+                <div className="flex justify-between">
+                    <span className="text-neutral dark:text-gray-400">Biaya Pendaftaran</span>
+                    <span className="font-medium text-neutral dark:text-gray-300">Rp 150.000</span>
+                </div>
+            </div>
+            <div className="border-t my-6 border-gray-200 dark:border-gray-700"></div>
+            <div className="flex justify-between items-center mb-6">
+                <span className="text-lg font-bold text-primary dark:text-white">Total</span>
+                <span className="text-2xl font-extrabold text-primary dark:text-white">Rp 2.650.000</span>
+            </div>
+            <div className="mt-4">
+                <div className="flex items-start gap-3">
+                    <Checkbox id="terms" className="mt-1 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary/50" />
+                    <label className="text-xs text-neutral dark:text-gray-400" htmlFor="terms">Saya telah membaca dan menyetujui <a className="font-bold text-primary dark:text-accent-1 hover:underline" href="#">Syarat &amp; Ketentuan</a> yang berlaku.</label>
+                </div>
+            </div>
+            <Button className="mt-6 w-full h-12 px-6 bg-accent-1 text-primary text-base font-bold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed">
+                Lanjut ke Pembayaran
+            </Button>
+        </div>
+    )
+}
+
+export default function RegistrationPage() {
+  return (
+    <div className="flex flex-col min-h-screen">
+      <Header />
+      <main className="flex-1 py-16 md:py-24">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h1 className="font-display text-primary dark:text-white text-4xl md:text-5xl font-extrabold leading-tight tracking-tighter">
+              Pendaftaran Camp
+            </h1>
+            <p className="font-body text-neutral dark:text-gray-300 text-lg md:text-xl max-w-2xl mx-auto mt-4">
+              Selesaikan pendaftaran dalam beberapa langkah mudah untuk
+              mengamankan tempat anak Anda.
+            </p>
+          </div>
+          <div className="mb-12">
+            <div className="flex items-center">
+              <ProgressStep step={1} title="Info Siswa" isActive={true} />
+              <ProgressStep step={2} title="Pembayaran" isActive={false} />
+              <ProgressStep step={3} title="Konfirmasi" isActive={false} isLast={true} />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+            <div className="lg:col-span-2">
+              <form className="space-y-8">
+                <StudentInfoForm />
+                <SoftSkillsForm />
+              </form>
+            </div>
+            <div className="lg:col-span-1">
+                <OrderSummary />
+            </div>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}

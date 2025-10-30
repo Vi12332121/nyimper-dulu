@@ -14,8 +14,10 @@ const Header = () => {
                         <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="/events">Events</Link>
                         <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="/#contact">Contact</Link>
                     </nav>
-                    <Button className="hidden md:flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-5 bg-primary text-white text-sm font-bold leading-normal tracking-wide hover:bg-opacity-90 transition-colors">
-                        <span className="truncate">Daftar Sekarang</span>
+                    <Button asChild className="hidden md:flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-5 bg-primary text-white text-sm font-bold leading-normal tracking-wide hover:bg-opacity-90 transition-colors">
+                        <Link href="/register">
+                            <span className="truncate">Daftar Sekarang</span>
+                        </Link>
                     </Button>
                     <div className="md:hidden">
                         <button className="text-neutral dark:text-white">
