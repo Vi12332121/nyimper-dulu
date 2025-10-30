@@ -19,11 +19,15 @@ const Hero = () => {
                             </Button>
                         </div>
                     </div>
-                    <div
-                        className="w-full aspect-square bg-center bg-no-repeat bg-cover rounded-xl"
-                        style={{ backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuAdM9ZtQseECbVcqft6IvVeBE6n8TqZc37nqU6amLVI0QbVlLtE23-rsbhgLPoVh2r01tLA24th9aYRQiBxS2VXO20YSHWe6vUic8qjsPWhKVoo0k2rzSQT_FG2_8Jp8wE3KuEJCs8cUi9arGSLUCmJ2lQU8WAAB6vrBTbW9JkeLC8jTKX1f2EXy6HSGYNpO4yRHJ7BTZjss44XPaZ4M3AtPsDKU5ZTS1rKor4fkBXdfDHVlGUyPgk1JJPYFTlVOpc8hA0pebM3bA_V")' }}
-                        data-ai-hint="abstract technological grid"
-                    ></div>
+                    <div className="relative w-full aspect-square rounded-xl overflow-hidden">
+                        <Image
+                            src="https://images.unsplash.com/photo-1580894732444-84cf4b449b82?q=80&w=1470&auto=format&fit=crop"
+                            alt="Kids learning to code"
+                            fill
+                            className="object-cover"
+                            data-ai-hint="kids learning code"
+                        />
+                    </div>
                 </div>
             </div>
         </section>
