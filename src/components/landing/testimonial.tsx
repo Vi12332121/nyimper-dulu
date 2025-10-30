@@ -17,9 +17,9 @@ const testimonials = [
   {
     image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCKe627EMwc9S9r5O54KhWXgGs8LQaQccc4MtWlALFzTMVIez_fIV_ibUSj9qn6nAVc_2hxdz5CFOVnFXG50OSVGWU9lu5T-WHC5t526_1t4VbYnSEYilA98MAf9FGN5CESyl58CkEvjk42-289eiR-UOekWoz3a-Vvttn8mp00RH9CSsCG-e2jt6k27G7WXT6ZUZqf5_2jNR1zALZOhSonqqC9r25jlzcoLc22_lR1G9miJBzm-Whzl0jKqhAgqJplNoL5yEWKLlD3",
     hint: "satisfied parent portrait",
-    quote: `"FutureSkillsCamp benar-benar membuka wawasan anak saya. Dia tidak hanya belajar coding, tetapi juga cara berpikir kritis dan berkolaborasi. Pengalaman yang luar biasa!"`,
+    quote: `"FutureSkillsCamp seperti perkemahan musim panas yang super canggih! Anak saya tidak hanya belajar coding, tetapi juga cara berpikir kritis dan bekerjasama. Pengalaman yang tak terlupakan!"`,
     author: "Sarah W.",
-    role: "Orang Tua Siswa",
+    role: "Orang Tua Camper",
   },
   {
     image: "https://picsum.photos/seed/101/96/96",
@@ -65,8 +65,8 @@ const Testimonial = () => {
 
     return (
         <section className="py-20 md:py-24 bg-white dark:bg-primary/5">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                <h2 className="font-display text-primary dark:text-white text-3xl md:text-4xl font-bold tracking-tight mb-12">Apa Kata Mereka</h2>
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h2 className="font-display text-primary dark:text-white text-3xl md:text-4xl font-bold tracking-tight mb-12">Cerita dari Api Unggun</h2>
                 <Carousel
                     plugins={[plugin.current]}
                     className="w-full max-w-2xl mx-auto"
@@ -79,7 +79,7 @@ const Testimonial = () => {
                                 <div className="p-1">
                                     <div className="flex flex-col items-center p-6">
                                         <Image
-                                            className="h-24 w-24 rounded-full mx-auto mb-4"
+                                            className="h-24 w-24 rounded-full mx-auto mb-4 object-cover"
                                             src={testimonial.image}
                                             alt={`Portrait of ${testimonial.author}`}
                                             width={96}

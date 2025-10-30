@@ -7,7 +7,7 @@ const Footer = () => {
             <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
                     <div>
-                        <h3 className="text-sm font-bold tracking-wider uppercase">Program</h3>
+                        <h3 className="text-sm font-bold tracking-wider uppercase">Program Camp</h3>
                         <ul className="mt-4 space-y-2">
                             <li><a className="text-base text-gray-300 hover:text-white" href="#">AI &amp; Robotics</a></li>
                             <li><a className="text-base text-gray-300 hover:text-white" href="#">Coding Camp</a></li>
@@ -18,7 +18,7 @@ const Footer = () => {
                         <h3 className="text-sm font-bold tracking-wider uppercase">Tentang</h3>
                         <ul className="mt-4 space-y-2">
                             <li><a className="text-base text-gray-300 hover:text-white" href="#">Tentang Kami</a></li>
-                            <li><a className="text-base text-gray-300 hover:text-white" href="#">Blog</a></li>
+                            <li><a className="text-base text-gray-300 hover:text-white" href="#">Cerita Camp</a></li>
                             <li><a className="text-base text-gray-300 hover:text-white" href="#">Karir</a></li>
                         </ul>
                     </div>
