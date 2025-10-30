@@ -7,4 +7,5 @@ export type ImagePlaceholder = {
   imageHint: string;
 };
 
-export const PlaceHolderImages: ImagePlaceholder[] = data.placeholderImages;
+// It seems there are no placeholder images in the new design.
+export const PlaceHolderImages: ImagePlaceholder[] = (data as any).placeholderImages || [];

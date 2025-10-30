@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'FutureSkills Camp',
-  description: 'Bridging the skills gap for the future of work.',
+  title: 'FutureSkillsCamp - Innovation Laboratory for Future Skills',
+  description: 'Sebuah laboratorium inovasi yang dirancang untuk membekali siswa SMP & SMA dengan keterampilan esensial untuk dunia masa depan.',
 };
 
 export default function RootLayout({
@@ -18,8 +18,9 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
       </head>
-      <body className="font-body antialiased">
+      <body>
         {children}
         <Toaster />
       </body>

@@ -3,20 +3,29 @@ import Logo from "../logo";
 import { Button } from "../ui/button";
 
 const Header = () => {
-  return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 max-w-screen-2xl items-center justify-between">
-        <Logo />
-        <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
-          <Link href="#about" className="transition-colors hover:text-foreground/80 text-foreground/60">About</Link>
-          <Link href="#skills" className="transition-colors hover:text-foreground/80 text-foreground/60">Skills</Link>
-          <Link href="#curriculum" className="transition-colors hover:text-foreground/80 text-foreground/60">Curriculum</Link>
-          <Link href="#instructors" className="transition-colors hover:text-foreground/80 text-foreground/60">Instructors</Link>
-        </nav>
-        <Button className="font-bold bg-accent text-accent-foreground hover:bg-accent/90">Register Now</Button>
-      </div>
-    </header>
-  );
+    return (
+        <header className="sticky top-0 z-50 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-sm">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex items-center justify-between h-20 border-b border-gray-200 dark:border-gray-700">
+                    <Logo />
+                    <nav className="hidden md:flex items-center gap-8">
+                        <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="#">Programs</Link>
+                        <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="#">About Us</Link>
+                        <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="#">Blog</Link>
+                        <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="#">Contact</Link>
+                    </nav>
+                    <Button className="hidden md:flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-5 bg-primary text-white text-sm font-bold leading-normal tracking-wide hover:bg-opacity-90 transition-colors">
+                        <span className="truncate">Daftar Sekarang</span>
+                    </Button>
+                    <div className="md:hidden">
+                        <button className="text-neutral dark:text-white">
+                            <span className="material-symbols-outlined">menu</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+    );
 };
 
 export default Header;

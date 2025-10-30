@@ -2,29 +2,11 @@ import { cn } from "@/lib/utils";
 
 const Logo = ({ className }: { className?: string }) => {
   return (
-    <div className={cn("flex items-center gap-2 text-xl font-bold font-headline text-primary", className)}>
-      <div className="flex h-8 w-8 items-end justify-end">
-        <svg
-          width="32"
-          height="32"
-          viewBox="0 0 32 32"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <path
-            d="M8 24H13.3333V18.6667H8V24ZM18.6667 18.6667H24V13.3333H18.6667V18.6667ZM13.3333 13.3333H18.6667V8H13.3333V13.3333Z"
-            className="fill-primary"
-          />
-           <path
-            d="M8 24V18.6667H13.3333M18.6667 18.6667V13.3333H13.3333M13.3333 13.3333V8H18.6667"
-            className="fill-accent"
-          />
+    <div className={cn("flex items-center gap-3", className)}>
+        <svg className="h-8 w-8 text-primary dark:text-white" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 4H12V12H4V4ZM14 4H20V8H14V4ZM14 10H20V20H14V10ZM4 14H12V20H4V14Z"></path>
         </svg>
-      </div>
-      <span className="text-foreground">
-        future<span className="font-extrabold text-accent">skills</span>camp
-      </span>
+        <h2 className="font-display text-xl font-bold tracking-tight text-primary dark:text-white">futureskill<span className="font-extrabold text-accent-1">skills</span>camp</h2>
     </div>
   );
 };
