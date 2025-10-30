@@ -1,6 +1,17 @@
 "use client";
 
+import * as React from "react"
 import Image from "next/image";
+import Autoplay from "embla-carousel-autoplay"
+
+import { Card, CardContent } from "@/components/ui/card"
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel"
 
 const testimonials = [
   {
@@ -48,30 +59,47 @@ const testimonials = [
 ];
 
 const Testimonial = () => {
+    const plugin = React.useRef(
+        Autoplay({ delay: 4000, stopOnInteraction: true })
+    )
+
     return (
         <section className="py-20 md:py-24 bg-white dark:bg-primary/5">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
                 <h2 className="font-display text-primary dark:text-white text-3xl md:text-4xl font-bold tracking-tight mb-12">Apa Kata Mereka</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-                    {testimonials.map((testimonial, index) => (
-                        <div key={index} className="flex flex-col items-center p-6 bg-background-light dark:bg-background-dark rounded-xl shadow-sm">
-                            <Image
-                                className="h-24 w-24 rounded-full mx-auto mb-4"
-                                src={testimonial.image}
-                                alt={`Portrait of ${testimonial.author}`}
-                                width={96}
-                                height={96}
-                                data-ai-hint={testimonial.hint}
-                            />
-                            <blockquote className="max-w-md mx-auto flex-grow flex flex-col justify-center">
-                                <p className="font-body text-lg italic text-neutral dark:text-gray-300">{testimonial.quote}</p>
-                                <footer className="mt-6">
-                                    <p className="font-body font-bold text-primary dark:text-white">{testimonial.author}, {testimonial.role}</p>
-                                </footer>
-                            </blockquote>
-                        </div>
-                    ))}
-                </div>
+                <Carousel
+                    plugins={[plugin.current]}
+                    className="w-full max-w-2xl mx-auto"
+                    onMouseEnter={plugin.current.stop}
+                    onMouseLeave={plugin.current.reset}
+                >
+                    <CarouselContent>
+                        {testimonials.map((testimonial, index) => (
+                            <CarouselItem key={index}>
+                                <div className="p-1">
+                                    <div className="flex flex-col items-center p-6">
+                                        <Image
+                                            className="h-24 w-24 rounded-full mx-auto mb-4"
+                                            src={testimonial.image}
+                                            alt={`Portrait of ${testimonial.author}`}
+                                            width={96}
+                                            height={96}
+                                            data-ai-hint={testimonial.hint}
+                                        />
+                                        <blockquote className="max-w-md mx-auto flex-grow flex flex-col justify-center">
+                                            <p className="font-body text-lg italic text-neutral dark:text-gray-300">{testimonial.quote}</p>
+                                            <footer className="mt-6">
+                                                <p className="font-body font-bold text-primary dark:text-white">{testimonial.author}, {testimonial.role}</p>
+                                            </footer>
+                                        </blockquote>
+                                    </div>
+                                </div>
+                            </CarouselItem>
+                        ))}
+                    </CarouselContent>
+                    <CarouselPrevious />
+                    <CarouselNext />
+                </Carousel>
             </div>
         </section>
     );
