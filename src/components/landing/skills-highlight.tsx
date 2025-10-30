@@ -15,7 +15,7 @@ const SkillsHighlight = () => {
                         <p className="font-body text-neutral dark:text-gray-400 text-sm">Nyalakan api inovasi dan selami dunia kecerdasan buatan.</p>
                     </div>
                     <div className="flex flex-col gap-3 p-6 bg-background-light dark:bg-background-dark rounded-xl border border-gray-200 dark:border-gray-800 hover:shadow-lg transition-shadow">
-                        <span className="material-symbols-outlined text-4xl text-accent-1">forest</span>
+                        <span className="material-symbols-outlined text-4xl text-accent-2">forest</span>
                         <p className="font-display text-xl font-bold text-primary dark:text-white">Creative Coding</p>
                         <p className="font-body text-neutral dark:text-gray-400 text-sm">Jelajahi 'hutan' kode dan ciptakan karya digital yang hidup.</p>
                     </div>
