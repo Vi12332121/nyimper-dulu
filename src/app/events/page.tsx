@@ -4,64 +4,8 @@ import React from 'react';
 import { Button } from "@/components/ui/button";
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
-import { Badge } from '@/components/ui/badge';
-
-const seasons = [
-    {
-        name: "Musim Semi",
-        period: "Maret - Mei",
-        events: [
-            {
-                title: "AI Explorers Bootcamp",
-                date: "15 Maret - 10 April 2024",
-                tags: ["Soft Skills", "Tech"]
-            },
-            {
-                title: "Creative Coding for Artists",
-                date: "20 April - 15 Mei 2024",
-                tags: ["Tech"]
-            }
-        ]
-    },
-    {
-        name: "Musim Panas",
-        period: "Juni - Agustus",
-        events: [
-            {
-                title: "Web Development Intensive",
-                date: "10 Juni - 20 Juli 2024",
-                tags: ["Tech"]
-            },
-            {
-                title: "Digital Leadership Summit",
-                date: "1 Agustus - 15 Agustus 2024",
-                tags: ["Soft Skills"]
-            }
-        ]
-    },
-    {
-        name: "Musim Gugur",
-        period: "September - November",
-        events: [
-            {
-                title: "Data Science for Beginners",
-                date: "15 September - 12 Oktober 2024",
-                tags: ["Tech"]
-            }
-        ]
-    },
-    {
-        name: "Musim Dingin",
-        period: "Desember - Februari",
-        events: [
-            {
-                title: "Holiday Hackathon",
-                date: "20 Desember - 27 Desember 2024",
-                tags: ["Soft Skills", "Tech"]
-            }
-        ]
-    }
-];
+import { seasons } from '@/lib/events-data';
+import Link from 'next/link';
 
 const Tag = ({ name }: { name: string }) => {
     const isTech = name === 'Tech';
@@ -109,8 +53,11 @@ export default function EventsPage() {
                                                     </div>
                                                 </div>
                                                 <Button
+                                                    asChild
                                                     className="flex-shrink-0 w-full sm:w-auto mt-4 sm:mt-0 flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 px-6 bg-accent-1 text-primary text-sm font-bold leading-normal tracking-wide hover:opacity-90 transition-opacity">
-                                                    <span className="truncate">Detail &amp; Daftar</span>
+                                                    <Link href={`/events/${event.slug}`}>
+                                                        <span className="truncate">Detail &amp; Daftar</span>
+                                                    </Link>
                                                 </Button>
                                             </div>
                                         ))}
