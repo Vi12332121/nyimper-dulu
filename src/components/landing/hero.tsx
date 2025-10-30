@@ -21,7 +21,7 @@ const Hero = () => {
                     </div>
                     <div className="relative w-full aspect-square rounded-xl overflow-hidden">
                         <Image
-                            src="https://images.unsplash.com/photo-1580894732444-84cf4b449b82?q=80&w=1470&auto=format&fit=crop"
+                            src="https://images.unsplash.com/photo-1599666520394-50d845fe09c6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxraWRzJTIwbGVhcm4lMjBjb2RlfGVufDB8fHx8MTc2MTgxNzg2NXww&ixlib=rb-4.1.0&q=80&w=1080"
                             alt="Kids learning to code"
                             fill
                             className="object-cover"
