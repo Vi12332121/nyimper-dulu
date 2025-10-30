@@ -2,132 +2,124 @@
 
 import React from 'react';
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from '@/components/ui/badge';
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
-import { CalendarIcon, MapPinIcon } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
-const events = [
+const seasons = [
     {
-        title: "AI & Machine Learning Bootcamp",
-        date: "2024-07-15",
-        location: "Jakarta",
-        description: "An intensive 5-day bootcamp covering the fundamentals of AI and Machine Learning.",
-        tags: ["AI/ML", "Beginner"]
+        name: "Musim Semi",
+        period: "Maret - Mei",
+        events: [
+            {
+                title: "AI Explorers Bootcamp",
+                date: "15 Maret - 10 April 2024",
+                tags: ["Soft Skills", "Tech"]
+            },
+            {
+                title: "Creative Coding for Artists",
+                date: "20 April - 15 Mei 2024",
+                tags: ["Tech"]
+            }
+        ]
     },
     {
-        title: "Creative Coding Workshop",
-        date: "2024-07-22",
-        location: "Bandung",
-        description: "Explore the intersection of art and code in this hands-on workshop.",
-        tags: ["Coding", "Art"]
+        name: "Musim Panas",
+        period: "Juni - Agustus",
+        events: [
+            {
+                title: "Web Development Intensive",
+                date: "10 Juni - 20 Juli 2024",
+                tags: ["Tech"]
+            },
+            {
+                title: "Digital Leadership Summit",
+                date: "1 Agustus - 15 Agustus 2024",
+                tags: ["Soft Skills"]
+            }
+        ]
     },
     {
-        title: "Digital Leadership Summit",
-        date: "2024-07-29",
-        location: "Surabaya",
-        description: "Develop the essential soft skills for leading teams in the digital age.",
-        tags: ["Leadership", "Soft Skills"]
+        name: "Musim Gugur",
+        period: "September - November",
+        events: [
+            {
+                title: "Data Science for Beginners",
+                date: "15 September - 12 Oktober 2024",
+                tags: ["Tech"]
+            }
+        ]
     },
     {
-        title: "Online Web Dev Crash Course",
-        date: "2024-08-05",
-        location: "Online",
-        description: "Learn to build a full-stack web application from scratch in this intensive course.",
-        tags: ["Web Dev", "Online"]
-    },
+        name: "Musim Dingin",
+        period: "Desember - Februari",
+        events: [
+            {
+                title: "Holiday Hackathon",
+                date: "20 Desember - 27 Desember 2024",
+                tags: ["Soft Skills", "Tech"]
+            }
+        ]
+    }
 ];
 
+const Tag = ({ name }: { name: string }) => {
+    const isTech = name === 'Tech';
+    const variant = isTech ? 'default' : 'destructive';
+    const bgColor = isTech ? 'bg-accent-1/20' : 'bg-accent-2/10';
+    const textColor = isTech ? 'text-green-700 dark:text-accent-1' : 'text-accent-2';
+    return (
+        <span className={`inline-block px-3 py-1 text-xs font-medium rounded-full ${bgColor} ${textColor}`}>
+            {name}
+        </span>
+    );
+};
+
+
 export default function EventsPage() {
-    const [date, setDate] = React.useState<Date | undefined>(new Date("2024-07-22"));
-
-    const eventsForDate = date
-        ? events.filter(event => {
-            const eventDate = new Date(event.date);
-            return eventDate.toDateString() === date.toDateString();
-        })
-        : [];
-
     return (
         <div className="flex flex-col min-h-screen">
             <Header />
-            <main className="flex-1 py-12 md:py-20">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center mb-12">
-                        <h1 className="font-display text-primary dark:text-white text-4xl md:text-5xl font-bold tracking-tight">Jadwal Event Camp</h1>
-                        <p className="font-body text-neutral dark:text-gray-300 mt-4 text-lg max-w-2xl mx-auto">Temukan camp yang akan datang dan daftar sekarang untuk mengamankan tempat Anda.</p>
+            <main className="flex-1">
+                <section className="py-20 md:py-32 bg-white dark:bg-primary/5">
+                    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                        <h1 className="font-display text-primary dark:text-white text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tighter">Jadwal Camp Musiman</h1>
+                        <p className="font-body text-neutral dark:text-gray-300 text-lg md:text-xl max-w-2xl mx-auto mt-6">
+                            Temukan camp yang sempurna untuk setiap musim. Jelajahi program inovatif kami yang dirancang untuk membekali para pemimpin masa depan.
+                        </p>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        <div className="md:col-span-2">
-                            <Card>
-                                <CardContent className="p-0">
-                                    <Calendar
-                                        mode="single"
-                                        selected={date}
-                                        onSelect={setDate}
-                                        className="p-0"
-                                        classNames={{
-                                            root: "w-full",
-                                            months: "w-full",
-                                            month: "w-full",
-                                            table: "w-full",
-                                            head_row: "w-full flex justify-between",
-                                            row: "w-full flex justify-between mt-2",
-                                        }}
-                                        modifiers={{
-                                            events: events.map(e => new Date(e.date))
-                                        }}
-                                        modifiersStyles={{
-                                            events: {
-                                                fontWeight: 'bold',
-                                                color: 'hsl(var(--accent-1))'
-                                            }
-                                        }}
-                                    />
-                                </CardContent>
-                            </Card>
-                        </div>
-                        <div className="space-y-6">
-                             <h3 className="font-display text-2xl font-bold text-primary dark:text-white">
-                                {date ? `Event pada ${date.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}` : "Pilih tanggal"}
-                            </h3>
-                            {eventsForDate.length > 0 ? (
-                                eventsForDate.map((event, index) => (
-                                    <Card key={index} className="overflow-hidden">
-                                        <CardHeader>
-                                            <CardTitle>{event.title}</CardTitle>
-                                            <CardDescription>
-                                                <div className='flex items-center gap-4 mt-2'>
-                                                  <div className="flex items-center gap-2">
-                                                      <CalendarIcon className="h-4 w-4" />
-                                                      <span>{new Date(event.date).toLocaleDateString('id-ID', { month: 'long', day: 'numeric' })}</span>
-                                                  </div>
-                                                  <div className="flex items-center gap-2">
-                                                      <MapPinIcon className="h-4 w-4" />
-                                                      <span>{event.location}</span>
-                                                  </div>
+                </section>
+                <section className="py-20 md:py-24">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="space-y-16">
+                            {seasons.map((season) => (
+                                <div key={season.name} className="flex flex-col md:flex-row items-start gap-8 md:gap-12">
+                                    <div className="w-full md:w-1/4">
+                                        <h2 className="font-display text-3xl md:text-4xl font-bold text-primary dark:text-white">{season.name}</h2>
+                                        <p className="mt-2 text-neutral dark:text-gray-400">{season.period}</p>
+                                    </div>
+                                    <div className="w-full md:w-3/4 space-y-6">
+                                        {season.events.map((event) => (
+                                            <div key={event.title} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 bg-white dark:bg-background-dark rounded-xl shadow-sm border border-transparent hover:border-accent-1 transition-all">
+                                                <div>
+                                                    <h3 className="font-display text-xl font-bold text-primary dark:text-white">{event.title}</h3>
+                                                    <p className="font-body text-neutral dark:text-gray-400 mt-1">{event.date}</p>
+                                                    <div className="mt-2 flex items-center gap-2">
+                                                        {event.tags.map(tag => <Tag key={tag} name={tag} />)}
+                                                    </div>
                                                 </div>
-                                            </CardDescription>
-                                        </CardHeader>
-                                        <CardContent>
-                                            <p className='mb-4'>{event.description}</p>
-                                            <div className="flex gap-2">
-                                                {event.tags.map(tag => <Badge key={tag} variant="secondary">{tag}</Badge>)}
+                                                <Button
+                                                    className="flex-shrink-0 w-full sm:w-auto mt-4 sm:mt-0 flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 px-6 bg-accent-1 text-primary text-sm font-bold leading-normal tracking-wide hover:opacity-90 transition-opacity">
+                                                    <span className="truncate">Detail &amp; Daftar</span>
+                                                </Button>
                                             </div>
-                                        </CardContent>
-                                        <CardFooter>
-                                            <Button>Daftar Sekarang</Button>
-                                        </CardFooter>
-                                    </Card>
-                                ))
-                            ) : (
-                                <p>Tidak ada event untuk tanggal yang dipilih.</p>
-                            )}
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
                         </div>
                     </div>
-                </div>
+                </section>
             </main>
             <Footer />
         </div>
