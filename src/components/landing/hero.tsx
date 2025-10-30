@@ -27,10 +27,10 @@ const Hero = () => {
                             <Image
                                 alt="Students collaborating around a laptop outdoors"
                                 className="rounded-xl shadow-2xl w-full h-auto aspect-[4/3] object-cover"
-                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1EMx5hzPvUQwBPi538CzNzct1gt4nGeBl7MPg_mI_gSG5HLOSBMcrsHuMRYXm9ZImvaRLOwOB2zZJ7iupgTmM7PNZPHs84ouSHAzqJb2jPivipU9quyUGHWNyPQpvQ-U4IvAU4efGFglhqWxt3TD7uq7QMtXmQVTOhMnYp36OeUkgMDHqzqbWD3OD2sJwnDQKqkvY37c-s005Tx9WErlwL-tBsAx9v0UtJvLGGN22MNvHPR0pijEvRUcE4r4NUhlUuLHGji4Zrp1"
+                                src="https://images.unsplash.com/photo-1662116138312-ad7926c2e018?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxraWRzJTIwY29kZXxlbnwwfHx8fDE3NjE4MzQ0MTR8MA&ixlib=rb-4.1.0&q=80&w=1080"
                                 width={600}
                                 height={450}
-                                data-ai-hint="students outdoors laptop"
+                                data-ai-hint="kids code"
                             />
                             <svg className="absolute -bottom-8 -right-8 w-24 h-24 text-accent-2/20" fill="currentColor" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"></path></svg>
                         </div>
