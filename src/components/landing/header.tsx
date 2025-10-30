@@ -9,10 +9,10 @@ const Header = () => {
                 <div className="flex items-center justify-between h-20 border-b border-gray-200 dark:border-gray-700">
                     <Logo />
                     <nav className="hidden md:flex items-center gap-8">
-                        <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="#">Programs</Link>
-                        <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="#">About Us</Link>
-                        <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="#">Blog</Link>
-                        <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="#">Contact</Link>
+                        <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="/#programs">Programs</Link>
+                        <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="/#about">About Us</Link>
+                        <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="/events">Events</Link>
+                        <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="/#contact">Contact</Link>
                     </nav>
                     <Button className="hidden md:flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-5 bg-primary text-white text-sm font-bold leading-normal tracking-wide hover:bg-opacity-90 transition-colors">
                         <span className="truncate">Daftar Sekarang</span>

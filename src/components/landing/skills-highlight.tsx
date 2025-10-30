@@ -1,14 +1,9 @@
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 const SkillsHighlight = () => {
     return (
-        <section className="py-20 md:py-24 bg-white dark:bg-primary/5">
+        <section id="programs" className="py-20 md:py-24 bg-white dark:bg-primary/5">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-12">
                     <h2 className="font-display text-primary dark:text-white text-3xl md:text-4xl font-bold tracking-tight">Jelajahi Program Keterampilan Masa Depan Kami</h2>
@@ -31,17 +26,11 @@ const SkillsHighlight = () => {
                     </div>
                 </div>
                 <div className="mt-12 flex justify-center">
-                    <Select>
-                        <SelectTrigger className="w-[280px]">
-                            <SelectValue placeholder="Lihat event terdekat" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="jakarta">Jakarta - 15 Juli 2024</SelectItem>
-                            <SelectItem value="bandung">Bandung - 22 Juli 2024</SelectItem>
-                            <SelectItem value="surabaya">Surabaya - 29 Juli 2024</SelectItem>
-                            <SelectItem value="online">Online - 5 Agustus 2024</SelectItem>
-                        </SelectContent>
-                    </Select>
+                    <Button asChild>
+                        <Link href="/events">
+                            Lihat Jadwal Event
+                        </Link>
+                    </Button>
                 </div>
             </div>
         </section>
