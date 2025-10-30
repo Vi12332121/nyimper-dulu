@@ -1,3 +1,11 @@
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+
 const SkillsHighlight = () => {
     return (
         <section className="py-20 md:py-24 bg-white dark:bg-primary/5">
@@ -21,6 +29,19 @@ const SkillsHighlight = () => {
                         <p className="font-display text-xl font-bold text-primary dark:text-white">Digital Leadership</p>
                         <p className="font-body text-neutral dark:text-gray-400 text-sm">Pelajari soft skills dan pemikiran strategis yang dibutuhkan untuk memimpin di era digital.</p>
                     </div>
+                </div>
+                <div className="mt-12 flex justify-center">
+                    <Select>
+                        <SelectTrigger className="w-[280px]">
+                            <SelectValue placeholder="Lihat event terdekat" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="jakarta">Jakarta - 15 Juli 2024</SelectItem>
+                            <SelectItem value="bandung">Bandung - 22 Juli 2024</SelectItem>
+                            <SelectItem value="surabaya">Surabaya - 29 Juli 2024</SelectItem>
+                            <SelectItem value="online">Online - 5 Agustus 2024</SelectItem>
+                        </SelectContent>
+                    </Select>
                 </div>
             </div>
         </section>
