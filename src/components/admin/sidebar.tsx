@@ -1,23 +1,27 @@
+
 'use client';
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 
 const navItems = [
-    { name: 'Dashboard', icon: 'dashboard', href: '#', current: false },
-    { name: 'Events & Camps', icon: 'event', href: '/admin', current: true },
-    { name: 'Event Types', icon: 'category', href: '#', current: false },
-    { name: 'Tags', icon: 'label', href: '#', current: false },
-    { name: 'Registrations', icon: 'confirmation_number', href: '#', current: false },
-    { name: 'Pages', icon: 'description', href: '#', current: false },
-    { name: 'Media Library', icon: 'perm_media', href: '#', current: false },
+    { name: 'Dashboard', icon: 'dashboard', href: '#' },
+    { name: 'Events & Camps', icon: 'event', href: '/admin', matchPaths: ['/admin/add-event'] },
+    { name: 'Event Types', icon: 'category', href: '#' },
+    { name: 'Tags', icon: 'label', href: '#' },
+    { name: 'Registrations', icon: 'confirmation_number', href: '#' },
+    { name: 'Pages', icon: 'description', href: '#' },
+    { name: 'Media Library', icon: 'perm_media', href: '#' },
 ];
 
 const bottomNavItems = [
-    { name: 'Settings', icon: 'settings', href: '#', current: false },
+    { name: 'Settings', icon: 'settings', href: '#' },
 ];
 
 export default function AdminSidebar() {
+    const pathname = usePathname();
+    
     return (
         <aside className="hidden md:flex w-64 flex-col bg-primary text-white font-display sticky top-0 h-screen">
             <div className="flex h-full flex-col justify-between p-4 overflow-y-auto">
@@ -33,22 +37,28 @@ export default function AdminSidebar() {
                         <h1 className="text-white text-lg font-bold leading-normal">FSC Admin</h1>
                     </div>
                     <div className="flex flex-col gap-2">
-                        {navItems.map((item) => (
-                            <Link key={item.name} href={item.href} className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${item.current ? 'bg-accent-1 text-primary' : 'text-white/70 hover:bg-white/10'
-                                }`}>
-                                <span className={`material-symbols-outlined ${item.current ? 'fill' : ''}`}>{item.icon}</span>
-                                <p className="text-sm font-medium leading-normal">{item.name}</p>
-                            </Link>
-                        ))}
+                        {navItems.map((item) => {
+                            const isActive = pathname === item.href || (item.matchPaths && item.matchPaths.some(path => pathname.startsWith(path)));
+                            return (
+                                <Link key={item.name} href={item.href} className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-accent-1 text-primary' : 'text-white/70 hover:bg-white/10'
+                                    }`}>
+                                    <span className={`material-symbols-outlined ${isActive ? 'fill' : ''}`}>{item.icon}</span>
+                                    <p className="text-sm font-medium leading-normal">{item.name}</p>
+                                </Link>
+                            )
+                        })}
                     </div>
                 </div>
                 <div className="flex flex-col gap-2">
-                    {bottomNavItems.map((item) => (
-                        <Link key={item.name} href={item.href} className="flex items-center gap-3 px-3 py-2 rounded-lg text-white/70 hover:bg-white/10 transition-colors">
-                            <span className="material-symbols-outlined">{item.icon}</span>
-                            <p className="text-sm font-medium leading-normal">{item.name}</p>
-                        </Link>
-                    ))}
+                    {bottomNavItems.map((item) => {
+                         const isActive = pathname === item.href;
+                         return (
+                            <Link key={item.name} href={item.href} className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-accent-1 text-primary' : 'text-white/70 hover:bg-white/10'}`}>
+                                <span className="material-symbols-outlined">{item.icon}</span>
+                                <p className="text-sm font-medium leading-normal">{item.name}</p>
+                            </Link>
+                         )
+                    })}
                     <div className="border-t border-white/20 my-2"></div>
                     <div className="flex items-center gap-3 px-3 py-2">
                         <Image
