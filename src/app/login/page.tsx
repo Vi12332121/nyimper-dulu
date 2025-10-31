@@ -58,10 +58,10 @@ export default function LoginPage() {
                     <CardDescription>Sign in to continue your adventure.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <form className="space-y-4">
+                    <form className="space-y-4" suppressHydrationWarning>
                         <div className="space-y-2">
                             <Label htmlFor="email">Email</Label>
-                            <Input id="email" placeholder="m@example.com" required type="email" />
+                            <Input id="email" placeholder="m@example.com" required type="email" suppressHydrationWarning />
                         </div>
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
@@ -70,7 +70,7 @@ export default function LoginPage() {
                                     Forgot password?
                                 </Link>
                             </div>
-                            <Input id="password" required type="password" />
+                            <Input id="password" required type="password" suppressHydrationWarning />
                         </div>
                         <Button className="w-full h-11 bg-accent-1 text-primary font-bold hover:opacity-90" type="submit">
                             Sign In
