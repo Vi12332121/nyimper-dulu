@@ -1,0 +1,178 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user profile within the FutureSkills Camp application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user profile."
+        },
+        "firebaseUid": {
+          "type": "string",
+          "description": "The unique user ID provided by Firebase Authentication."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user.",
+          "format": "email"
+        },
+        "age": {
+          "type": "number",
+          "description": "The age of the user."
+        },
+        "skillSet": {
+          "type": "string",
+          "description": "The skill set of the user."
+        },
+        "experience": {
+          "type": "string",
+          "description": "The experience of the user."
+        }
+      },
+      "required": [
+        "id",
+        "firebaseUid",
+        "firstName",
+        "lastName",
+        "email"
+      ]
+    },
+    "Skill": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Skill",
+      "type": "object",
+      "description": "Represents a skill taught at the FutureSkills Camp.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the skill."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the skill."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the skill."
+        },
+        "isNew": {
+          "type": "boolean",
+          "description": "Indicates whether the skill is new or not."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "isNew"
+      ]
+    },
+    "Instructor": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Instructor",
+      "type": "object",
+      "description": "Represents an instructor at the FutureSkills Camp.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the instructor."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the instructor."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the instructor."
+        },
+        "bio": {
+          "type": "string",
+          "description": "A short biography of the instructor."
+        },
+        "skillIds": {
+          "type": "array",
+          "description": "References to Skills. (Relationship: Instructor 1:N Skill)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "bio"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/profile",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profile information.  The `userId` path param must match the `firebaseUid` stored in the document.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase UID of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/skills/{skillId}",
+        "definition": {
+          "entityName": "Skill",
+          "schema": {
+            "$ref": "#/backend/entities/Skill"
+          },
+          "description": "Stores information about skills taught at the camp.",
+          "params": [
+            {
+              "name": "skillId",
+              "description": "Unique identifier for the skill."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/instructors/{instructorId}",
+        "definition": {
+          "entityName": "Instructor",
+          "schema": {
+            "$ref": "#/backend/entities/Instructor"
+          },
+          "description": "Stores information about instructors at the camp.",
+          "params": [
+            {
+              "name": "instructorId",
+              "description": "Unique identifier for the instructor."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the FutureSkills Camp application, emphasizing security, scalability, and maintainability. It leverages path-based ownership for user profiles and a flat collection for skills to optimize list operations and avoid complex authorization rules.\n\nUserProfile (Private Data): User profiles are stored in a path-based structure under `/users/{userId}/profile`. This enforces that only the authenticated user can access their profile data.  The `firebaseUid` within the document ensures that the document is owned by the user.\n\nSkills (Homogeneous Security Posture): Skills are stored in a flat collection `/skills`. This simplifies list operations and ensures that all skills share the same security posture. No role based access control is needed for this entity.\n\nInstructors (Collaborative Data): Instructors are stored in a flat collection `/instructors`. No role based access control is needed for this entity.\n\nAuthorization Independence: The structure ensures authorization independence by avoiding hierarchical `get()` calls in security rules. Path-based ownership for user profiles and flat collections for skills allow for simple and robust security rules based solely on `request.auth.uid` and document data.\n\nQAPs: The structure supports the required QAPs (Rules are not Filters) by using structural segregation. Skills are stored in a flat collection with a homogeneous security posture, enabling secure list operations without the need for complex filtering in rules."
+  }
+}
