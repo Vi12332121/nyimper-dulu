@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import Logo from "../logo";
 
@@ -9,9 +10,9 @@ const Footer = () => {
                     <div>
                         <h3 className="text-sm font-bold tracking-wider uppercase">Program Camp</h3>
                         <ul className="mt-4 space-y-2">
-                            <li><a className="text-base text-gray-300 hover:text-white" href="#">AI &amp; Robotics</a></li>
-                            <li><a className="text-base text-gray-300 hover:text-white" href="#">Coding Camp</a></li>
-                            <li><a className="text-base text-gray-300 hover:text-white" href="#">Digital Leadership</a></li>
+                            <li><Link className="text-base text-gray-300 hover:text-white" href="/events/ai-explorers-bootcamp">AI &amp; Robotics</Link></li>
+                            <li><Link className="text-base text-gray-300 hover:text-white" href="/events/creative-coding-for-artists">Coding Camp</Link></li>
+                            <li><Link className="text-base text-gray-300 hover:text-white" href="/events/digital-leadership-summit">Digital Leadership</Link></li>
                         </ul>
                     </div>
                     <div>
@@ -25,8 +26,8 @@ const Footer = () => {
                     <div>
                         <h3 className="text-sm font-bold tracking-wider uppercase">Dukungan</h3>
                         <ul className="mt-4 space-y-2">
-                            <li><a className="text-base text-gray-300 hover:text-white" href="#">Hubungi Kami</a></li>
-                            <li><a className="text-base text-gray-300 hover:text-white" href="#">FAQ</a></li>
+                            <li><a className="text-base text-gray-300 hover:text-white" href="/#contact">Hubungi Kami</a></li>
+                            <li><Link className="text-base text-gray-300 hover:text-white" href="/faq">FAQ</Link></li>
                         </ul>
                     </div>
                     <div>
@@ -55,3 +56,4 @@ const Footer = () => {
 };
 
 export default Footer;
+

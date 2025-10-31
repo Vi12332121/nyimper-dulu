@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -5,16 +6,18 @@
 @layer base {
   :root {
     --background-light: 220 13% 97%;
-    --background-dark: 206 35% 10%;
+    --background-dark: 220 13% 7%;
     --primary: 210 75% 15%;
     --accent-1: 80 100% 52%;
     --accent-2: 0 100% 71%;
     --neutral: 0 0% 12%;
+    --neutral-subtle: 197 14% 42%;
   }
 
   .dark {
     --primary: 0 0% 100%;
-    --neutral: 220 13% 97%;
+    --neutral: 220 13% 88%;
+    --neutral-subtle: 220 13% 60%;
   }
 }
 
