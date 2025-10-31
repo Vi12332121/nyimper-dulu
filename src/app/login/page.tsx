@@ -32,7 +32,7 @@ export default function LoginPage() {
     const provider = new GoogleAuthProvider();
     try {
       await signInWithPopup(auth, provider);
-      router.push('/');
+      router.push('/admin');
       toast({
         title: "Signed in!",
         description: "You have successfully signed in.",
