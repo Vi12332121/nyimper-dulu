@@ -1,8 +1,11 @@
 
+
 import { Checkbox } from "@/components/ui/checkbox";
+import Link from "next/link";
 
 const registrations = [
     {
+        id: "1",
         name: "Liam Johnson",
         event: "Summer Coding Camp",
         date: "2023-06-15",
@@ -12,6 +15,7 @@ const registrations = [
         paymentColor: "green",
     },
     {
+        id: "2",
         name: "Olivia Smith",
         event: "Advanced Robotics Workshop",
         date: "2023-06-18",
@@ -21,6 +25,7 @@ const registrations = [
         paymentColor: "green",
     },
     {
+        id: "3",
         name: "Noah Brown",
         event: "Summer Coding Camp",
         date: "2023-06-20",
@@ -30,6 +35,7 @@ const registrations = [
         paymentColor: "blue",
     },
     {
+        id: "4",
         name: "Emma Davis",
         event: "Leadership Bootcamp",
         date: "2023-06-21",
@@ -95,9 +101,9 @@ export default function RegistrationsTable() {
                                         </button>
                                     </>
                                 )}
-                                <button className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                                <Link href={`/admin/registrations/${reg.id}`} className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
                                     <span className="material-symbols-outlined text-sm">visibility</span>
-                                </button>
+                                </Link>
                                 {reg.status === 'Approved' && (
                                     <button className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
                                         <span className="material-symbols-outlined text-sm">mail</span>
@@ -111,3 +117,4 @@ export default function RegistrationsTable() {
         </table>
     );
 }
+

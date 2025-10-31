@@ -9,37 +9,63 @@ const breadcrumbPaths: { [key: string]: { name: string, parent?: string } } = {
     '/admin': { name: 'Events & Camps' },
     '/admin/add-event': { name: 'Add New Event', parent: '/admin' },
     '/admin/registrations': { name: 'Registrations' },
+    '/admin/registrations/[id]': { name: 'Liam Johnson', parent: '/admin/registrations' },
 };
 
 
 export default function AdminHeader() {
     const pathname = usePathname();
-    const currentPath = breadcrumbPaths[pathname];
-
+    
     const renderBreadcrumbs = () => {
         const crumbs = [];
-        let path = pathname;
+        let currentPath = pathname;
+
+        // Handle dynamic path
+        const dynamicMatch = /^\/admin\/registrations\/\[id\]$/.exec(Object.keys(breadcrumbPaths).find(key => key.includes('[id]')) || '');
+        if (dynamicMatch && pathname.startsWith('/admin/registrations/')) {
+            const id = pathname.split('/').pop();
+            // In a real app, you'd fetch the registrant name here based on the ID.
+            // For now, we'll use a placeholder or the static name from the config.
+            const dynamicPathConfig = breadcrumbPaths['/admin/registrations/[id]'];
+             if (dynamicPathConfig) {
+                crumbs.unshift({ path: pathname, name: dynamicPathConfig.name });
+                currentPath = dynamicPathConfig.parent || '';
+            }
+        }
         
+        let path = currentPath;
         while (path && breadcrumbPaths[path]) {
             crumbs.unshift({ path: path, name: breadcrumbPaths[path].name });
             path = breadcrumbPaths[path].parent || '';
         }
+        
+        // Add Admin base breadcrumb if not already present
+        if (crumbs.length === 0 || crumbs[0].path !== '/admin') {
+            const adminCrumb = { path: '/admin', name: 'Admin' };
+            if(pathname !== '/admin') {
+                 crumbs.unshift({ path: '/admin', name: 'Events & Camps' });
+            }
+        }
+
 
         return (
              <div className="flex flex-wrap items-center gap-2 font-display">
                 <Link href="/admin" className="text-gray-500 dark:text-gray-400 text-sm font-medium leading-normal">Admin</Link>
-                {crumbs.map((crumb, index) => (
-                    <span key={index} className="flex items-center gap-2">
-                        <span className="text-gray-400 dark:text-gray-500 text-sm">/</span>
-                        {index === crumbs.length - 1 ? (
-                             <span className="text-neutral dark:text-white text-sm font-medium leading-normal">{crumb.name}</span>
-                        ) : (
-                            <Link href={crumb.path} className="text-gray-500 dark:text-gray-400 text-sm font-medium leading-normal">
-                                {crumb.name}
-                            </Link>
-                        )}
-                    </span>
-                ))}
+                {crumbs.map((crumb, index) => {
+                    const isLast = index === crumbs.length - 1;
+                    return (
+                        <span key={index} className="flex items-center gap-2">
+                            <span className="text-gray-400 dark:text-gray-500 text-sm">/</span>
+                            {isLast ? (
+                                 <span className="text-neutral dark:text-white text-sm font-medium leading-normal">{crumb.name}</span>
+                            ) : (
+                                <Link href={crumb.path} className="text-gray-500 dark:text-gray-400 text-sm font-medium leading-normal">
+                                    {crumb.name}
+                                </Link>
+                            )}
+                        </span>
+                    )
+                })}
             </div>
         )
     };
@@ -65,3 +91,4 @@ export default function AdminHeader() {
         </header>
     );
 }
+
