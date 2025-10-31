@@ -1,18 +1,22 @@
+
 'use client';
 
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 
-const navItems = [
-    { name: 'Dashboard', icon: 'dashboard', href: '#' },
-    { name: 'Events & Camps', icon: 'event', href: '/admin', matchPaths: ['/admin/add-event'] },
+const mainNavItems = [
+    { name: 'Dashboard', icon: 'dashboard', href: '/admin' },
+    { name: 'Events & Camps', icon: 'event', href: '/admin/events', matchPaths: ['/admin/add-event'] },
     { name: 'Registrations', icon: 'confirmation_number', href: '/admin/registrations',  matchPaths: ['/admin/registrations/[id]'] },
-    { name: 'Event Types', icon: 'category', href: '#' },
+];
+
+const managementNavItems = [
+     { name: 'Event Types', icon: 'category', href: '#' },
     { name: 'Tags', icon: 'label', href: '#' },
     { name: 'Pages', icon: 'description', href: '#' },
     { name: 'Media Library', icon: 'perm_media', href: '#' },
-];
+]
 
 const bottomNavItems = [
     { name: 'Settings', icon: 'settings', href: '#' },
@@ -21,6 +25,21 @@ const bottomNavItems = [
 export default function AdminSidebar() {
     const pathname = usePathname();
     
+    const isLinkActive = (item: {href: string, matchPaths?: string[]}) => {
+        if (pathname === item.href) return true;
+        if (item.matchPaths) {
+            for (const path of item.matchPaths) {
+                if (path.includes('[id]')) {
+                    const basePath = path.split('[id]')[0];
+                    if (pathname.startsWith(basePath) && pathname !== basePath) return true;
+                } else if (pathname === path) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     return (
         <aside className="hidden md:flex w-64 flex-col bg-primary text-white font-display sticky top-0 h-screen">
             <div className="flex h-full flex-col justify-between p-4 overflow-y-auto">
@@ -35,9 +54,26 @@ export default function AdminSidebar() {
                         />
                         <h1 className="text-white text-lg font-bold leading-normal">FSC Admin</h1>
                     </div>
+                    
                     <div className="flex flex-col gap-2">
-                        {navItems.map((item) => {
-                            const isActive = pathname === item.href || (item.matchPaths && item.matchPaths.some(path => pathname.startsWith(path) || (path.includes('[id]') && pathname.startsWith(path.split('[id]')[0]))));
+                        {mainNavItems.map((item) => {
+                            const isActive = isLinkActive(item);
+                            return (
+                                <Link key={item.name} href={item.href} className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-accent-1 text-primary' : 'text-white/70 hover:bg-white/10'
+                                    }`}>
+                                    <span className={`material-symbols-outlined ${isActive ? 'fill' : ''}`}>{item.icon}</span>
+                                    <p className="text-sm font-medium leading-normal">{item.name}</p>
+                                </Link>
+                            )
+                        })}
+                    </div>
+                    
+                    <div className="border-t border-white/20 my-0"></div>
+
+                    <div className="flex flex-col gap-2">
+                         <p className="px-3 text-xs font-semibold uppercase text-white/50">Management</p>
+                        {managementNavItems.map((item) => {
+                            const isActive = isLinkActive(item);
                             return (
                                 <Link key={item.name} href={item.href} className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-accent-1 text-primary' : 'text-white/70 hover:bg-white/10'
                                     }`}>
@@ -50,7 +86,7 @@ export default function AdminSidebar() {
                 </div>
                 <div className="flex flex-col gap-2">
                     {bottomNavItems.map((item) => {
-                         const isActive = pathname === item.href;
+                         const isActive = isLinkActive(item);
                          return (
                             <Link key={item.name} href={item.href} className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-accent-1 text-primary' : 'text-white/70 hover:bg-white/10'}`}>
                                 <span className="material-symbols-outlined">{item.icon}</span>
