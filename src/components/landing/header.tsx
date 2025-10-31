@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from "next/link";
@@ -15,7 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 
 const UserProfile = () => {
     const { user } = useUser();
@@ -79,6 +80,15 @@ const UserProfile = () => {
 
 const Header = () => {
     const { user, isUserLoading } = useUser();
+    const pathname = usePathname();
+
+    const navLinks = [
+        { href: "/events", label: "Program Camp" },
+        { href: "/about", label: "Tentang Kami" },
+        { href: "#", label: "Cerita Camp" },
+        { href: "/faq", label: "FAQ" },
+        { href: "/#contact", label: "Kontak" },
+    ];
 
     return (
         <header className="sticky top-0 z-50 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-sm">
@@ -88,11 +98,17 @@ const Header = () => {
                         <Logo />
                     </Link>
                     <nav className="hidden md:flex items-center gap-8">
-                        <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="/events">Program Camp</Link>
-                        <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="/#about">Tentang Kami</Link>
-                        <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="#">Cerita Camp</Link>
-                        <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="/faq">FAQ</Link>
-                        <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="/#contact">Kontak</Link>
+                        {navLinks.map(link => {
+                            const isActive = pathname === link.href;
+                            return (
+                                <Link 
+                                    key={link.href} 
+                                    className={`font-body text-sm transition-colors ${isActive ? 'font-bold text-primary dark:text-accent-1' : 'font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white'}`} 
+                                    href={link.href}>
+                                    {link.label}
+                                </Link>
+                            )
+                        })}
                     </nav>
                     <div className="hidden md:flex items-center gap-4">
                         {isUserLoading ? (
