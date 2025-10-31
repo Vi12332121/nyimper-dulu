@@ -18,11 +18,16 @@ const Header = () => {
                         <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="/faq">FAQ</Link>
                         <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="/#contact">Kontak</Link>
                     </nav>
-                    <Button asChild className="hidden md:flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-5 bg-primary text-white text-sm font-bold leading-normal tracking-wide hover:bg-opacity-90 transition-colors">
-                        <Link href="/register">
-                            <span className="truncate">Daftar Camp</span>
-                        </Link>
-                    </Button>
+                    <div className="hidden md:flex items-center gap-4">
+                        <Button asChild variant="ghost" className="text-sm font-bold">
+                             <Link href="/login">Login</Link>
+                        </Button>
+                        <Button asChild className="min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-5 bg-primary text-white text-sm font-bold leading-normal tracking-wide hover:bg-opacity-90 transition-colors">
+                            <Link href="/register">
+                                <span className="truncate">Daftar Camp</span>
+                            </Link>
+                        </Button>
+                    </div>
                     <div className="md:hidden">
                         <button className="text-neutral dark:text-white">
                             <span className="material-symbols-outlined">menu</span>
