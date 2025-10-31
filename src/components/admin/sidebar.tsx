@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -8,7 +7,7 @@ import { usePathname } from 'next/navigation';
 const navItems = [
     { name: 'Dashboard', icon: 'dashboard', href: '#' },
     { name: 'Events & Camps', icon: 'event', href: '/admin', matchPaths: ['/admin/add-event'] },
-    { name: 'Registrations', icon: 'confirmation_number', href: '/admin/registrations' },
+    { name: 'Registrations', icon: 'confirmation_number', href: '/admin/registrations',  matchPaths: ['/admin/registrations/[id]'] },
     { name: 'Event Types', icon: 'category', href: '#' },
     { name: 'Tags', icon: 'label', href: '#' },
     { name: 'Pages', icon: 'description', href: '#' },
@@ -38,7 +37,7 @@ export default function AdminSidebar() {
                     </div>
                     <div className="flex flex-col gap-2">
                         {navItems.map((item) => {
-                            const isActive = pathname === item.href || (item.matchPaths && item.matchPaths.some(path => pathname.startsWith(path)));
+                            const isActive = pathname === item.href || (item.matchPaths && item.matchPaths.some(path => pathname.startsWith(path) || (path.includes('[id]') && pathname.startsWith(path.split('[id]')[0]))));
                             return (
                                 <Link key={item.name} href={item.href} className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-accent-1 text-primary' : 'text-white/70 hover:bg-white/10'
                                     }`}>
