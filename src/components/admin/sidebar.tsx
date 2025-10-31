@@ -1,0 +1,70 @@
+'use client';
+
+import Link from 'next/link';
+import Image from 'next/image';
+
+const navItems = [
+    { name: 'Dashboard', icon: 'dashboard', href: '#', current: false },
+    { name: 'Events & Camps', icon: 'event', href: '/admin', current: true },
+    { name: 'Event Types', icon: 'category', href: '#', current: false },
+    { name: 'Tags', icon: 'label', href: '#', current: false },
+    { name: 'Registrations', icon: 'confirmation_number', href: '#', current: false },
+    { name: 'Pages', icon: 'description', href: '#', current: false },
+    { name: 'Media Library', icon: 'perm_media', href: '#', current: false },
+];
+
+const bottomNavItems = [
+    { name: 'Settings', icon: 'settings', href: '#', current: false },
+];
+
+export default function AdminSidebar() {
+    return (
+        <aside className="hidden md:flex w-64 flex-col bg-primary text-white font-display">
+            <div className="flex h-full min-h-[700px] flex-col justify-between p-4">
+                <div className="flex flex-col gap-8">
+                    <div className="flex items-center gap-3 px-3 py-2">
+                        <Image
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMMcfSyVvZdL_jIzAw7sUZ646To7YtYmuQgmSoB66x9vTKzlK3aB6xZH6zbejsbs530zb3HpoeZLR1LDy31tc9SZlpdu_-M2l5gdrq7xMF7psBpu1iwkxEgZWCcMaRfGDW-Jfxc1T9iWEFKEGaGi2__EwCDqIo9MOG7rOe7rVxrmVvBqEgZbGKWkwIEpj6lCE5lcfCZhDL7SqKaM5rdT3ds7xcdVTOYzj1G4Kn59PY_C0-RE8ILRTV3zdgKekw6MJSy7smyAdJCj-q"
+                            alt="Future Skills Camp Logo"
+                            width={40}
+                            height={40}
+                            className="rounded-full"
+                        />
+                        <h1 className="text-white text-lg font-bold leading-normal">FSC Admin</h1>
+                    </div>
+                    <div className="flex flex-col gap-2">
+                        {navItems.map((item) => (
+                            <Link key={item.name} href={item.href} className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${item.current ? 'bg-accent-1 text-primary' : 'text-white/70 hover:bg-white/10'
+                                }`}>
+                                <span className={`material-symbols-outlined ${item.current ? 'fill' : ''}`}>{item.icon}</span>
+                                <p className="text-sm font-medium leading-normal">{item.name}</p>
+                            </Link>
+                        ))}
+                    </div>
+                </div>
+                <div className="flex flex-col gap-2">
+                    {bottomNavItems.map((item) => (
+                        <Link key={item.name} href={item.href} className="flex items-center gap-3 px-3 py-2 rounded-lg text-white/70 hover:bg-white/10 transition-colors">
+                            <span className="material-symbols-outlined">{item.icon}</span>
+                            <p className="text-sm font-medium leading-normal">{item.name}</p>
+                        </Link>
+                    ))}
+                    <div className="border-t border-white/20 my-2"></div>
+                    <div className="flex items-center gap-3 px-3 py-2">
+                        <Image
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDhNgVjmvWr9BCdyk4Sr_xNWdAnqFvYvSDOeccvEho_4UoftBH4rNeUHkKop7Ag8J5H2UEHGpXSpJkZ1MztV0JNHsJDHFer1DC1t-tcR-3s3fpeP1G631eKNBDn2_rlLmG5df3YgiiGvoy-Z77U7iSoYoOwZlBygFxfiyyS4j2tQdIXsh1KHzippUY7vJvQjlDVCFEoiUvP0xO5O_qfsmAE5Nk0_Oyq5tBd3TqJydZjzEnO2wJPRxbDQFXpvveTizyIxZRY-j4Z1eba"
+                            alt="Admin user avatar"
+                            width={40}
+                            height={40}
+                            className="rounded-full"
+                        />
+                        <div className="flex flex-col">
+                            <h2 className="text-white text-base font-medium leading-normal">Admin Name</h2>
+                            <p className="text-white/70 text-sm font-normal leading-normal">Administrator</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    );
+}
