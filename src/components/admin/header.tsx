@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -27,12 +26,6 @@ export default function AdminHeader() {
                 </div>
             </div>
             <div className="flex items-center gap-4">
-                {!isAddEventPage && (
-                    <div className="relative">
-                        <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">search</span>
-                        <input className="h-10 w-64 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 pl-10 pr-4 text-sm focus:ring-2 focus:ring-primary focus:border-transparent dark:text-white" placeholder="Search events..." type="search" />
-                    </div>
-                )}
                 <button className="p-2 text-gray-500 dark:text-gray-400 hover:text-neutral dark:hover:text-white">
                     <span className="material-symbols-outlined">notifications</span>
                 </button>
