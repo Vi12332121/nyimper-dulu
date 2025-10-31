@@ -3,10 +3,10 @@
 
 import { useState } from 'react';
 
-const categories = ["General", "Admissions", "Programs", "Payments", "Technical Support"];
+const categories = ["Umum", "Pendaftaran", "Program", "Pembayaran", "Dukungan Teknis"];
 
 export default function FaqSearch() {
-    const [activeCategory, setActiveCategory] = useState("General");
+    const [activeCategory, setActiveCategory] = useState("Umum");
     const [searchTerm, setSearchTerm] = useState("");
 
     return (
@@ -17,8 +17,8 @@ export default function FaqSearch() {
                         <span className="material-symbols-outlined">search</span>
                     </div>
                     <input 
-                        className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-background-dark py-3 pl-12 pr-4 font-body text-neutral-text dark:text-neutral-text-dark placeholder:text-neutral-subtle focus:border-primary focus:ring-primary" 
-                        placeholder="Search for a question..." 
+                        className="w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-background-dark py-3 pl-12 pr-4 font-body text-neutral dark:text-neutral-subtle placeholder:text-neutral-subtle focus:border-primary focus:ring-primary" 
+                        placeholder="Cari pertanyaan..." 
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
@@ -38,7 +38,7 @@ export default function FaqSearch() {
                         <p className={`font-display text-sm font-medium ${
                             activeCategory === category 
                                 ? 'text-primary dark:text-accent-1' 
-                                : 'text-neutral-text dark:text-neutral-text-dark'
+                                : 'text-neutral dark:text-neutral-subtle'
                         }`}>
                             {category}
                         </p>
