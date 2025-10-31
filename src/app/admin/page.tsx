@@ -1,5 +1,12 @@
 
 import { Button } from "@/components/ui/button";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
 
 const MetricCard = ({ title, value, change, changeType, isPrimary = false }: { title: string, value: string, change: string, changeType: 'increase' | 'decrease' | 'neutral-up' | 'neutral-down', isPrimary?: boolean }) => {
     const changeIcon = changeType === 'increase' ? 'arrow_upward' : (changeType === 'decrease' ? 'arrow_downward' : (changeType === 'neutral-up' ? 'check_circle' : 'pending'));
@@ -60,27 +67,51 @@ export default function AdminDashboardPage() {
         <div className="flex-1 p-8 overflow-y-auto">
             <div className="max-w-7xl mx-auto">
                 <div className="flex flex-wrap items-center gap-4 mb-8">
-                    <div className="relative">
-                        <Button variant="outline" className="flex items-center gap-2 h-10 px-4 rounded-lg border-2 border-accent-1 bg-accent-1/10 text-primary dark:text-white text-sm font-bold">
-                            <span className="material-symbols-outlined text-sm">event</span>
-                            <span>IT Camps</span>
-                            <span className="material-symbols-outlined text-sm">expand_more</span>
-                        </Button>
-                    </div>
-                    <div className="relative">
-                        <Button variant="outline" className="flex items-center gap-2 h-10 px-4">
-                            <span className="material-symbols-outlined text-sm">date_range</span>
-                            <span>Last 30 Days</span>
-                            <span className="material-symbols-outlined text-sm">expand_more</span>
-                        </Button>
-                    </div>
-                    <div className="relative">
-                        <Button variant="outline" className="flex items-center gap-2 h-10 px-4">
-                            <span className="material-symbols-outlined text-sm">public</span>
-                            <span>All Channels</span>
-                            <span className="material-symbols-outlined text-sm">expand_more</span>
-                        </Button>
-                    </div>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline" className="flex items-center gap-2 h-10 px-4 rounded-lg border-2 border-accent-1 bg-accent-1/10 text-primary dark:text-white text-sm font-bold">
+                                <span className="material-symbols-outlined text-sm">event</span>
+                                <span>IT Camps</span>
+                                <span className="material-symbols-outlined text-sm">expand_more</span>
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                            <DropdownMenuItem>All Camps</DropdownMenuItem>
+                            <DropdownMenuItem>IT Camps</DropdownMenuItem>
+                            <DropdownMenuItem>Leadership Camps</DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline" className="flex items-center gap-2 h-10 px-4">
+                                <span className="material-symbols-outlined text-sm">date_range</span>
+                                <span>Last 30 Days</span>
+                                <span className="material-symbols-outlined text-sm">expand_more</span>
+                            </Button>
+                        </DropdownMenuTrigger>
+                         <DropdownMenuContent>
+                            <DropdownMenuItem>Last 7 Days</DropdownMenuItem>
+                            <DropdownMenuItem>Last 30 Days</DropdownMenuItem>
+                            <DropdownMenuItem>Last 90 Days</DropdownMenuItem>
+                            <DropdownMenuItem>All Time</DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline" className="flex items-center gap-2 h-10 px-4">
+                                <span className="material-symbols-outlined text-sm">public</span>
+                                <span>All Channels</span>
+                                <span className="material-symbols-outlined text-sm">expand_more</span>
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent>
+                            <DropdownMenuItem>All Channels</DropdownMenuItem>
+                            <DropdownMenuItem>Website</DropdownMenuItem>
+                            <DropdownMenuItem>Social Media</DropdownMenuItem>
+                             <DropdownMenuItem>Direct</DropdownMenuItem>
+                             <DropdownMenuItem>Referral</DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                     <Button className="bg-primary text-white text-sm font-bold gap-2 hover:opacity-90 transition-opacity">
                         <span className="material-symbols-outlined text-sm">filter_alt</span>
                         <span>Apply Filters</span>
