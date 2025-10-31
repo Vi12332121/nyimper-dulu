@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
     title: 'Admin - FutureSkills Camp',
-    description: 'Manage your FutureSkills Camp application.',
+    description: 'Kelola aplikasi FutureSkills Camp Anda.',
 };
 
 export default function AdminLayout({

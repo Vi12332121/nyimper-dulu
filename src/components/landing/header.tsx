@@ -29,15 +29,15 @@ const UserProfile = () => {
             await signOut(auth);
             router.push('/');
             toast({
-                title: "Signed out!",
-                description: "You have successfully signed out.",
+                title: "Berhasil keluar!",
+                description: "Anda telah berhasil keluar.",
             });
         } catch (error) {
-            console.error("Error signing out: ", error);
+            console.error("Gagal keluar: ", error);
             toast({
                 variant: "destructive",
-                title: "Uh oh! Something went wrong.",
-                description: "Could not sign out. Please try again.",
+                title: "Uh oh! Terjadi kesalahan.",
+                description: "Tidak dapat keluar. Silakan coba lagi.",
             });
         }
     };
@@ -51,7 +51,7 @@ const UserProfile = () => {
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-10 w-10 rounded-full">
                     <Avatar className="h-10 w-10">
-                        <AvatarImage src={user.photoURL || ''} alt={user.displayName || user.email || 'User'} />
+                        <AvatarImage src={user.photoURL || ''} alt={user.displayName || user.email || 'Pengguna'} />
                         <AvatarFallback>{userInitial}</AvatarFallback>
                     </Avatar>
                 </Button>
@@ -67,11 +67,11 @@ const UserProfile = () => {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
-                    Profile
+                    Profil
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout}>
-                    Log out
+                    Keluar
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
@@ -118,7 +118,7 @@ const Header = () => {
                         ) : (
                             <>
                                 <Button asChild variant="ghost" className="text-sm font-bold">
-                                    <Link href="/login">Login</Link>
+                                    <Link href="/login">Masuk</Link>
                                 </Button>
                                 <Button asChild className="min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-5 bg-primary text-white text-sm font-bold leading-normal tracking-wide hover:bg-opacity-90 transition-colors">
                                     <Link href="/register">

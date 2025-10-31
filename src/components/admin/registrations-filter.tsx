@@ -7,15 +7,15 @@ export default function RegistrationsFilter() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <div className="relative">
                 <span className="material-symbols-outlined text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 text-sm">search</span>
-                <Input className="pl-9" placeholder="Search registrants..." type="text" />
+                <Input className="pl-9" placeholder="Cari pendaftar..." type="text" />
             </div>
             <div>
                 <Select>
                     <SelectTrigger>
-                        <SelectValue placeholder="All Events/Camps" />
+                        <SelectValue placeholder="Semua Acara/Camp" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="all">All Events/Camps</SelectItem>
+                        <SelectItem value="all">Semua Acara/Camp</SelectItem>
                         <SelectItem value="coding-camp">Summer Coding Camp</SelectItem>
                         <SelectItem value="robotics-workshop">Advanced Robotics Workshop</SelectItem>
                         <SelectItem value="leadership-bootcamp">Leadership Bootcamp</SelectItem>
@@ -25,26 +25,26 @@ export default function RegistrationsFilter() {
             <div>
                 <Select>
                     <SelectTrigger>
-                        <SelectValue placeholder="Any Status" />
+                        <SelectValue placeholder="Status Apapun" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="any">Any Status</SelectItem>
-                        <SelectItem value="pending">Pending</SelectItem>
-                        <SelectItem value="approved">Approved</SelectItem>
-                        <SelectItem value="denied">Denied</SelectItem>
+                        <SelectItem value="any">Status Apapun</SelectItem>
+                        <SelectItem value="pending">Tertunda</SelectItem>
+                        <SelectItem value="approved">Disetujui</SelectItem>
+                        <SelectItem value="denied">Ditolak</SelectItem>
                     </SelectContent>
                 </Select>
             </div>
             <div>
                 <Select>
                     <SelectTrigger>
-                        <SelectValue placeholder="Any Payment Status" />
+                        <SelectValue placeholder="Status Pembayaran Apapun" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="any">Any Payment Status</SelectItem>
-                        <SelectItem value="paid">Paid</SelectItem>
-                        <SelectItem value="unpaid">Unpaid</SelectItem>
-                        <SelectItem value="refunded">Refunded</SelectItem>
+                        <SelectItem value="any">Status Pembayaran Apapun</SelectItem>
+                        <SelectItem value="paid">Lunas</SelectItem>
+                        <SelectItem value="unpaid">Belum Lunas</SelectItem>
+                        <SelectItem value="refunded">Dikembalikan</SelectItem>
                     </SelectContent>
                 </Select>
             </div>

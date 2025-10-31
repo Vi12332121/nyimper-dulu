@@ -4,9 +4,9 @@ import { personalizedCampReasons, PersonalizedCampReasonsInput } from '@/ai/flow
 import { z } from 'zod';
 
 const formSchema = z.object({
-  age: z.coerce.number().min(10, 'Age must be at least 10.').max(100, 'Age must be 100 or less.'),
-  currentSkills: z.string().min(10, 'Please describe your skills in at least 10 characters.'),
-  experience: z.string().min(10, 'Please describe your experience in at least 10 characters.'),
+  age: z.coerce.number().min(10, 'Umur harus minimal 10 tahun.').max(100, 'Umur maksimal 100 tahun.'),
+  currentSkills: z.string().min(10, 'Harap jelaskan keahlian Anda setidaknya dalam 10 karakter.'),
+  experience: z.string().min(10, 'Harap jelaskan pengalaman Anda setidaknya dalam 10 karakter.'),
 });
 
 export type State = {
@@ -31,7 +31,7 @@ export async function getPersonalizedReasons(prevState: State | undefined, formD
   if (!validatedFields.success) {
     return {
       errors: validatedFields.error.flatten().fieldErrors,
-      message: 'Validation failed. Please check your inputs.',
+      message: 'Validasi gagal. Silakan periksa masukan Anda.',
       timestamp: Date.now(),
     };
   }
@@ -39,19 +39,19 @@ export async function getPersonalizedReasons(prevState: State | undefined, formD
   try {
     const result = await personalizedCampReasons(validatedFields.data as PersonalizedCampReasonsInput);
     if (result.reasons) {
-        return { message: 'Success!', reasons: result.reasons, timestamp: Date.now() };
+        return { message: 'Sukses!', reasons: result.reasons, timestamp: Date.now() };
     } else {
         return { 
-          message: 'Could not generate personalized reasons. Please try again.',
-          errors: {_form: ['The AI model could not generate a response. Please try modifying your input.']},
+          message: 'Tidak dapat menghasilkan alasan yang dipersonalisasi. Silakan coba lagi.',
+          errors: {_form: ['Model AI tidak dapat menghasilkan respons. Coba ubah masukan Anda.']},
           timestamp: Date.now(),
         };
     }
   } catch (error) {
     console.error(error);
     return { 
-      message: 'An unexpected error occurred on the server.',
-      errors: {_form: ['An unexpected error occurred. Please try again later.']},
+      message: 'Terjadi kesalahan tak terduga di server.',
+      errors: {_form: ['Terjadi kesalahan tak terduga. Silakan coba lagi nanti.']},
       timestamp: Date.now(),
     };
   }

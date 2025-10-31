@@ -9,9 +9,9 @@ const registrations = [
         name: "Liam Johnson",
         event: "Summer Coding Camp",
         date: "2023-06-15",
-        status: "Pending",
+        status: "Tertunda",
         statusColor: "yellow",
-        payment: "Paid",
+        payment: "Lunas",
         paymentColor: "green",
     },
     {
@@ -19,9 +19,9 @@ const registrations = [
         name: "Olivia Smith",
         event: "Advanced Robotics Workshop",
         date: "2023-06-18",
-        status: "Approved",
+        status: "Disetujui",
         statusColor: "green",
-        payment: "Paid",
+        payment: "Lunas",
         paymentColor: "green",
     },
     {
@@ -29,9 +29,9 @@ const registrations = [
         name: "Noah Brown",
         event: "Summer Coding Camp",
         date: "2023-06-20",
-        status: "Denied",
+        status: "Ditolak",
         statusColor: "red",
-        payment: "Refunded",
+        payment: "Dikembalikan",
         paymentColor: "blue",
     },
     {
@@ -39,9 +39,9 @@ const registrations = [
         name: "Emma Davis",
         event: "Leadership Bootcamp",
         date: "2023-06-21",
-        status: "Pending",
+        status: "Tertunda",
         statusColor: "yellow",
-        payment: "Unpaid",
+        payment: "Belum Lunas",
         paymentColor: "red",
     },
 ];
@@ -62,12 +62,12 @@ export default function RegistrationsTable() {
                     <th scope="col" className="px-6 py-3">
                         <Checkbox id="check-all" />
                     </th>
-                    <th scope="col" className="px-6 py-3">Registrant Name</th>
-                    <th scope="col" className="px-6 py-3">Event / Camp</th>
-                    <th scope="col" className="px-6 py-3">Registration Date</th>
+                    <th scope="col" className="px-6 py-3">Nama Pendaftar</th>
+                    <th scope="col" className="px-6 py-3">Acara / Camp</th>
+                    <th scope="col" className="px-6 py-3">Tanggal Pendaftaran</th>
                     <th scope="col" className="px-6 py-3">Status</th>
-                    <th scope="col" className="px-6 py-3">Payment</th>
-                    <th scope="col" className="px-6 py-3">Actions</th>
+                    <th scope="col" className="px-6 py-3">Pembayaran</th>
+                    <th scope="col" className="px-6 py-3">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -91,7 +91,7 @@ export default function RegistrationsTable() {
                         </td>
                         <td className="px-6 py-4">
                             <div className="flex items-center gap-2">
-                                {reg.status === 'Pending' && (
+                                {reg.status === 'Tertunda' && (
                                     <>
                                         <button className="p-1.5 rounded-md text-primary bg-accent-1/20 hover:bg-accent-1/40 transition-colors">
                                             <span className="material-symbols-outlined text-sm fill">done</span>
@@ -104,7 +104,7 @@ export default function RegistrationsTable() {
                                 <Link href={`/admin/registrations/${reg.id}`} className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
                                     <span className="material-symbols-outlined text-sm">visibility</span>
                                 </Link>
-                                {reg.status === 'Approved' && (
+                                {reg.status === 'Disetujui' && (
                                     <button className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
                                         <span className="material-symbols-outlined text-sm">mail</span>
                                     </button>
@@ -117,4 +117,3 @@ export default function RegistrationsTable() {
         </table>
     );
 }
-

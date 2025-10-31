@@ -34,15 +34,15 @@ export default function LoginPage() {
       await signInWithPopup(auth, provider);
       router.push('/admin');
       toast({
-        title: "Signed in!",
-        description: "You have successfully signed in.",
+        title: "Berhasil masuk!",
+        description: "Anda telah berhasil masuk.",
       });
     } catch (error) {
-      console.error("Error signing in with Google: ", error);
+      console.error("Gagal masuk dengan Google: ", error);
       toast({
         variant: "destructive",
-        title: "Uh oh! Something went wrong.",
-        description: "Could not sign in with Google. Please try again.",
+        title: "Uh oh! Terjadi kesalahan.",
+        description: "Tidak dapat masuk dengan Google. Silakan coba lagi.",
       });
     }
   };
@@ -54,8 +54,8 @@ export default function LoginPage() {
         <div className="max-w-md w-full mx-auto px-4 sm:px-6 lg:px-8">
             <Card>
                 <CardHeader className="text-center">
-                    <CardTitle className="text-2xl md:text-3xl font-extrabold">Welcome Back!</CardTitle>
-                    <CardDescription>Sign in to continue your adventure.</CardDescription>
+                    <CardTitle className="text-2xl md:text-3xl font-extrabold">Selamat Datang Kembali!</CardTitle>
+                    <CardDescription>Masuk untuk melanjutkan petualangan Anda.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <form className="space-y-4" suppressHydrationWarning>
@@ -65,33 +65,33 @@ export default function LoginPage() {
                         </div>
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <Label htmlFor="password">Password</Label>
+                                <Label htmlFor="password">Kata Sandi</Label>
                                 <Link className="text-sm text-primary dark:text-accent-1 hover:underline" href="#">
-                                    Forgot password?
+                                    Lupa kata sandi?
                                 </Link>
                             </div>
                             <Input id="password" required type="password" suppressHydrationWarning />
                         </div>
                         <Button className="w-full h-11 bg-accent-1 text-primary font-bold hover:opacity-90" type="submit">
-                            Sign In
+                            Masuk
                         </Button>
                     </form>
 
                     <div className="my-6 flex items-center">
                         <div className="flex-grow border-t border-gray-300 dark:border-gray-600" />
-                        <span className="mx-4 text-sm text-neutral-subtle dark:text-gray-400">OR</span>
+                        <span className="mx-4 text-sm text-neutral-subtle dark:text-gray-400">ATAU</span>
                         <div className="flex-grow border-t border-gray-300 dark:border-gray-600" />
                     </div>
 
                     <Button variant="outline" className="w-full h-11" onClick={handleGoogleSignIn}>
                         <GoogleIcon />
-                        <span>Sign in with Google</span>
+                        <span>Masuk dengan Google</span>
                     </Button>
                     
                     <div className="mt-6 text-center text-sm">
-                        Don&apos;t have an account?{' '}
+                        Belum punya akun?{' '}
                         <Link className="font-bold text-primary dark:text-accent-1 hover:underline" href="/register">
-                            Sign up
+                            Daftar
                         </Link>
                     </div>
                 </CardContent>

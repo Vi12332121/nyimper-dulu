@@ -17,17 +17,17 @@ export default function RegistrantDetailPage({ params }: { params: { id: string 
             <div className="max-w-7xl mx-auto">
                 <div className="flex flex-col sm:flex-row justify-between sm:items-start gap-4 mb-8">
                     <div className="flex flex-col gap-2">
-                        <h1 className="text-primary dark:text-white text-3xl font-extrabold leading-tight tracking-[-0.033em] font-display">Registration Details</h1>
-                        <p className="text-gray-500 dark:text-gray-400 text-base font-normal leading-normal">Registration ID: #{registrant.registrationId}</p>
+                        <h1 className="text-primary dark:text-white text-3xl font-extrabold leading-tight tracking-[-0.033em] font-display">Detail Pendaftaran</h1>
+                        <p className="text-gray-500 dark:text-gray-400 text-base font-normal leading-normal">ID Pendaftaran: #{registrant.registrationId}</p>
                     </div>
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                         <Button className="bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity">
                             <span className="material-symbols-outlined text-sm">edit</span>
-                            <span>Update Status</span>
+                            <span>Perbarui Status</span>
                         </Button>
                         <Button className="bg-accent-2 text-white gap-2 text-sm font-bold hover:opacity-90 transition-opacity">
                             <span className="material-symbols-outlined text-sm">cancel</span>
-                            <span>Cancel Registration</span>
+                            <span>Batalkan Pendaftaran</span>
                         </Button>
                     </div>
                 </div>

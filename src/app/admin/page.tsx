@@ -71,97 +71,97 @@ export default function AdminDashboardPage() {
                         <DropdownMenuTrigger asChild>
                             <Button variant="outline" className="flex items-center gap-2 h-10 px-4 rounded-lg border-2 border-accent-1 bg-accent-1/10 text-primary dark:text-white text-sm font-bold">
                                 <span className="material-symbols-outlined text-sm">event</span>
-                                <span>IT Camps</span>
+                                <span>Camp IT</span>
                                 <span className="material-symbols-outlined text-sm">expand_more</span>
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent>
-                            <DropdownMenuItem>All Camps</DropdownMenuItem>
-                            <DropdownMenuItem>IT Camps</DropdownMenuItem>
-                            <DropdownMenuItem>Leadership Camps</DropdownMenuItem>
+                            <DropdownMenuItem>Semua Camp</DropdownMenuItem>
+                            <DropdownMenuItem>Camp IT</DropdownMenuItem>
+                            <DropdownMenuItem>Camp Kepemimpinan</DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button variant="outline" className="flex items-center gap-2 h-10 px-4">
                                 <span className="material-symbols-outlined text-sm">date_range</span>
-                                <span>Last 30 Days</span>
+                                <span>30 Hari Terakhir</span>
                                 <span className="material-symbols-outlined text-sm">expand_more</span>
                             </Button>
                         </DropdownMenuTrigger>
                          <DropdownMenuContent>
-                            <DropdownMenuItem>Last 7 Days</DropdownMenuItem>
-                            <DropdownMenuItem>Last 30 Days</DropdownMenuItem>
-                            <DropdownMenuItem>Last 90 Days</DropdownMenuItem>
-                            <DropdownMenuItem>All Time</DropdownMenuItem>
+                            <DropdownMenuItem>7 Hari Terakhir</DropdownMenuItem>
+                            <DropdownMenuItem>30 Hari Terakhir</DropdownMenuItem>
+                            <DropdownMenuItem>90 Hari Terakhir</DropdownMenuItem>
+                            <DropdownMenuItem>Semua Waktu</DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button variant="outline" className="flex items-center gap-2 h-10 px-4">
                                 <span className="material-symbols-outlined text-sm">public</span>
-                                <span>All Channels</span>
+                                <span>Semua Saluran</span>
                                 <span className="material-symbols-outlined text-sm">expand_more</span>
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent>
-                            <DropdownMenuItem>All Channels</DropdownMenuItem>
-                            <DropdownMenuItem>Website</DropdownMenuItem>
-                            <DropdownMenuItem>Social Media</DropdownMenuItem>
-                             <DropdownMenuItem>Direct</DropdownMenuItem>
-                             <DropdownMenuItem>Referral</DropdownMenuItem>
+                            <DropdownMenuItem>Semua Saluran</DropdownMenuItem>
+                            <DropdownMenuItem>Situs Web</DropdownMenuItem>
+                            <DropdownMenuItem>Media Sosial</DropdownMenuItem>
+                             <DropdownMenuItem>Langsung</DropdownMenuItem>
+                             <DropdownMenuItem>Rujukan</DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
                     <Button className="bg-primary text-white text-sm font-bold gap-2 hover:opacity-90 transition-opacity">
                         <span className="material-symbols-outlined text-sm">filter_alt</span>
-                        <span>Apply Filters</span>
+                        <span>Terapkan Filter</span>
                     </Button>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                    <MetricCard title="IT Camp Registrations" value="618" change="15.2%" changeType="increase" isPrimary />
-                    <MetricCard title="IT Camp Conversion" value="71%" change="3.1%" changeType="increase" />
-                    <MetricCard title="Total Paid (IT Camps)" value="582" change="94%" changeType="neutral-up" />
-                    <MetricCard title="Payment Pending" value="36" change="6%" changeType="neutral-down" />
+                    <MetricCard title="Pendaftaran Camp IT" value="618" change="15.2%" changeType="increase" isPrimary />
+                    <MetricCard title="Konversi Camp IT" value="71%" change="3.1%" changeType="increase" />
+                    <MetricCard title="Total Pembayaran (Camp IT)" value="582" change="94%" changeType="neutral-up" />
+                    <MetricCard title="Pembayaran Tertunda" value="36" change="6%" changeType="neutral-down" />
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
                     <div className="lg:col-span-2 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-                        <h2 className="text-primary dark:text-white text-xl font-bold font-display mb-4">IT Camp Registration Funnel</h2>
+                        <h2 className="text-primary dark:text-white text-xl font-bold font-display mb-4">Corong Pendaftaran Camp IT</h2>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                            <FunnelStep value="1,560" title="Started Registration" description="Users who began the form." />
-                            <FunnelStep value="870" title="Info Submitted" description="Reached payment stage." />
-                            <FunnelStep value="618" title="Completed" description="Successfully registered." isFinal />
+                            <FunnelStep value="1,560" title="Mulai Pendaftaran" description="Pengguna yang memulai formulir." />
+                            <FunnelStep value="870" title="Info Dikirim" description="Mencapai tahap pembayaran." />
+                            <FunnelStep value="618" title="Selesai" description="Berhasil terdaftar." isFinal />
                         </div>
                     </div>
                     <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-                        <h2 className="text-primary dark:text-white text-xl font-bold font-display mb-4">IT Registrant Demographics</h2>
+                        <h2 className="text-primary dark:text-white text-xl font-bold font-display mb-4">Demografi Pendaftar IT</h2>
                         <div className="space-y-4 text-sm">
-                            <div className="flex justify-between items-center"><p className="font-medium text-neutral dark:text-white">Avg. Age</p><p className="font-bold text-primary dark:text-white">15.2 yrs</p></div>
-                            <div className="flex justify-between items-center"><p className="font-medium text-neutral dark:text-white">Gender (M/F)</p><p className="font-bold text-primary dark:text-white">72% / 28%</p></div>
-                            <div className="flex justify-between items-center"><p className="font-medium text-neutral dark:text-white">Top Location</p><p className="font-bold text-primary dark:text-white">California, USA</p></div>
-                            <div className="flex justify-between items-center"><p className="font-medium text-neutral dark:text-white">New vs. Returning</p><p className="font-bold text-primary dark:text-white">65% / 35%</p></div>
+                            <div className="flex justify-between items-center"><p className="font-medium text-neutral dark:text-white">Rata-rata Usia</p><p className="font-bold text-primary dark:text-white">15.2 thn</p></div>
+                            <div className="flex justify-between items-center"><p className="font-medium text-neutral dark:text-white">Jenis Kelamin (P/W)</p><p className="font-bold text-primary dark:text-white">72% / 28%</p></div>
+                            <div className="flex justify-between items-center"><p className="font-medium text-neutral dark:text-white">Lokasi Teratas</p><p className="font-bold text-primary dark:text-white">California, AS</p></div>
+                            <div className="flex justify-between items-center"><p className="font-medium text-neutral dark:text-white">Baru vs. Kembali</p><p className="font-bold text-primary dark:text-white">65% / 35%</p></div>
                         </div>
                     </div>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-                        <h2 className="text-primary dark:text-white text-xl font-bold font-display mb-4">Conversion by IT Camp</h2>
+                        <h2 className="text-primary dark:text-white text-xl font-bold font-display mb-4">Konversi berdasarkan Camp IT</h2>
                         <div className="space-y-4 text-sm">
-                            <ProgressBar label="Python for Beginners" percentage={82} />
+                            <ProgressBar label="Python untuk Pemula" percentage={82} />
                             <ProgressBar label="Web Dev Bootcamp" percentage={75} />
                             <ProgressBar label="AI & Machine Learning" percentage={68} />
-                            <ProgressBar label="Cybersecurity Intro" percentage={59} />
+                            <ProgressBar label="Pengantar Keamanan Siber" percentage={59} />
                         </div>
                     </div>
                     <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
-                        <h2 className="text-primary dark:text-white text-xl font-bold font-display mb-4">Registrations by Source (IT Camps)</h2>
+                        <h2 className="text-primary dark:text-white text-xl font-bold font-display mb-4">Pendaftaran berdasarkan Sumber (Camp IT)</h2>
                         <div className="space-y-4 text-sm">
-                            <div className="flex justify-between items-center gap-4"><p className="font-medium text-neutral dark:text-white">Website</p><p className="font-bold text-primary dark:text-white">321 (52.0%)</p></div>
-                            <div className="flex justify-between items-center gap-4"><p className="font-medium text-neutral dark:text-white">Social Media</p><p className="font-bold text-primary dark:text-white">155 (25.1%)</p></div>
-                            <div className="flex justify-between items-center gap-4"><p className="font-medium text-neutral dark:text-white">Direct</p><p className="font-bold text-primary dark:text-white">88 (14.2%)</p></div>
-                            <div className="flex justify-between items-center gap-4"><p className="font-medium text-neutral dark:text-white">Referral</p><p className="font-bold text-primary dark:text-white">54 (8.7%)</p></div>
+                            <div className="flex justify-between items-center gap-4"><p className="font-medium text-neutral dark:text-white">Situs Web</p><p className="font-bold text-primary dark:text-white">321 (52.0%)</p></div>
+                            <div className="flex justify-between items-center gap-4"><p className="font-medium text-neutral dark:text-white">Media Sosial</p><p className="font-bold text-primary dark:text-white">155 (25.1%)</p></div>
+                            <div className="flex justify-between items-center gap-4"><p className="font-medium text-neutral dark:text-white">Langsung</p><p className="font-bold text-primary dark:text-white">88 (14.2%)</p></div>
+                            <div className="flex justify-between items-center gap-4"><p className="font-medium text-neutral dark:text-white">Rujukan</p><p className="font-bold text-primary dark:text-white">54 (8.7%)</p></div>
                         </div>
                     </div>
                 </div>

@@ -6,11 +6,11 @@ import { Button } from '@/components/ui/button';
 import { usePathname } from 'next/navigation';
 
 const breadcrumbPaths: { [key: string]: { name: string, parent?: string, parentName?: string } } = {
-    '/admin': { name: 'Dashboard' },
-    '/admin/events': { name: 'Events & Camps', parent: '/admin', parentName: 'Dashboard' },
-    '/admin/add-event': { name: 'Add New Event', parent: '/admin/events', parentName: 'Events & Camps' },
-    '/admin/registrations': { name: 'Registrations', parent: '/admin', parentName: 'Dashboard' },
-    '/admin/registrations/[id]': { name: 'Liam Johnson', parent: '/admin/registrations', parentName: 'Registrations' },
+    '/admin': { name: 'Dasbor' },
+    '/admin/events': { name: 'Acara & Camp', parent: '/admin', parentName: 'Dasbor' },
+    '/admin/add-event': { name: 'Tambah Acara Baru', parent: '/admin/events', parentName: 'Acara & Camp' },
+    '/admin/registrations': { name: 'Pendaftaran', parent: '/admin', parentName: 'Dasbor' },
+    '/admin/registrations/[id]': { name: 'Liam Johnson', parent: '/admin/registrations', parentName: 'Pendaftaran' },
 };
 
 
@@ -74,7 +74,7 @@ export default function AdminHeader() {
     return (
         <header className="flex justify-between items-center gap-4 px-8 py-4 bg-white dark:bg-background-dark border-b border-gray-200 dark:border-gray-700">
             <div className="flex items-center gap-4">
-                {pathname === '/admin' ? <h1 className="text-primary dark:text-white text-3xl font-extrabold leading-tight tracking-[-0.033em] font-display">Dashboard</h1> : renderBreadcrumbs()}
+                {pathname === '/admin' ? <h1 className="text-primary dark:text-white text-3xl font-extrabold leading-tight tracking-[-0.033em] font-display">Dasbor</h1> : renderBreadcrumbs()}
             </div>
             <div className="flex items-center gap-4">
                 <button className="p-2 text-gray-500 dark:text-gray-400 hover:text-neutral dark:hover:text-white">
@@ -84,7 +84,7 @@ export default function AdminHeader() {
                     <Button asChild className="bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity">
                         <Link href="/admin/add-event">
                             <span className="material-symbols-outlined fill text-lg">add_circle</span>
-                            <span className="truncate">Add New Event/Camp</span>
+                            <span className="truncate">Tambah Acara/Camp Baru</span>
                         </Link>
                     </Button>
                 )}
