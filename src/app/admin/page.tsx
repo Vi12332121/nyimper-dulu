@@ -1,7 +1,5 @@
 import AdminHeader from '@/components/admin/header';
 import EventsTable from '@/components/admin/events-table';
-import ManageEventTypes from '@/components/admin/manage-event-types';
-import ManageTags from '@/components/admin/manage-tags';
 
 export default function AdminPage() {
     return (
@@ -14,15 +12,7 @@ export default function AdminPage() {
                         <p className="text-gray-500 dark:text-gray-400 text-base font-normal leading-normal">Manage all events and camps for your organization.</p>
                     </div>
                 </div>
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    <div className="lg:col-span-2">
-                        <EventsTable />
-                    </div>
-                    <div className="space-y-8">
-                        <ManageEventTypes />
-                        <ManageTags />
-                    </div>
-                </div>
+                <EventsTable />
             </div>
         </>
     );
