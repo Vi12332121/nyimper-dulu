@@ -81,27 +81,27 @@ export default function AboutUsPage() {
         <div className="layout-content-container flex flex-col max-w-5xl flex-1 px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
           
           <section className="w-full @container">
-            <div className="flex flex-col gap-6 px-4 py-10 @[864px]:flex-row-reverse @[864px]:items-center">
-                <div className="relative w-full @[864px]:w-full @[864px]:max-w-md">
-                    <Image
-                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuBTjT9ujT76khIuOifGlyH6jqWTDelL9DyfBtyFe9ppQsS64yQ85BrDAUsSjORDunRX_17BJvJawxRVtv3RoI62XNr0-PUD2Tyn2kvh0CEE0VurbeVoF44NUXLilH4kEPKlsV6l_474ktQpHdW52YqnPYWIsFozL6QAblxCTb7hNFwaJ8Al2CBoEAuJlPwe4XzjJc0Dz93AWoyi-KSAcgWS9T8YnI-YBS-djbIcAfH86JyuT-Y8djy5GL1hPKO3n4ivnZwVFeyULcoG"
-                        alt="Sekelompok siswa yang beragam berkolaborasi dalam proyek futuristik di laboratorium modern."
-                        width={600}
-                        height={450}
-                        className="rounded-xl aspect-video object-cover"
-                        data-ai-hint="students collaborating"
-                    />
-                </div>
-              <div className="flex flex-col gap-6 @[864px]:justify-center @[864px]:pr-8">
-                <div className="flex flex-col gap-2 text-left">
-                  <h1 className="font-display text-primary dark:text-white text-4xl font-black leading-tight tracking-[-0.033em] @[480px]:text-5xl">Membentuk Inovator Masa Depan</h1>
-                  <h2 className="text-base font-normal leading-relaxed text-neutral-subtle">Kami adalah laboratorium inovasi yang didedikasikan untuk membekali generasi berikutnya dengan keterampilan penting untuk masa depan. Temukan kisah kami, misi kami, dan nilai-nilai yang mendorong kami.</h2>
-                </div>
-                <Button asChild className="self-start h-12 px-5 text-base">
-                  <a href="#programs">Jelajahi Program</a>
-                </Button>
+              <div className="flex flex-col md:flex-row gap-8 items-center px-4 py-10">
+                  <div className="flex flex-col gap-6 md:w-1/2">
+                      <div className="flex flex-col gap-2 text-left">
+                          <h1 className="font-display text-primary dark:text-white text-4xl font-black leading-tight tracking-[-0.033em] @[480px]:text-5xl">Membentuk Inovator Masa Depan</h1>
+                          <p className="text-base font-normal leading-relaxed text-neutral-subtle">Kami adalah laboratorium inovasi yang didedikasikan untuk membekali generasi berikutnya dengan keterampilan penting untuk masa depan. Temukan kisah kami, misi kami, dan nilai-nilai yang mendorong kami.</p>
+                      </div>
+                      <Button asChild className="self-start h-12 px-5 text-base">
+                          <a href="#programs">Jelajahi Program</a>
+                      </Button>
+                  </div>
+                  <div className="md:w-1/2">
+                      <Image
+                          src="https://lh3.googleusercontent.com/aida-public/AB6AXuBTjT9ujT76khIuOifGlyH6jqWTDelL9DyfBtyFe9ppQsS64yQ85BrDAUsSjORDunRX_17BJvJawxRVtv3RoI62XNr0-PUD2Tyn2kvh0CEE0VurbeVoF44NUXLilH4kEPKlsV6l_474ktQpHdW52YqnPYWIsFozL6QAblxCTb7hNFwaJ8Al2CBoEAuJlPwe4XzjJc0Dz93AWoyi-KSAcgWS9T8YnI-YBS-djbIcAfH86JyuT-Y8djy5GL1hPKO3n4ivnZwVFeyULcoG"
+                          alt="Sekelompok siswa yang beragam berkolaborasi dalam proyek futuristik di laboratorium modern."
+                          width={600}
+                          height={450}
+                          className="rounded-xl aspect-video object-cover"
+                          data-ai-hint="students collaborating"
+                      />
+                  </div>
               </div>
-            </div>
           </section>
           
           <section id="values" className="w-full">
