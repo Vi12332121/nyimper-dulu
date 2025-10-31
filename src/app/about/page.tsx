@@ -87,7 +87,7 @@ export default function AboutUsPage() {
                           <h1 className="font-display text-primary dark:text-white text-4xl font-black leading-tight tracking-[-0.033em] @[480px]:text-5xl">Membentuk Inovator Masa Depan</h1>
                           <p className="text-base font-normal leading-relaxed text-neutral-subtle">Kami adalah laboratorium inovasi yang didedikasikan untuk membekali generasi berikutnya dengan keterampilan penting untuk masa depan. Temukan kisah kami, misi kami, dan nilai-nilai yang mendorong kami.</p>
                       </div>
-                      <Button asChild className="self-start h-12 px-5 text-base">
+                      <Button asChild className="self-start h-12 px-5 text-base bg-primary text-white hover:bg-accent-1 hover:text-primary">
                           <a href="#programs">Jelajahi Program</a>
                       </Button>
                   </div>
@@ -129,15 +129,13 @@ export default function AboutUsPage() {
               <div className="absolute left-1/2 top-0 h-full w-0.5 bg-gray-200 dark:bg-primary/30 transform -translate-x-1/2"></div>
               <div className="space-y-12">
                 {timelineEvents.map((event, index) => (
-                  <div key={index} className="relative flex items-center">
-                    {event.align === 'right' && <div className="w-1/2"></div>}
+                  <div key={index} className={`relative flex items-center ${event.align === 'right' ? 'justify-start' : 'justify-end'}`}>
                     <div className={`w-1/2 ${event.align === 'right' ? 'pr-8 text-right' : 'pl-8 text-left'}`}>
                       <p className="font-display text-lg font-bold text-primary dark:text-white">{event.year}</p>
                       <h3 className="font-body font-bold text-md mt-1">{event.title}</h3>
                       <p className="text-sm mt-1 text-neutral-subtle">{event.description}</p>
                     </div>
                     <div className="absolute left-1/2 -translate-x-1/2 z-10 size-4 rounded-full bg-accent-1 ring-8 ring-background-light dark:ring-background-dark"></div>
-                    {event.align === 'left' && <div className="w-1/2"></div>}
                   </div>
                 ))}
               </div>
