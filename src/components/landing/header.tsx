@@ -85,7 +85,7 @@ const Header = () => {
     const navLinks = [
         { href: "/events", label: "Program Camp" },
         { href: "/about", label: "Tentang Kami" },
-        { href: "#", label: "Cerita Camp" },
+        { href: "/camp-stories", label: "Cerita Camp" },
         { href: "/faq", label: "FAQ" },
         { href: "/#contact", label: "Kontak" },
     ];
