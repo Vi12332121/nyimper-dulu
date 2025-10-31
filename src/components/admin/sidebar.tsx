@@ -19,8 +19,8 @@ const bottomNavItems = [
 
 export default function AdminSidebar() {
     return (
-        <aside className="hidden md:flex w-64 flex-col bg-primary text-white font-display">
-            <div className="flex h-full min-h-[700px] flex-col justify-between p-4">
+        <aside className="hidden md:flex w-64 flex-col bg-primary text-white font-display sticky top-0 h-screen">
+            <div className="flex h-full flex-col justify-between p-4 overflow-y-auto">
                 <div className="flex flex-col gap-8">
                     <div className="flex items-center gap-3 px-3 py-2">
                         <Image
