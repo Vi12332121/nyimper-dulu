@@ -1,0 +1,113 @@
+
+import { Checkbox } from "@/components/ui/checkbox";
+
+const registrations = [
+    {
+        name: "Liam Johnson",
+        event: "Summer Coding Camp",
+        date: "2023-06-15",
+        status: "Pending",
+        statusColor: "yellow",
+        payment: "Paid",
+        paymentColor: "green",
+    },
+    {
+        name: "Olivia Smith",
+        event: "Advanced Robotics Workshop",
+        date: "2023-06-18",
+        status: "Approved",
+        statusColor: "green",
+        payment: "Paid",
+        paymentColor: "green",
+    },
+    {
+        name: "Noah Brown",
+        event: "Summer Coding Camp",
+        date: "2023-06-20",
+        status: "Denied",
+        statusColor: "red",
+        payment: "Refunded",
+        paymentColor: "blue",
+    },
+    {
+        name: "Emma Davis",
+        event: "Leadership Bootcamp",
+        date: "2023-06-21",
+        status: "Pending",
+        statusColor: "yellow",
+        payment: "Unpaid",
+        paymentColor: "red",
+    },
+];
+
+const statusClasses: { [key: string]: string } = {
+    yellow: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
+    green: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
+    red: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300",
+    blue: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300",
+};
+
+
+export default function RegistrationsTable() {
+    return (
+        <table className="w-full text-sm text-left text-neutral dark:text-gray-300">
+            <thead className="text-xs text-gray-500 dark:text-gray-400 uppercase bg-gray-50 dark:bg-gray-700">
+                <tr>
+                    <th scope="col" className="px-6 py-3">
+                        <Checkbox id="check-all" />
+                    </th>
+                    <th scope="col" className="px-6 py-3">Registrant Name</th>
+                    <th scope="col" className="px-6 py-3">Event / Camp</th>
+                    <th scope="col" className="px-6 py-3">Registration Date</th>
+                    <th scope="col" className="px-6 py-3">Status</th>
+                    <th scope="col" className="px-6 py-3">Payment</th>
+                    <th scope="col" className="px-6 py-3">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {registrations.map((reg, index) => (
+                    <tr key={index} className="bg-white dark:bg-gray-800 border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                        <td className="px-6 py-4">
+                            <Checkbox id={`check-${index}`} />
+                        </td>
+                        <td className="px-6 py-4 font-medium text-neutral dark:text-white whitespace-nowrap">{reg.name}</td>
+                        <td className="px-6 py-4">{reg.event}</td>
+                        <td className="px-6 py-4">{reg.date}</td>
+                        <td className="px-6 py-4">
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClasses[reg.statusColor]}`}>
+                                {reg.status}
+                            </span>
+                        </td>
+                        <td className="px-6 py-4">
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClasses[reg.paymentColor]}`}>
+                                {reg.payment}
+                            </span>
+                        </td>
+                        <td className="px-6 py-4">
+                            <div className="flex items-center gap-2">
+                                {reg.status === 'Pending' && (
+                                    <>
+                                        <button className="p-1.5 rounded-md text-primary bg-accent-1/20 hover:bg-accent-1/40 transition-colors">
+                                            <span className="material-symbols-outlined text-sm fill">done</span>
+                                        </button>
+                                        <button className="p-1.5 rounded-md text-accent-2 bg-accent-2/20 hover:bg-accent-2/40 transition-colors">
+                                            <span className="material-symbols-outlined text-sm fill">close</span>
+                                        </button>
+                                    </>
+                                )}
+                                <button className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                                    <span className="material-symbols-outlined text-sm">visibility</span>
+                                </button>
+                                {reg.status === 'Approved' && (
+                                    <button className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                                        <span className="material-symbols-outlined text-sm">mail</span>
+                                    </button>
+                                )}
+                            </div>
+                        </td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    );
+}

@@ -8,9 +8,9 @@ import { usePathname } from 'next/navigation';
 const navItems = [
     { name: 'Dashboard', icon: 'dashboard', href: '#' },
     { name: 'Events & Camps', icon: 'event', href: '/admin', matchPaths: ['/admin/add-event'] },
+    { name: 'Registrations', icon: 'confirmation_number', href: '/admin/registrations' },
     { name: 'Event Types', icon: 'category', href: '#' },
     { name: 'Tags', icon: 'label', href: '#' },
-    { name: 'Registrations', icon: 'confirmation_number', href: '#' },
     { name: 'Pages', icon: 'description', href: '#' },
     { name: 'Media Library', icon: 'perm_media', href: '#' },
 ];
