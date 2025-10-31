@@ -1,9 +1,85 @@
+'use client';
 
 import Link from "next/link";
 import Logo from "../logo";
 import { Button } from "../ui/button";
+import { useUser, useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
+
+const UserProfile = () => {
+    const { user } = useUser();
+    const auth = useAuth();
+    const { toast } = useToast();
+    const router = useRouter();
+
+    const handleLogout = async () => {
+        try {
+            await signOut(auth);
+            router.push('/');
+            toast({
+                title: "Signed out!",
+                description: "You have successfully signed out.",
+            });
+        } catch (error) {
+            console.error("Error signing out: ", error);
+            toast({
+                variant: "destructive",
+                title: "Uh oh! Something went wrong.",
+                description: "Could not sign out. Please try again.",
+            });
+        }
+    };
+    
+    if (!user) return null;
+
+    const userInitial = user.displayName ? user.displayName.charAt(0).toUpperCase() : (user.email ? user.email.charAt(0).toUpperCase() : '?');
+
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+                    <Avatar className="h-10 w-10">
+                        <AvatarImage src={user.photoURL || ''} alt={user.displayName || user.email || 'User'} />
+                        <AvatarFallback>{userInitial}</AvatarFallback>
+                    </Avatar>
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56" align="end" forceMount>
+                <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                        <p className="text-sm font-medium leading-none">{user.displayName}</p>
+                        <p className="text-xs leading-none text-muted-foreground">
+                            {user.email}
+                        </p>
+                    </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>
+                    Profile
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleLogout}>
+                    Log out
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    )
+}
 
 const Header = () => {
+    const { user, isUserLoading } = useUser();
+
     return (
         <header className="sticky top-0 z-50 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-sm">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -19,14 +95,22 @@ const Header = () => {
                         <Link className="font-body text-sm font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white transition-colors" href="/#contact">Kontak</Link>
                     </nav>
                     <div className="hidden md:flex items-center gap-4">
-                        <Button asChild variant="ghost" className="text-sm font-bold">
-                             <Link href="/login">Login</Link>
-                        </Button>
-                        <Button asChild className="min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-5 bg-primary text-white text-sm font-bold leading-normal tracking-wide hover:bg-opacity-90 transition-colors">
-                            <Link href="/register">
-                                <span className="truncate">Daftar Camp</span>
-                            </Link>
-                        </Button>
+                        {isUserLoading ? (
+                            <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse" />
+                        ) : user ? (
+                            <UserProfile />
+                        ) : (
+                            <>
+                                <Button asChild variant="ghost" className="text-sm font-bold">
+                                    <Link href="/login">Login</Link>
+                                </Button>
+                                <Button asChild className="min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-5 bg-primary text-white text-sm font-bold leading-normal tracking-wide hover:bg-opacity-90 transition-colors">
+                                    <Link href="/register">
+                                        <span className="truncate">Daftar Camp</span>
+                                    </Link>
+                                </Button>
+                            </>
+                        )}
                     </div>
                     <div className="md:hidden">
                         <button className="text-neutral dark:text-white">

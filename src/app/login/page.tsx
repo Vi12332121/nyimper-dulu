@@ -8,6 +8,10 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useAuth } from '@/firebase';
+import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
 
 const GoogleIcon = () => (
     <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -20,6 +24,29 @@ const GoogleIcon = () => (
 
 
 export default function LoginPage() {
+  const auth = useAuth();
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const handleGoogleSignIn = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+      router.push('/');
+      toast({
+        title: "Signed in!",
+        description: "You have successfully signed in.",
+      });
+    } catch (error) {
+      console.error("Error signing in with Google: ", error);
+      toast({
+        variant: "destructive",
+        title: "Uh oh! Something went wrong.",
+        description: "Could not sign in with Google. Please try again.",
+      });
+    }
+  };
+
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
@@ -56,7 +83,7 @@ export default function LoginPage() {
                         <div className="flex-grow border-t border-gray-300 dark:border-gray-600" />
                     </div>
 
-                    <Button variant="outline" className="w-full h-11">
+                    <Button variant="outline" className="w-full h-11" onClick={handleGoogleSignIn}>
                         <GoogleIcon />
                         <span>Sign in with Google</span>
                     </Button>
