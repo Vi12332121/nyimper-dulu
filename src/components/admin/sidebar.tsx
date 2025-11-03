@@ -12,7 +12,8 @@ const mainNavItems = [
 ];
 
 const managementNavItems = [
-     { name: 'Jenis Acara', icon: 'category', href: '#' },
+    { name: 'Pengguna', icon: 'group', href: '#' },
+    { name: 'Jenis Acara', icon: 'category', href: '#' },
     { name: 'Tag', icon: 'label', href: '#' },
     { name: 'Halaman', icon: 'description', href: '#' },
     { name: 'Pustaka Media', icon: 'perm_media', href: '#' },

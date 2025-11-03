@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "UserProfile": {
@@ -38,6 +39,19 @@
         "experience": {
           "type": "string",
           "description": "The experience of the user."
+        },
+        "roles": {
+          "type": "array",
+          "description": "Defines the user's roles within the application.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "super-admin",
+              "camp-admin",
+              "content-admin",
+              "purchasing-admin"
+            ]
+          }
         }
       },
       "required": [
@@ -120,7 +134,18 @@
     "providers": [
       "password",
       "anonymous"
-    ]
+    ],
+    "customClaims": {
+      "roles": {
+        "type": "array",
+        "enum": [
+          "super-admin",
+          "camp-admin",
+          "content-admin",
+          "purchasing-admin"
+        ]
+      }
+    }
   },
   "firestore": {
     "structure": [

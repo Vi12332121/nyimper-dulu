@@ -1,23 +1,25 @@
+
 /**
  * @file Firestore Security Rules for FutureSkills Camp
  *
  * Core Philosophy:
  * This ruleset enforces a strict user-ownership model for user profiles,
  * while skills and instructors are accessible to all authenticated users.
+ * Administrative roles provide write access to specific collections.
  *
  * Data Structure:
  * - User profiles are nested under /users/{userId}/profile, ensuring only the
  *   authenticated user can access their own profile data. The `userId` path
  *   parameter must match the `firebaseUid` stored within the document.
- * - Skills are stored in a flat /skills/{skillId} collection with a homogeneous
- *   security posture.
- * - Instructors are stored in a flat /instructors/{instructorId} collection with a
- *   homogeneous security posture.
+ * - Skills are stored in a flat /skills/{skillId} collection.
+ * - Instructors are stored in a flat /instructors/{instructorId} collection.
  *
  * Key Security Decisions:
  * - User listing is implicitly disallowed by the data structure.
  * - Skills and Instructors collections have public read access for all
  *   authenticated users.
+ * - Role-Based Access Control (RBAC) is implemented using custom claims
+ *   on the authentication token.
  *
  * Denormalization for Authorization:
  * - The `UserProfile` document requires a `firebaseUid` field that must match
@@ -28,68 +30,83 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // --- Helper Functions ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    // Role-based access control functions
+    function hasRole(role) {
+      return isSignedIn() && request.auth.token.roles.hasAny([role, 'super-admin']);
+    }
+
+    function isSuperAdmin() {
+      return hasRole('super-admin');
+    }
+
+    function isCampAdmin() {
+      return hasRole('camp-admin');
+    }
+
+    function isContentAdmin() {
+      return hasRole('content-admin');
+    }
+
+    function isPurchasingAdmin() {
+      return hasRole('purchasing-admin');
+    }
+
     /**
-     * @description Enforces document ownership for user profiles. Only the
-     *              authenticated user can read or write their own profile.
+     * @description Enforces document ownership for user profiles. Admins with
+     *              specific roles can also read user data.
      * @path /users/{userId}/profile
-     * @allow (create, update, delete): User with UID 'user_abc' can create/update/delete their own profile at /users/user_abc/profile.
-     * @allow (get): User with UID 'user_abc' can get their own profile at /users/user_abc/profile.
-     * @allow (list): User with UID 'user_abc' can list their own profile at /users/user_abc/profile.
-     * @deny (create, update, delete): User with UID 'user_xyz' cannot create/update/delete the profile at /users/user_abc/profile.
-     * @deny (get): User with UID 'user_xyz' cannot get the profile at /users/user_abc/profile.
-     * @deny (list): User with UID 'user_xyz' cannot list the profile at /users/user_abc/profile.
-     * @principle Enforces document ownership and validates relational integrity.
+     * @allow (create, update, delete): User with UID 'user_abc' can create/update/delete their own profile.
+     * @allow (get, list): User with UID 'user_abc' can get/list their own profile.
+     * @allow (get, list): 'purchasing-admin' or 'super-admin' can get/list any user profile.
+     * @deny (create, update, delete): User with UID 'user_xyz' cannot modify the profile at /users/user_abc/profile.
+     * @principle Enforces document ownership and provides admin read access.
      */
     match /users/{userId}/profile {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
+      allow get, list: if isOwner(userId) || isPurchasingAdmin() || isSuperAdmin();
       allow create: if isSignedIn() && isOwner(userId) && request.resource.data.firebaseUid == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.firebaseUid == resource.data.firebaseUid;
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Allows any authenticated user to read skills.
+     * @description Allows any authenticated user to read skills. Content admins
+     *              and super admins can manage skills.
      * @path /skills/{skillId}
      * @allow (get, list): Any authenticated user can read any skill.
-     * @deny (create, update, delete): No one can create, update, or delete skills (for now).
-     * @principle Homogeneous security posture for skills.
+     * @allow (create, update, delete): 'content-admin' or 'super-admin' can manage skills.
+     * @deny (create, update, delete): Users without the required admin roles cannot manage skills.
+     * @principle Homogeneous security posture for reads, RBAC for writes.
      */
     match /skills/{skillId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
       allow get, list: if isSignedIn();
-      allow create, update, delete: if false;
+      allow create, update, delete: if isContentAdmin() || isSuperAdmin();
     }
 
     /**
-     * @description Allows any authenticated user to read instructors.
+     * @description Allows any authenticated user to read instructors. Content admins
+     *              and super admins can manage instructors.
      * @path /instructors/{instructorId}
      * @allow (get, list): Any authenticated user can read any instructor.
-     * @deny (create, update, delete): No one can create, update, or delete instructors (for now).
-     * @principle Homogeneous security posture for instructors.
+     * @allow (create, update, delete): 'content-admin' or 'super-admin' can manage instructors.
+     * @deny (create, update, delete): Users without the required admin roles cannot manage instructors.
+     * @principle Homogeneous security posture for reads, RBAC for writes.
      */
     match /instructors/{instructorId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
       allow get, list: if isSignedIn();
-      allow create, update, delete: if false;
+      allow create, update, delete: if isContentAdmin() || isSuperAdmin();
     }
   }
 }
