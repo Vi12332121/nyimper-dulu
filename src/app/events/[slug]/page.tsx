@@ -1,21 +1,57 @@
+
+'use client';
+
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
-import { seasons } from '@/lib/events-data';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
-function getEventBySlug(slug: string) {
-  for (const season of seasons) {
-    const event = season.events.find(e => e.slug === slug);
-    if (event) return event;
+export default function CampDetailPage() {
+  const params = useParams();
+  const { slug } = params;
+  const firestore = useFirestore();
+
+  const eventRef = useMemoFirebase(() => {
+      if (!firestore || !slug) return null;
+      return doc(firestore, 'events', slug as string);
+  }, [firestore, slug]);
+
+  const { data: event, isLoading } = useDoc(eventRef);
+
+  if (isLoading) {
+    return (
+        <div className="flex flex-col min-h-screen">
+            <Header />
+            <main className="flex-1">
+                 <section className="py-12 md:py-20 bg-white dark:bg-primary/5">
+                    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                        <Skeleton className="h-6 w-1/4 mx-auto" />
+                        <Skeleton className="h-12 w-3/4 mx-auto mt-4" />
+                        <Skeleton className="h-8 w-1/2 mx-auto mt-4" />
+                    </div>
+                </section>
+                <section className="py-16 md:py-24">
+                    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-12">
+                        <div className="md:col-span-2 space-y-8">
+                             <Skeleton className="w-full aspect-video rounded-xl" />
+                             <Skeleton className="h-8 w-1/3" />
+                             <Skeleton className="h-20 w-full" />
+                        </div>
+                         <div className="md:col-span-1">
+                            <Skeleton className="w-full h-72 rounded-xl" />
+                        </div>
+                    </div>
+                </section>
+            </main>
+            <Footer />
+        </div>
+    )
   }
-  return null;
-}
-
-export default function CampDetailPage({ params }: { params: { slug: string } }) {
-  const event = getEventBySlug(params.slug);
 
   if (!event) {
     notFound();
@@ -28,10 +64,10 @@ export default function CampDetailPage({ params }: { params: { slug: string } })
         <section className="py-12 md:py-20 bg-white dark:bg-primary/5">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center">
-              <p className="font-body text-accent-1 font-bold">{event.tags.join(', ')}</p>
-              <h1 className="font-display text-primary dark:text-white text-4xl md:text-5xl font-extrabold leading-tight tracking-tighter mt-2">{event.title}</h1>
+              <p className="font-body text-accent-1 font-bold">{event.tags?.join(', ')}</p>
+              <h1 className="font-display text-primary dark:text-white text-4xl md:text-5xl font-extrabold leading-tight tracking-tighter mt-2">{event.name}</h1>
               <p className="font-body text-neutral dark:text-gray-300 text-lg md:text-xl max-w-2xl mx-auto mt-4">
-                {event.date}
+                {new Date(event.startDate).toLocaleDateString('id-ID', {day: 'numeric', month: 'long'})} - {new Date(event.endDate).toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'})}
               </p>
             </div>
           </div>
@@ -42,12 +78,12 @@ export default function CampDetailPage({ params }: { params: { slug: string } })
             <div className="md:col-span-2">
               <div className="prose prose-lg dark:prose-invert max-w-none">
                 <Image 
-                  src={event.image} 
-                  alt={event.title}
+                  src={event.imageUrl} 
+                  alt={event.name}
                   width={800}
                   height={450}
                   className="rounded-xl shadow-lg mb-8 aspect-video object-cover"
-                  data-ai-hint={event.imageHint}
+                  data-ai-hint="event illustration"
                 />
 
                 <h2 className="font-display text-2xl font-bold text-primary dark:text-white">Tentang Camp Ini</h2>
@@ -55,11 +91,13 @@ export default function CampDetailPage({ params }: { params: { slug: string } })
                   {event.description}
                 </p>
 
+                {/* The following sections are examples and may need to be populated from event data if available */}
                 <h3 className="font-display text-xl font-bold text-primary dark:text-white mt-8">Apa yang akan kamu pelajari?</h3>
                 <ul className="font-body text-neutral dark:text-gray-400">
-                  {event.learnings.map((learning, index) => (
-                    <li key={index}>{learning}</li>
-                  ))}
+                  <li>Prinsip dasar dari topik yang dibahas.</li>
+                  <li>Membangun proyek dunia nyata.</li>
+                  <li>Etika dan dampak sosial.</li>
+                  <li>Keterampilan kolaborasi dan presentasi.</li>
                 </ul>
 
                 <h3 className="font-display text-xl font-bold text-primary dark:text-white mt-8">Jadwal Harian (Contoh)</h3>
@@ -87,15 +125,15 @@ export default function CampDetailPage({ params }: { params: { slug: string } })
                 <div className="space-y-3 text-sm font-body">
                     <div className="flex justify-between">
                         <span className="text-neutral dark:text-gray-400">Tanggal:</span>
-                        <span className="font-medium text-primary dark:text-white text-right">{event.date}</span>
+                        <span className="font-medium text-primary dark:text-white text-right">{event.duration}</span>
                     </div>
                     <div className="flex justify-between">
                         <span className="text-neutral dark:text-gray-400">Biaya:</span>
-                        <span className="font-medium text-primary dark:text-white">Rp 2.500.000</span>
+                        <span className="font-medium text-primary dark:text-white">Rp {event.price?.toLocaleString('id-ID')}</span>
                     </div>
                      <div className="flex justify-between">
                         <span className="text-neutral dark:text-gray-400">Lokasi:</span>
-                        <span className="font-medium text-primary dark:text-white">Online / Bandung</span>
+                        <span className="font-medium text-primary dark:text-white">{event.location}</span>
                     </div>
                 </div>
               </div>
