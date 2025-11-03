@@ -11,11 +11,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter, useParams } from 'next/navigation';
-import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { doc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { useFirestore, useDoc, useMemoFirebase, useCollection } from '@/firebase';
+import { doc, updateDoc, serverTimestamp, collection } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const eventSchema = z.object({
     name: z.string().min(3, "Nama acara minimal 3 karakter."),
@@ -30,7 +31,7 @@ const eventSchema = z.object({
     registrationOpenDate: z.string().min(1, "Tanggal buka pendaftaran harus diisi."),
     registrationCloseDate: z.string().min(1, "Tanggal tutup pendaftaran harus diisi."),
     price: z.coerce.number().min(0, "Harga tidak boleh negatif."),
-    category: z.string().min(1, "Kategori harus diisi."),
+    category: z.string().min(1, "Kategori harus dipilih."),
     tags: z.string().optional(),
 });
 
@@ -64,6 +65,9 @@ export default function EditEventPage() {
     }, [firestore, id]);
 
     const { data: eventData, isLoading: isEventLoading } = useDoc(eventRef);
+    const eventTypesQuery = useMemoFirebase(() => firestore ? collection(firestore, 'event-types') : null, [firestore]);
+    const { data: eventTypes, isLoading: isLoadingEventTypes } = useCollection(eventTypesQuery);
+
 
     const form = useForm<z.infer<typeof eventSchema>>({
         resolver: zodResolver(eventSchema),
@@ -342,9 +346,22 @@ export default function EditEventPage() {
                                     render={({ field }) => (
                                         <FormItem>
                                             <FormLabel>Jenis / Kategori Acara</FormLabel>
-                                             <FormControl>
-                                                <Input placeholder="cth. Coding Camp" {...field} />
-                                            </FormControl>
+                                            <Select onValueChange={field.onChange} value={field.value} disabled={isLoadingEventTypes}>
+                                                <FormControl>
+                                                    <SelectTrigger>
+                                                        <SelectValue placeholder="Pilih kategori..." />
+                                                    </SelectTrigger>
+                                                </FormControl>
+                                                <SelectContent>
+                                                    {isLoadingEventTypes ? (
+                                                        <SelectItem value="loading" disabled>Memuat...</SelectItem>
+                                                    ) : (
+                                                        eventTypes?.map(type => (
+                                                            <SelectItem key={type.id} value={type.name}>{type.name}</SelectItem>
+                                                        ))
+                                                    )}
+                                                </SelectContent>
+                                            </Select>
                                             <FormMessage />
                                         </FormItem>
                                     )}
@@ -381,3 +398,4 @@ export default function EditEventPage() {
     );
 }
 
+    

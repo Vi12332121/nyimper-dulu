@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -10,10 +11,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { useFirestore, useMemoFirebase } from '@/firebase';
+import { useFirestore, useMemoFirebase, useCollection } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 
 const eventSchema = z.object({
@@ -29,7 +31,7 @@ const eventSchema = z.object({
     registrationOpenDate: z.string().min(1, "Tanggal buka pendaftaran harus diisi."),
     registrationCloseDate: z.string().min(1, "Tanggal tutup pendaftaran harus diisi."),
     price: z.coerce.number().min(0, "Harga tidak boleh negatif."),
-    category: z.string().min(1, "Kategori harus diisi."),
+    category: z.string().min(1, "Kategori harus dipilih."),
     tags: z.string().optional(),
 });
 
@@ -39,6 +41,8 @@ export default function AddEventPage() {
     const { toast } = useToast();
     const firestore = useFirestore();
     const eventsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'events') : null, [firestore]);
+    const eventTypesQuery = useMemoFirebase(() => firestore ? collection(firestore, 'event-types') : null, [firestore]);
+    const { data: eventTypes, isLoading: isLoadingEventTypes } = useCollection(eventTypesQuery);
 
     const form = useForm<z.infer<typeof eventSchema>>({
         resolver: zodResolver(eventSchema),
@@ -77,22 +81,21 @@ export default function AddEventPage() {
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
         };
-
-        try {
-            await addDoc(eventsCollection, eventData);
-            toast({
+        
+        addDoc(eventsCollection, eventData).then(() => {
+             toast({
                 title: "Sukses!",
                 description: `Acara "${data.name}" berhasil dibuat.`,
             });
             router.push('/admin/events');
-        } catch (serverError: any) {
+        }).catch((serverError: any) => {
              const permissionError = new FirestorePermissionError({
                 path: eventsCollection.path,
                 operation: 'create',
                 requestResourceData: eventData,
               });
               errorEmitter.emit('permission-error', permissionError);
-        }
+        });
     };
 
     return (
@@ -282,15 +285,28 @@ export default function AddEventPage() {
                         <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 space-y-6">
                             <h2 className="text-xl font-bold text-primary dark:text-white font-display">Kategorisasi</h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                               <FormField
+                                <FormField
                                     control={form.control}
                                     name="category"
                                     render={({ field }) => (
                                         <FormItem>
                                             <FormLabel>Jenis / Kategori Acara</FormLabel>
-                                            <FormControl>
-                                                <Input placeholder="cth. Coding Camp" {...field} />
-                                            </FormControl>
+                                            <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoadingEventTypes}>
+                                                <FormControl>
+                                                    <SelectTrigger>
+                                                        <SelectValue placeholder="Pilih kategori..." />
+                                                    </SelectTrigger>
+                                                </FormControl>
+                                                <SelectContent>
+                                                    {isLoadingEventTypes ? (
+                                                        <SelectItem value="loading" disabled>Memuat...</SelectItem>
+                                                    ) : (
+                                                        eventTypes?.map(type => (
+                                                            <SelectItem key={type.id} value={type.name}>{type.name}</SelectItem>
+                                                        ))
+                                                    )}
+                                                </SelectContent>
+                                            </Select>
                                             <FormMessage />
                                         </FormItem>
                                     )}
@@ -326,3 +342,5 @@ export default function AddEventPage() {
         </div>
     );
 }
+
+    
