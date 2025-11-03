@@ -3,7 +3,20 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { useUser, useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
+import { useToast } from '@/hooks/use-toast';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from '../ui/button';
 
 const mainNavItems = [
     { name: 'Dasbor', icon: 'dashboard', href: '/admin' },
@@ -22,6 +35,87 @@ const managementNavItems = [
 const bottomNavItems = [
     { name: 'Pengaturan', icon: 'settings', href: '#' },
 ];
+
+const UserProfile = () => {
+    const { user, isUserLoading } = useUser();
+    const auth = useAuth();
+    const { toast } = useToast();
+    const router = useRouter();
+
+    const handleLogout = async () => {
+        try {
+            await signOut(auth);
+            router.push('/');
+            toast({
+                title: "Berhasil keluar!",
+                description: "Anda telah berhasil keluar.",
+            });
+        } catch (error) {
+            console.error("Gagal keluar: ", error);
+            toast({
+                variant: "destructive",
+                title: "Uh oh! Terjadi kesalahan.",
+                description: "Tidak dapat keluar. Silakan coba lagi.",
+            });
+        }
+    };
+    
+    if (isUserLoading) {
+      return <div className="h-10 w-full bg-white/10 rounded-md animate-pulse" />;
+    }
+
+    if (!user) {
+        return (
+            <div className="flex items-center gap-3 px-3 py-2">
+                <Avatar className="h-10 w-10">
+                    <AvatarFallback>?</AvatarFallback>
+                </Avatar>
+                <div className="flex flex-col">
+                    <h2 className="text-white text-base font-medium leading-normal">Tamu</h2>
+                    <p className="text-white/70 text-sm font-normal leading-normal">Tidak masuk</p>
+                </div>
+            </div>
+        );
+    }
+
+    const userInitial = user.displayName ? user.displayName.charAt(0).toUpperCase() : (user.email ? user.email.charAt(0).toUpperCase() : '?');
+
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                 <Button variant="ghost" className="w-full justify-start items-center gap-3 px-3 py-2 h-auto text-left">
+                    <Avatar className="h-10 w-10">
+                        <AvatarImage src={user.photoURL || "https://lh3.googleusercontent.com/aida-public/AB6AXuDhNgVjmvWr9BCdyk4Sr_xNWdAnqFvYvSDOeccvEho_4UoftBH4rNeUHkKop7Ag8J5H2UEHGpXSpJkZ1MztV0JNHsJDHFer1DC1t-tcR-3s3fpeP1G631eKNBDn2_rlLmG5df3YgiiGvoy-Z77U7iSoYoOwZlBygFxfiyyS4j2tQdIXsh1KHzippUY7vJvQjlDVCFEoiUvP0xO5O_qfsmAE5Nk0_Oyq5tBd3TqJydZjzEnO2wJPRxbDQFXpvveTizyIxZRY-j4Z1eba"} alt={user.displayName || 'Avatar admin'} />
+                        <AvatarFallback>{userInitial}</AvatarFallback>
+                    </Avatar>
+                    <div className="flex flex-col overflow-hidden">
+                        <h2 className="text-white text-base font-medium leading-normal truncate">{user.displayName || 'Nama Admin'}</h2>
+                        <p className="text-white/70 text-sm font-normal leading-normal truncate">{user.email || 'Administrator'}</p>
+                    </div>
+                 </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56 mb-2" align="end" forceMount>
+                <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                        <p className="text-sm font-medium leading-none">{user.displayName}</p>
+                        <p className="text-xs leading-none text-muted-foreground">
+                            {user.email}
+                        </p>
+                    </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>
+                    Profil
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleLogout}>
+                    Keluar
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    )
+}
+
 
 export default function AdminSidebar() {
     const pathname = usePathname();
@@ -96,19 +190,7 @@ export default function AdminSidebar() {
                          )
                     })}
                     <div className="border-t border-white/20 my-2"></div>
-                    <div className="flex items-center gap-3 px-3 py-2">
-                        <Image
-                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDhNgVjmvWr9BCdyk4Sr_xNWdAnqFvYvSDOeccvEho_4UoftBH4rNeUHkKop7Ag8J5H2UEHGpXSpJkZ1MztV0JNHsJDHFer1DC1t-tcR-3s3fpeP1G631eKNBDn2_rlLmG5df3YgiiGvoy-Z77U7iSoYoOwZlBygFxfiyyS4j2tQdIXsh1KHzippUY7vJvQjlDVCFEoiUvP0xO5O_qfsmAE5Nk0_Oyq5tBd3TqJydZjzEnO2wJPRxbDQFXpvveTizyIxZRY-j4Z1eba"
-                            alt="Avatar admin"
-                            width={40}
-                            height={40}
-                            className="rounded-full"
-                        />
-                        <div className="flex flex-col">
-                            <h2 className="text-white text-base font-medium leading-normal">Nama Admin</h2>
-                            <p className="text-white/70 text-sm font-normal leading-normal">Administrator</p>
-                        </div>
-                    </div>
+                    <UserProfile />
                 </div>
             </div>
         </aside>
