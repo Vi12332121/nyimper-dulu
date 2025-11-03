@@ -8,7 +8,7 @@ const Hero = () => {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
                     <div className="flex flex-col gap-6 text-center md:text-left">
-                        <h1 className="font-display text-primary dark:text-white text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tighter">Petualangan Belajar, Membentuk Inovator Masa Depan</h1>
+                        <h1 className="font-display text-primary dark:text-white text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tighter">Camp Pertama dengan Kurikulum 100% 'Future of Jobs' World Economic Forum</h1>
                         <p className="font-body text-neutral dark:text-gray-300 text-lg md:text-xl max-w-xl mx-auto md:mx-0">
                             Sebuah innovation camp yang dirancang untuk membekali siswa SMP &amp; SMA dengan keterampilan esensial melalui petualangan belajar yang seru.
                         </p>
