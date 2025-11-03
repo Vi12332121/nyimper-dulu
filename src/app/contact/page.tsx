@@ -11,7 +11,7 @@ export default function ContactPage() {
     <div className="flex flex-col min-h-screen">
       <Header />
       <main className="flex-1 py-16 md:py-24">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h1 className="font-display text-primary dark:text-white text-4xl md:text-5xl font-extrabold leading-tight tracking-tighter">
               Hubungi Kami
@@ -54,7 +54,7 @@ export default function ContactPage() {
             </div>
 
             <div className="md:col-span-1 space-y-6 text-sm">
-                <div className="bg-white dark:bg-primary/5 p-6 rounded-xl shadow-sm">
+                <div className="bg-white dark:bg-primary/5 p-6 rounded-xl shadow-sm h-fit">
                     <h3 className="font-display text-lg font-bold text-primary dark:text-white mb-3">Informasi Kontak</h3>
                     <div className="space-y-3">
                          <div className="flex items-start gap-3">
