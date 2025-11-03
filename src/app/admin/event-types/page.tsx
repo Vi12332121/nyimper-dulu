@@ -113,7 +113,7 @@ const AddEventTypeForm = () => {
                         </FormItem>
                     )}
                 />
-                <Button type="submit" disabled={form.formState.isSubmitting}>
+                <Button type="submit" disabled={form.formState.isSubmitting} className="bg-accent-1 text-primary hover:bg-accent-1/90">
                     {form.formState.isSubmitting ? 'Menyimpan...' : 'Tambah Jenis Acara'}
                 </Button>
             </form>
