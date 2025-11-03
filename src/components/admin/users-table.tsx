@@ -79,7 +79,7 @@ export default function UsersTable() {
                 </thead>
                 <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
                     {users.map((user) => {
-                        const profile = user.profile || {};
+                        const profile = user.profile || user; // Handle both structures
                         return (
                             <tr key={user.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
                                 <td className="h-[72px] px-6 py-4 text-neutral dark:text-white text-sm font-medium">
