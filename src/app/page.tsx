@@ -14,10 +14,10 @@ export default function Home() {
         <Header />
         <main className="flex-1">
           <Hero />
+          <Partners />
           <SkillsHighlight />
           <HowItWorks />
           <Testimonial />
-          <Partners />
           <Cta />
         </main>
         <Footer />
