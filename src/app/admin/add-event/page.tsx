@@ -32,7 +32,10 @@ const eventSchema = z.object({
     registrationOpenDate: z.string().min(1, "Tanggal buka pendaftaran harus diisi."),
     registrationCloseDate: z.string().min(1, "Tanggal tutup pendaftaran harus diisi."),
     price: z.coerce.number().min(0, "Harga tidak boleh negatif."),
-    category: z.string({ required_error: "Kategori harus dipilih."}).min(1, "Kategori harus dipilih."),
+    category: z.string({
+        required_error: "Kategori harus dipilih.",
+        invalid_type_error: "Kategori harus dipilih.",
+    }).min(1, { message: "Kategori harus dipilih." }),
     tags: z.string().optional(),
 });
 
@@ -288,7 +291,7 @@ export default function AddEventPage() {
                                     render={({ field }) => (
                                         <FormItem>
                                             <FormLabel>Jenis / Kategori Acara</FormLabel>
-                                            <Select onValueChange={field.onChange} value={field.value} >
+                                            <Select onValueChange={field.onChange} defaultValue={field.value}>
                                                 <FormControl>
                                                     <SelectTrigger disabled={isLoadingEventTypes}>
                                                         <SelectValue placeholder={isLoadingEventTypes ? "Memuat..." : "Pilih kategori"} />
@@ -337,5 +340,3 @@ export default function AddEventPage() {
         </div>
     );
 }
-
-    
