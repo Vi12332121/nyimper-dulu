@@ -15,6 +15,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { addEvent, type State } from './actions';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 
 const eventSchema = z.object({
@@ -40,6 +42,10 @@ export default function AddEventPage() {
     const { toast } = useToast();
     const initialState: State = { message: null, errors: {} };
     const [state, dispatch] = useActionState(addEvent, initialState);
+
+    const firestore = useFirestore();
+    const eventTypesQuery = useMemoFirebase(() => firestore ? collection(firestore, 'event-types') : null, [firestore]);
+    const { data: eventTypes, isLoading: isLoadingEventTypes } = useCollection(eventTypesQuery);
 
     const form = useForm<z.infer<typeof eventSchema>>({
         resolver: zodResolver(eventSchema),
@@ -280,15 +286,16 @@ export default function AddEventPage() {
                                             <FormLabel>Jenis / Kategori Acara</FormLabel>
                                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                                                 <FormControl>
-                                                    <SelectTrigger>
-                                                        <SelectValue placeholder="Pilih kategori" />
+                                                    <SelectTrigger disabled={isLoadingEventTypes}>
+                                                        <SelectValue placeholder={isLoadingEventTypes ? "Memuat..." : "Pilih kategori"} />
                                                     </SelectTrigger>
                                                 </FormControl>
                                                 <SelectContent>
-                                                    <SelectItem value="coding-camp">Coding Camp</SelectItem>
-                                                    <SelectItem value="leadership-workshop">Workshop Kepemimpinan</SelectItem>
-                                                    <SelectItem value="bootcamp">Bootcamp</SelectItem>
-                                                    <SelectItem value="design-sprint">Design Sprint</SelectItem>
+                                                    {eventTypes?.map((type) => (
+                                                        <SelectItem key={type.id} value={type.name}>
+                                                            {type.name}
+                                                        </SelectItem>
+                                                    ))}
                                                 </SelectContent>
                                             </Select>
                                             <FormMessage />
@@ -326,3 +333,5 @@ export default function AddEventPage() {
         </div>
     );
 }
+
+    

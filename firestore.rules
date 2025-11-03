@@ -123,5 +123,21 @@ service cloud.firestore {
       allow get, list: if isSignedIn();
       allow create, update, delete: if isCampAdmin() || isSuperAdmin();
     }
+
+    /**
+     * @description Allows authenticated users to read event types. Content admins
+     *              and super admins can manage event types.
+     * @path /event-types/{eventTypeId}
+     * @allow (get, list): Any authenticated user can read any event type.
+     * @allow (create, update, delete): 'content-admin' or 'super-admin' can manage event types.
+     * @deny (create, update, delete): Users without the required admin roles cannot manage event types.
+     * @principle Homogeneous security posture for reads, RBAC for writes.
+     */
+    match /event-types/{eventTypeId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isContentAdmin() || isSuperAdmin();
+    }
   }
 }
+
+    

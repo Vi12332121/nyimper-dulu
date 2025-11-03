@@ -224,6 +224,30 @@
         "category",
         "status"
       ]
+    },
+     "EventType": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "EventType",
+      "type": "object",
+      "description": "Represents a type or category for a camp event.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the event type."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the event type (e.g., 'Coding Camp', 'Workshop')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of the event type."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
     }
   },
   "auth": {
@@ -306,6 +330,22 @@
             {
               "name": "eventId",
               "description": "Unique identifier for the event."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/event-types/{eventTypeId}",
+        "definition": {
+          "entityName": "EventType",
+          "schema": {
+            "$ref": "#/backend/entities/EventType"
+          },
+          "description": "Stores the different types or categories for events.",
+          "params": [
+            {
+              "name": "eventTypeId",
+              "description": "Unique identifier for the event type."
             }
           ]
         }
