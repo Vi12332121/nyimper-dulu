@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { addEvent, type State } from './actions';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
@@ -111,6 +111,9 @@ export default function AddEventPage() {
                                             <FormControl>
                                                 <Textarea placeholder="Berikan deskripsi lengkap tentang acara..." rows={5} {...field} />
                                             </FormControl>
+                                            <FormDescription>
+                                                Anda dapat menggunakan sintaks Markdown untuk pemformatan.
+                                            </FormDescription>
                                             <FormMessage />
                                         </FormItem>
                                     )}
