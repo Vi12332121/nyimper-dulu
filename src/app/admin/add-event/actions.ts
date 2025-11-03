@@ -9,6 +9,7 @@ import { revalidatePath } from 'next/cache';
 const eventSchema = z.object({
   name: z.string().min(3, "Nama acara minimal 3 karakter."),
   description: z.string().min(10, "Deskripsi lengkap minimal 10 karakter."),
+  imageUrl: z.string().url("URL gambar tidak valid.").optional().or(z.literal('')),
   startDate: z.string(),
   endDate: z.string(),
   duration: z.string(),
@@ -34,6 +35,7 @@ export async function addEvent(prevState: State | undefined, formData: FormData)
   const validatedFields = eventSchema.safeParse({
     name: formData.get('name'),
     description: formData.get('description'),
+    imageUrl: formData.get('imageUrl'),
     startDate: formData.get('startDate'),
     endDate: formData.get('endDate'),
     duration: formData.get('duration'),
@@ -81,3 +83,5 @@ export async function addEvent(prevState: State | undefined, formData: FormData)
     };
   }
 }
+
+    

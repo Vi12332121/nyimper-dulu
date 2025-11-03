@@ -20,6 +20,7 @@ import { useRouter } from 'next/navigation';
 const eventSchema = z.object({
     name: z.string().min(3, "Nama acara minimal 3 karakter."),
     description: z.string().min(10, "Deskripsi lengkap minimal 10 karakter."),
+    imageUrl: z.string().url("URL gambar tidak valid.").optional().or(z.literal('')),
     startDate: z.string().min(1, "Tanggal mulai harus diisi."),
     endDate: z.string().min(1, "Tanggal selesai harus diisi."),
     duration: z.string().min(1, "Durasi harus diisi."),
@@ -45,6 +46,7 @@ export default function AddEventPage() {
         defaultValues: {
             name: "",
             description: "",
+            imageUrl: "",
             startDate: "",
             endDate: "",
             duration: "",
@@ -113,6 +115,22 @@ export default function AddEventPage() {
                                             </FormControl>
                                             <FormDescription>
                                                 Anda dapat menggunakan sintaks Markdown untuk pemformatan.
+                                            </FormDescription>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="imageUrl"
+                                    render={({ field }) => (
+                                        <FormItem className="md:col-span-2">
+                                            <FormLabel>URL Gambar Header</FormLabel>
+                                            <FormControl>
+                                                <Input placeholder="https://contoh.com/gambar.jpg" {...field} />
+                                            </FormControl>
+                                            <FormDescription>
+                                                Tempel URL ke gambar header untuk acara ini.
                                             </FormDescription>
                                             <FormMessage />
                                         </FormItem>
@@ -302,3 +320,5 @@ export default function AddEventPage() {
         </div>
     );
 }
+
+    
