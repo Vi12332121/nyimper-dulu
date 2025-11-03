@@ -1,6 +1,7 @@
+
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Input } from '@/components/ui/input';
@@ -9,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/firebase';
-import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 
@@ -27,6 +28,27 @@ export default function LoginPage() {
   const auth = useAuth();
   const router = useRouter();
   const { toast } = useToast();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  const handleEmailSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      router.push('/admin');
+      toast({
+        title: "Berhasil masuk!",
+        description: "Anda telah berhasil masuk.",
+      });
+    } catch (error) {
+      console.error("Gagal masuk dengan email: ", error);
+      toast({
+        variant: "destructive",
+        title: "Uh oh! Terjadi kesalahan.",
+        description: "Email atau kata sandi salah. Silakan coba lagi.",
+      });
+    }
+  };
 
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
@@ -58,10 +80,18 @@ export default function LoginPage() {
                     <CardDescription>Masuk untuk melanjutkan petualangan Anda.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <form className="space-y-4" suppressHydrationWarning>
+                    <form className="space-y-4" onSubmit={handleEmailSignIn} suppressHydrationWarning>
                         <div className="space-y-2">
                             <Label htmlFor="email">Email</Label>
-                            <Input id="email" placeholder="m@example.com" required type="email" suppressHydrationWarning />
+                            <Input 
+                                id="email" 
+                                placeholder="m@example.com" 
+                                required 
+                                type="email" 
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                suppressHydrationWarning 
+                            />
                         </div>
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
@@ -70,7 +100,14 @@ export default function LoginPage() {
                                     Lupa kata sandi?
                                 </Link>
                             </div>
-                            <Input id="password" required type="password" suppressHydrationWarning />
+                            <Input 
+                                id="password" 
+                                required 
+                                type="password" 
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                suppressHydrationWarning 
+                            />
                         </div>
                         <Button className="w-full h-11 bg-accent-1 text-primary font-bold hover:opacity-90" type="submit">
                             Masuk
