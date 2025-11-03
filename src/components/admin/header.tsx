@@ -9,6 +9,7 @@ const breadcrumbPaths: { [key: string]: { name: string, parent?: string, parentN
     '/admin': { name: 'Dasbor' },
     '/admin/events': { name: 'Acara & Camp', parent: '/admin', parentName: 'Dasbor' },
     '/admin/add-event': { name: 'Tambah Acara Baru', parent: '/admin/events', parentName: 'Acara & Camp' },
+    '/admin/event-types': { name: 'Jenis Acara', parent: '/admin', parentName: 'Dasbor' },
     '/admin/registrations': { name: 'Pendaftaran', parent: '/admin', parentName: 'Dasbor' },
     '/admin/registrations/[id]': { name: 'Liam Johnson', parent: '/admin/registrations', parentName: 'Pendaftaran' },
 };
