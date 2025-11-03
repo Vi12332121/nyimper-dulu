@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import { useFormState } from 'react-dom';
+import { useActionState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -38,7 +38,7 @@ export default function AddEventPage() {
     const router = useRouter();
     const { toast } = useToast();
     const initialState: State = { message: null, errors: {} };
-    const [state, dispatch] = useFormState(addEvent, initialState);
+    const [state, dispatch] = useActionState(addEvent, initialState);
 
     const form = useForm<z.infer<typeof eventSchema>>({
         resolver: zodResolver(eventSchema),
@@ -61,7 +61,7 @@ export default function AddEventPage() {
 
     useEffect(() => {
         if (state.message) {
-            if (state.errors) {
+            if (state.errors && Object.keys(state.errors).length > 0) {
                 toast({
                     variant: "destructive",
                     title: "Gagal Membuat Acara",

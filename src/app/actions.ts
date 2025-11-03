@@ -1,3 +1,4 @@
+
 'use server';
 
 import { personalizedCampReasons, PersonalizedCampReasonsInput } from '@/ai/flows/personalized-camp-reasons';
@@ -18,7 +19,6 @@ export type State = {
     experience?: string[];
     _form?: string[];
   };
-  timestamp?: number;
 };
 
 export async function getPersonalizedReasons(prevState: State | undefined, formData: FormData): Promise<State> {
@@ -32,19 +32,17 @@ export async function getPersonalizedReasons(prevState: State | undefined, formD
     return {
       errors: validatedFields.error.flatten().fieldErrors,
       message: 'Validasi gagal. Silakan periksa masukan Anda.',
-      timestamp: Date.now(),
     };
   }
 
   try {
     const result = await personalizedCampReasons(validatedFields.data as PersonalizedCampReasonsInput);
     if (result.reasons) {
-        return { message: 'Sukses!', reasons: result.reasons, timestamp: Date.now() };
+        return { message: 'Sukses!', reasons: result.reasons };
     } else {
         return { 
           message: 'Tidak dapat menghasilkan alasan yang dipersonalisasi. Silakan coba lagi.',
           errors: {_form: ['Model AI tidak dapat menghasilkan respons. Coba ubah masukan Anda.']},
-          timestamp: Date.now(),
         };
     }
   } catch (error) {
@@ -52,7 +50,6 @@ export async function getPersonalizedReasons(prevState: State | undefined, formD
     return { 
       message: 'Terjadi kesalahan tak terduga di server.',
       errors: {_form: ['Terjadi kesalahan tak terduga. Silakan coba lagi nanti.']},
-      timestamp: Date.now(),
     };
   }
 }
