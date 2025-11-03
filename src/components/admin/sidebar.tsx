@@ -25,7 +25,7 @@ const mainNavItems = [
 ];
 
 const managementNavItems = [
-    { name: 'Pengguna', icon: 'group', href: '#' },
+    { name: 'Pengguna', icon: 'group', href: '/admin/users' },
     { name: 'Jenis Acara', icon: 'category', href: '/admin/event-types' },
     { name: 'Tag', icon: 'label', href: '#' },
     { name: 'Halaman', icon: 'description', href: '#' },

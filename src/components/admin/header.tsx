@@ -12,6 +12,7 @@ const breadcrumbPaths: { [key: string]: { name: string, parent?: string, parentN
     '/admin/event-types': { name: 'Jenis Acara', parent: '/admin', parentName: 'Dasbor' },
     '/admin/registrations': { name: 'Pendaftaran', parent: '/admin', parentName: 'Dasbor' },
     '/admin/registrations/[id]': { name: 'Liam Johnson', parent: '/admin/registrations', parentName: 'Pendaftaran' },
+    '/admin/users': { name: 'Pengguna', parent: '/admin', parentName: 'Dasbor' },
 };
 
 
@@ -86,6 +87,14 @@ export default function AdminHeader() {
                         <Link href="/admin/add-event">
                             <span className="material-symbols-outlined fill text-lg">add_circle</span>
                             <span className="truncate">Tambah Acara/Camp Baru</span>
+                        </Link>
+                    </Button>
+                )}
+                 {pathname === '/admin/users' && (
+                    <Button asChild className="bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity">
+                        <Link href="/admin/add-user">
+                            <span className="material-symbols-outlined fill text-lg">add_circle</span>
+                            <span className="truncate">Tambah Pengguna</span>
                         </Link>
                     </Button>
                 )}
