@@ -10,7 +10,7 @@ const Cta = () => {
                 <div className="mt-8">
                     <Button
                         asChild
-                        className="flex mx-auto min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-8 bg-accent-1 text-primary text-lg font-bold leading-normal tracking-wide hover:opacity-90 transition-opacity"
+                        className="cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-8 bg-accent-1 text-primary text-lg font-bold leading-normal tracking-wide hover:opacity-90 transition-opacity"
                     >
                         <Link href="/register">
                             <span className="truncate">Daftar Camp Sekarang</span>
