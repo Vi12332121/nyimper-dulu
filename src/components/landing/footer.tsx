@@ -18,15 +18,15 @@ const Footer = () => {
                     <div>
                         <h3 className="text-sm font-bold tracking-wider uppercase">Tentang</h3>
                         <ul className="mt-4 space-y-2">
-                            <li><a className="text-base text-gray-300 hover:text-white" href="#">Tentang Kami</a></li>
-                            <li><a className="text-base text-gray-300 hover:text-white" href="#">Cerita Camp</a></li>
+                            <li><Link className="text-base text-gray-300 hover:text-white" href="/about">Tentang Kami</Link></li>
+                            <li><Link className="text-base text-gray-300 hover:text-white" href="/camp-stories">Cerita Camp</Link></li>
                             <li><a className="text-base text-gray-300 hover:text-white" href="#">Karir</a></li>
                         </ul>
                     </div>
                     <div>
                         <h3 className="text-sm font-bold tracking-wider uppercase">Dukungan</h3>
                         <ul className="mt-4 space-y-2">
-                            <li><a className="text-base text-gray-300 hover:text-white" href="/#contact">Hubungi Kami</a></li>
+                            <li><Link className="text-base text-gray-300 hover:text-white" href="/contact">Hubungi Kami</Link></li>
                             <li><Link className="text-base text-gray-300 hover:text-white" href="/faq">FAQ</Link></li>
                         </ul>
                     </div>
@@ -56,4 +56,3 @@ const Footer = () => {
 };
 
 export default Footer;
-

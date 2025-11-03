@@ -87,7 +87,7 @@ const Header = () => {
         { href: "/about", label: "Tentang Kami" },
         { href: "/camp-stories", label: "Cerita Camp" },
         { href: "/faq", label: "FAQ" },
-        { href: "/#contact", label: "Kontak" },
+        { href: "/contact", label: "Kontak" },
     ];
 
     return (
