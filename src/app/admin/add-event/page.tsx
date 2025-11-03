@@ -32,9 +32,7 @@ const eventSchema = z.object({
     registrationOpenDate: z.string().min(1, "Tanggal buka pendaftaran harus diisi."),
     registrationCloseDate: z.string().min(1, "Tanggal tutup pendaftaran harus diisi."),
     price: z.coerce.number().min(0, "Harga tidak boleh negatif."),
-    category: z.string({
-        required_error: "Kategori harus dipilih.",
-    }).min(1, "Kategori harus dipilih."),
+    category: z.string().min(1, "Kategori harus diisi."),
     tags: z.string().optional(),
 });
 
@@ -44,10 +42,6 @@ export default function AddEventPage() {
     const { toast } = useToast();
     const initialState: State = { message: null, errors: {} };
     const [state, dispatch] = useActionState(addEvent, initialState);
-
-    const firestore = useFirestore();
-    const eventTypesQuery = useMemoFirebase(() => firestore ? collection(firestore, 'event-types') : null, [firestore]);
-    const { data: eventTypes, isLoading: isLoadingEventTypes } = useCollection(eventTypesQuery);
 
     const form = useForm<z.infer<typeof eventSchema>>({
         resolver: zodResolver(eventSchema),
@@ -290,20 +284,9 @@ export default function AddEventPage() {
                                     render={({ field }) => (
                                         <FormItem>
                                             <FormLabel>Jenis / Kategori Acara</FormLabel>
-                                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                                <FormControl>
-                                                    <SelectTrigger disabled={isLoadingEventTypes}>
-                                                        <SelectValue placeholder={isLoadingEventTypes ? "Memuat..." : "Pilih kategori"} />
-                                                    </SelectTrigger>
-                                                </FormControl>
-                                                <SelectContent>
-                                                    {eventTypes?.map((type) => (
-                                                        <SelectItem key={type.id} value={type.name}>
-                                                            {type.name}
-                                                        </SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
+                                            <FormControl>
+                                                <Input placeholder="cth. Coding Camp" {...field} />
+                                            </FormControl>
                                             <FormMessage />
                                         </FormItem>
                                     )}
@@ -339,6 +322,3 @@ export default function AddEventPage() {
         </div>
     );
 }
-
-    
-    
