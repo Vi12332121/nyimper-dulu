@@ -34,8 +34,7 @@ const eventSchema = z.object({
     price: z.coerce.number().min(0, "Harga tidak boleh negatif."),
     category: z.string({
         required_error: "Kategori harus dipilih.",
-        invalid_type_error: "Kategori harus dipilih.",
-    }).min(1, { message: "Kategori harus dipilih." }),
+    }).min(1, "Kategori harus dipilih."),
     tags: z.string().optional(),
 });
 
@@ -293,8 +292,8 @@ export default function AddEventPage() {
                                             <FormLabel>Jenis / Kategori Acara</FormLabel>
                                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                                                 <FormControl>
-                                                    <SelectTrigger disabled={isLoadingEventTypes}>
-                                                        <SelectValue placeholder={isLoadingEventTypes ? "Memuat..." : "Pilih kategori"} />
+                                                    <SelectTrigger value={field.value} disabled={isLoadingEventTypes}>
+                                                        {field.value ? <SelectValue /> : <SelectValue placeholder={isLoadingEventTypes ? "Memuat..." : "Pilih kategori"} />}
                                                     </SelectTrigger>
                                                 </FormControl>
                                                 <SelectContent>
@@ -340,3 +339,5 @@ export default function AddEventPage() {
         </div>
     );
 }
+
+    
