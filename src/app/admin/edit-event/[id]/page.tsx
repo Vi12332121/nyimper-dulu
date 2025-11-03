@@ -155,20 +155,20 @@ export default function EditEventPage() {
         }
     };
 
-    const generateSlug = (name: string) => {
-        return name
+    const generateSlug = () => {
+        const name = form.getValues('name');
+        const slug = name
             .toLowerCase()
             .replace(/&/g, 'dan')
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/--+/g, '-')
             .replace(/^-+/, '')
             .replace(/-+$/, '');
+        form.setValue('slug', slug);
     }
 
     const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const name = e.target.value;
-        form.setValue('name', name);
-        form.setValue('slug', generateSlug(name));
+        form.setValue('name', e.target.value);
     }
     
     if (isEventLoading) {
@@ -220,9 +220,12 @@ export default function EditEventPage() {
                                     render={({ field }) => (
                                         <FormItem>
                                             <FormLabel>Slug URL</FormLabel>
-                                            <FormControl>
-                                                <Input placeholder="cth. summer-coding-camp" {...field} />
-                                            </FormControl>
+                                            <div className="flex items-center gap-2">
+                                                <FormControl>
+                                                    <Input placeholder="cth. summer-coding-camp" {...field} />
+                                                </FormControl>
+                                                <Button type="button" variant="outline" onClick={generateSlug}>Generate</Button>
+                                            </div>
                                             <FormMessage />
                                         </FormItem>
                                     )}
