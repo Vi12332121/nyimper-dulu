@@ -128,12 +128,104 @@
         "lastName",
         "bio"
       ]
+    },
+    "CampEvent": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CampEvent",
+      "type": "object",
+      "description": "Represents a camp or event at FutureSkills Camp.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the camp event."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the event."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the event."
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The start date of the event."
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The end date of the event."
+        },
+        "duration": {
+          "type": "string",
+          "description": "The duration of the event (e.g., '5 Days, 9am - 4pm')."
+        },
+        "location": {
+          "type": "string",
+          "description": "The location of the event (e.g., 'Online' or 'Innovation Hub')."
+        },
+        "maxCapacity": {
+          "type": "number",
+          "description": "The maximum number of participants."
+        },
+        "instructorsNeeded": {
+          "type": "number",
+          "description": "The number of instructors required."
+        },
+        "registrationOpenDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date and time when registration opens."
+        },
+        "registrationCloseDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date and time when registration closes."
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of the event in dollars."
+        },
+        "category": {
+          "type": "string",
+          "description": "The type or category of the event."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Tags associated with the event.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the event.",
+          "enum": ["Akan Datang", "Aktif", "Selesai", "Dibatalkan", "Pendaftaran Dibuka"]
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "startDate",
+        "endDate",
+        "duration",
+        "location",
+        "maxCapacity",
+        "instructorsNeeded",
+        "registrationOpenDate",
+        "registrationCloseDate",
+        "price",
+        "category",
+        "status"
+      ]
     }
   },
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "anonymous",
+      "google.com"
     ],
     "customClaims": {
       "roles": {
@@ -193,6 +285,22 @@
             {
               "name": "instructorId",
               "description": "Unique identifier for the instructor."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/events/{eventId}",
+        "definition": {
+          "entityName": "CampEvent",
+          "schema": {
+            "$ref": "#/backend/entities/CampEvent"
+          },
+          "description": "Stores information about camp events.",
+          "params": [
+            {
+              "name": "eventId",
+              "description": "Unique identifier for the event."
             }
           ]
         }

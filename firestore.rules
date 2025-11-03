@@ -13,10 +13,11 @@
  *   parameter must match the `firebaseUid` stored within the document.
  * - Skills are stored in a flat /skills/{skillId} collection.
  * - Instructors are stored in a flat /instructors/{instructorId} collection.
+ * - Events are stored in a flat /events/{eventId} collection.
  *
  * Key Security Decisions:
  * - User listing is implicitly disallowed by the data structure.
- * - Skills and Instructors collections have public read access for all
+ * - Skills, Instructors and Events collections have public read access for all
  *   authenticated users.
  * - Role-Based Access Control (RBAC) is implemented using custom claims
  *   on the authentication token.
@@ -107,6 +108,20 @@ service cloud.firestore {
     match /instructors/{instructorId} {
       allow get, list: if isSignedIn();
       allow create, update, delete: if isContentAdmin() || isSuperAdmin();
+    }
+    
+    /**
+     * @description Allows any authenticated user to read events. Camp admins
+     *              and super admins can manage events.
+     * @path /events/{eventId}
+     * @allow (get, list): Any authenticated user can read any event.
+     * @allow (create, update, delete): 'camp-admin' or 'super-admin' can manage events.
+     * @deny (create, update, delete): Users without the required admin roles cannot manage events.
+     * @principle Homogeneous security posture for reads, RBAC for writes.
+     */
+    match /events/{eventId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isCampAdmin() || isSuperAdmin();
     }
   }
 }
