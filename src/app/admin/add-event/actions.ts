@@ -19,7 +19,7 @@ const eventSchema = z.object({
   registrationOpenDate: z.string().min(1, "Tanggal buka pendaftaran harus diisi."),
   registrationCloseDate: z.string().min(1, "Tanggal tutup pendaftaran harus diisi."),
   price: z.coerce.number().min(0, "Harga tidak boleh negatif."),
-  category: z.string().min(1, "Kategori harus dipilih."),
+  category: z.string({ required_error: "Kategori harus dipilih."}).min(1, "Kategori harus dipilih."),
   tags: z.string().optional(),
 });
 
@@ -50,6 +50,7 @@ export async function addEvent(prevState: State | undefined, formData: FormData)
   });
 
   if (!validatedFields.success) {
+    console.log(validatedFields.error.flatten().fieldErrors);
     return {
       errors: validatedFields.error.flatten().fieldErrors,
       message: 'Validasi gagal. Silakan periksa kembali masukan Anda.',

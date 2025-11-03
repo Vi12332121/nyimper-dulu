@@ -32,7 +32,7 @@ const eventSchema = z.object({
     registrationOpenDate: z.string().min(1, "Tanggal buka pendaftaran harus diisi."),
     registrationCloseDate: z.string().min(1, "Tanggal tutup pendaftaran harus diisi."),
     price: z.coerce.number().min(0, "Harga tidak boleh negatif."),
-    category: z.string().min(1, "Kategori harus dipilih."),
+    category: z.string({ required_error: "Kategori harus dipilih."}).min(1, "Kategori harus dipilih."),
     tags: z.string().optional(),
 });
 
@@ -68,6 +68,8 @@ export default function AddEventPage() {
     });
 
     useEffect(() => {
+        if (!state) return;
+
         if (state.message) {
             if (state.errors && Object.keys(state.errors).length > 0) {
                 toast({
@@ -75,7 +77,6 @@ export default function AddEventPage() {
                     title: "Gagal Membuat Acara",
                     description: state.message,
                 });
-                // Set errors for react-hook-form
                 for (const [key, value] of Object.entries(state.errors)) {
                     if (key !== '_form' && value) {
                         form.setError(key as keyof z.infer<typeof eventSchema>, {
@@ -287,7 +288,7 @@ export default function AddEventPage() {
                                     render={({ field }) => (
                                         <FormItem>
                                             <FormLabel>Jenis / Kategori Acara</FormLabel>
-                                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <Select onValueChange={field.onChange} value={field.value} >
                                                 <FormControl>
                                                     <SelectTrigger disabled={isLoadingEventTypes}>
                                                         <SelectValue placeholder={isLoadingEventTypes ? "Memuat..." : "Pilih kategori"} />
@@ -335,5 +336,6 @@ export default function AddEventPage() {
             </div>
         </div>
     );
+}
 
     
