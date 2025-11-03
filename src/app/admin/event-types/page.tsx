@@ -1,15 +1,13 @@
 
 'use client';
 
-import React, { useEffect, useRef } from 'react';
-import { useActionState } from 'react';
+import React, { useRef } from 'react';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { collection, addDoc, deleteDoc, doc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
-import { addEventType, deleteEventType, type State } from './actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -35,8 +33,8 @@ type FormValues = z.infer<typeof eventTypeSchema>;
 
 const AddEventTypeForm = () => {
     const { toast } = useToast();
-    const initialState: State = { message: null, errors: {} };
-    const [state, dispatch] = useActionState(addEventType, initialState);
+    const firestore = useFirestore();
+    const eventTypesCollection = useMemoFirebase(() => firestore ? collection(firestore, 'event-types') : null, [firestore]);
     const formRef = useRef<HTMLFormElement>(null);
 
     const form = useForm<FormValues>({
@@ -47,37 +45,41 @@ const AddEventTypeForm = () => {
         },
     });
 
-    useEffect(() => {
-        if (state.message) {
-            if (state.errors && Object.keys(state.errors).length > 0) {
-                toast({
-                    variant: "destructive",
-                    title: "Gagal",
-                    description: state.message,
-                });
-            } else {
-                toast({
-                    title: "Sukses!",
-                    description: state.message,
-                });
-                form.reset();
-                formRef.current?.reset();
-            }
+    const onSubmit: SubmitHandler<FormValues> = async (data) => {
+        if (!eventTypesCollection) {
+            toast({
+                variant: "destructive",
+                title: "Gagal",
+                description: "Koneksi Firestore tidak tersedia.",
+            });
+            return;
         }
-    }, [state, toast, form]);
 
-    const onSubmit: SubmitHandler<FormValues> = (data) => {
-        const formData = new FormData();
-        formData.append('name', data.name);
-        formData.append('description', data.description);
-        dispatch(formData);
+        try {
+            await addDoc(eventTypesCollection, {
+                ...data,
+                createdAt: serverTimestamp(),
+            });
+            toast({
+                title: "Sukses!",
+                description: `Jenis acara "${data.name}" berhasil dibuat.`,
+            });
+            form.reset();
+        } catch (error) {
+            console.error("Error adding event type: ", error);
+            toast({
+                variant: "destructive",
+                title: "Gagal",
+                description: "Tidak dapat menyimpan jenis acara. Periksa izin Anda.",
+            });
+        }
     }
     
     return (
          <Form {...form}>
             <form
                 ref={formRef}
-                action={dispatch}
+                onSubmit={form.handleSubmit(onSubmit)}
                 className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 space-y-4"
             >
                 <FormField
@@ -107,7 +109,7 @@ const AddEventTypeForm = () => {
                     )}
                 />
                 <Button type="submit" disabled={form.formState.isSubmitting}>
-                    Tambah Jenis Acara
+                    {form.formState.isSubmitting ? 'Menyimpan...' : 'Tambah Jenis Acara'}
                 </Button>
             </form>
         </Form>
@@ -121,17 +123,19 @@ const EventTypesTable = () => {
     const { toast } = useToast();
 
     const handleDelete = async (id: string) => {
-        const result = await deleteEventType(id);
-        if (result.success) {
+        if (!firestore) return;
+        try {
+            await deleteDoc(doc(firestore, 'event-types', id));
             toast({
                 title: "Sukses!",
-                description: result.message,
+                description: "Jenis acara berhasil dihapus.",
             });
-        } else {
+        } catch (error) {
+            console.error("Gagal menghapus jenis acara: ", error);
             toast({
                 variant: "destructive",
                 title: "Gagal",
-                description: result.message,
+                description: "Gagal menghapus jenis acara. Periksa izin Anda.",
             });
         }
     };
@@ -202,5 +206,3 @@ export default function AdminEventTypesPage() {
         </div>
     );
 }
-
-    
