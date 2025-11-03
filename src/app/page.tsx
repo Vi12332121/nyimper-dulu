@@ -3,6 +3,7 @@ import Hero from '@/components/landing/hero';
 import SkillsHighlight from '@/components/landing/skills-highlight';
 import HowItWorks from '@/components/landing/how-it-works';
 import Testimonial from '@/components/landing/testimonial';
+import Partners from '@/components/landing/partners';
 import Cta from '@/components/landing/cta';
 import Footer from '@/components/landing/footer';
 
@@ -16,6 +17,7 @@ export default function Home() {
           <SkillsHighlight />
           <HowItWorks />
           <Testimonial />
+          <Partners />
           <Cta />
         </main>
         <Footer />
