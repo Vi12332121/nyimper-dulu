@@ -292,8 +292,8 @@ export default function AddEventPage() {
                                             <FormLabel>Jenis / Kategori Acara</FormLabel>
                                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                                                 <FormControl>
-                                                    <SelectTrigger value={field.value} disabled={isLoadingEventTypes}>
-                                                        {field.value ? <SelectValue /> : <SelectValue placeholder={isLoadingEventTypes ? "Memuat..." : "Pilih kategori"} />}
+                                                    <SelectTrigger disabled={isLoadingEventTypes}>
+                                                        <SelectValue placeholder={isLoadingEventTypes ? "Memuat..." : "Pilih kategori"} />
                                                     </SelectTrigger>
                                                 </FormControl>
                                                 <SelectContent>
@@ -340,4 +340,5 @@ export default function AddEventPage() {
     );
 }
 
+    
     
