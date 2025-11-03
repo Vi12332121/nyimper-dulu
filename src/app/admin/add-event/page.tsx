@@ -132,17 +132,11 @@ export default function AddEventPage() {
                                     render={({ field }) => (
                                         <FormItem className="md:col-span-2">
                                             <FormLabel>URL Gambar Header</FormLabel>
-                                            <div className="flex items-center gap-2">
-                                                <FormControl>
-                                                    <Input placeholder="https://contoh.com/gambar.jpg" {...field} />
-                                                </FormControl>
-                                                <Button type="button" variant="outline">
-                                                    <span className="material-symbols-outlined text-sm mr-2">upload</span>
-                                                    Unggah Gambar
-                                                </Button>
-                                            </div>
+                                            <FormControl>
+                                                <Input placeholder="https://contoh.com/gambar.jpg" {...field} />
+                                            </FormControl>
                                             <FormDescription>
-                                                Tempel URL ke gambar header atau gunakan tombol unggah.
+                                                Tempel URL ke gambar header. Unggah gambar ke layanan hosting dan tempel tautannya di sini.
                                             </FormDescription>
                                             <FormMessage />
                                         </FormItem>
@@ -333,5 +327,3 @@ export default function AddEventPage() {
         </div>
     );
 }
-
-    
