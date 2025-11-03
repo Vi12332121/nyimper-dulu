@@ -2,8 +2,8 @@
 'use server';
 
 import { z } from 'zod';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { getSdks } from '@/firebase';
+import { serverTimestamp } from 'firebase/firestore';
+import { getFirebaseAdmin } from '@/firebase/server-init';
 import { revalidatePath } from 'next/cache';
 
 const eventSchema = z.object({
@@ -56,8 +56,8 @@ export async function addEvent(prevState: State | undefined, formData: FormData)
     };
   }
 
-  const { firestore } = getSdks();
-  const eventCollection = collection(firestore, 'events');
+  const { firestore } = getFirebaseAdmin();
+  const eventCollection = firestore.collection('events');
 
   try {
     const eventData = {
@@ -68,7 +68,7 @@ export async function addEvent(prevState: State | undefined, formData: FormData)
         updatedAt: serverTimestamp(),
     };
     
-    await addDoc(eventCollection, eventData);
+    await eventCollection.add(eventData);
     
     revalidatePath('/admin/events');
 

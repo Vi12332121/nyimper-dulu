@@ -2,8 +2,8 @@
 'use server';
 
 import { z } from 'zod';
-import { addDoc, collection, serverTimestamp, deleteDoc, doc } from 'firebase/firestore';
-import { getSdks } from '@/firebase';
+import { serverTimestamp } from 'firebase/firestore';
+import { getFirebaseAdmin } from '@/firebase/server-init';
 import { revalidatePath } from 'next/cache';
 
 const eventTypeSchema = z.object({
@@ -33,11 +33,11 @@ export async function addEventType(prevState: State | undefined, formData: FormD
     };
   }
 
-  const { firestore } = getSdks();
-  const eventTypesCollection = collection(firestore, 'event-types');
+  const { firestore } = getFirebaseAdmin();
+  const eventTypesCollection = firestore.collection('event-types');
 
   try {
-    await addDoc(eventTypesCollection, {
+    await eventTypesCollection.add({
       ...validatedFields.data,
       createdAt: serverTimestamp(),
     });
@@ -58,12 +58,12 @@ export async function addEventType(prevState: State | undefined, formData: FormD
 
 
 export async function deleteEventType(id: string) {
-    const { firestore } = getSdks();
+    const { firestore } = getFirebaseAdmin();
     if (!id) {
         return { success: false, message: 'ID tidak ditemukan.' };
     }
     try {
-        await deleteDoc(doc(firestore, 'event-types', id));
+        await firestore.collection('event-types').doc(id).delete();
         revalidatePath('/admin/event-types');
         return { success: true, message: 'Jenis acara berhasil dihapus.' };
     } catch (error) {
@@ -71,5 +71,3 @@ export async function deleteEventType(id: string) {
         return { success: false, message: 'Gagal menghapus jenis acara.' };
     }
 }
-
-    
