@@ -65,19 +65,23 @@ const Testimonial = () => {
 
     return (
         <section className="py-20 md:py-24 bg-white dark:bg-primary/5">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
                 <h2 className="font-display text-primary dark:text-white text-3xl md:text-4xl font-bold tracking-tight mb-12">Cerita dari Api Unggun</h2>
                 <Carousel
                     plugins={[plugin.current]}
-                    className="w-full max-w-2xl mx-auto"
+                    className="w-full"
                     onMouseEnter={plugin.current.stop}
                     onMouseLeave={plugin.current.reset}
+                     opts={{
+                        align: "start",
+                        loop: true,
+                    }}
                 >
-                    <CarouselContent>
+                    <CarouselContent className="-ml-4">
                         {testimonials.map((testimonial, index) => (
-                            <CarouselItem key={index}>
-                                <div className="p-1">
-                                    <div className="flex flex-col items-center p-6">
+                            <CarouselItem key={index} className="pl-4 md:basis-1/2 lg:basis-1/3">
+                                <div className="p-1 h-full">
+                                    <div className="flex flex-col items-center p-6 h-full bg-background-light dark:bg-background-dark rounded-lg">
                                         <Image
                                             className="h-24 w-24 rounded-full mx-auto mb-4 object-cover"
                                             src={testimonial.image}
@@ -87,7 +91,7 @@ const Testimonial = () => {
                                             data-ai-hint={testimonial.hint}
                                         />
                                         <blockquote className="max-w-md mx-auto flex-grow flex flex-col justify-center">
-                                            <p className="font-body text-lg italic text-neutral dark:text-gray-300">{testimonial.quote}</p>
+                                            <p className="font-body text-base italic text-neutral dark:text-gray-300">{testimonial.quote}</p>
                                             <footer className="mt-6">
                                                 <p className="font-body font-bold text-primary dark:text-white">{testimonial.author}, {testimonial.role}</p>
                                             </footer>
