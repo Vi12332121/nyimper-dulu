@@ -5,8 +5,23 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCollection, useMemoFirebase, useFirestore } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { collection, deleteDoc, doc } from 'firebase/firestore';
 import { Skeleton } from '../ui/skeleton';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { Button } from '../ui/button';
+import { useToast } from '@/hooks/use-toast';
+import { FirestorePermissionError } from '@/firebase/errors';
+import { errorEmitter } from '@/firebase/error-emitter';
 
 const statusClasses: { [key: string]: string } = {
     "Akan Datang": "bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200",
@@ -22,6 +37,7 @@ const getStatusColor = (status: string) => {
 
 export default function EventsTable() {
     const firestore = useFirestore();
+    const { toast } = useToast();
     
     const eventsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
@@ -29,6 +45,26 @@ export default function EventsTable() {
     }, [firestore]);
 
     const { data: events, isLoading, error } = useCollection(eventsQuery);
+
+    const handleDelete = async (id: string) => {
+        if (!firestore) return;
+        const docRef = doc(firestore, 'events', id);
+
+        deleteDoc(docRef)
+          .then(() => {
+              toast({
+                  title: "Sukses!",
+                  description: "Acara berhasil dihapus.",
+              });
+          })
+          .catch(async (serverError) => {
+              const permissionError = new FirestorePermissionError({
+                path: docRef.path,
+                operation: 'delete',
+              });
+              errorEmitter.emit('permission-error', permissionError);
+          });
+    };
 
     if (isLoading) {
         return (
@@ -87,7 +123,7 @@ export default function EventsTable() {
                         <tr key={event.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
                             <td className="h-[72px] px-6 py-4 text-neutral dark:text-white text-sm font-medium">
                                 <div className="flex items-center gap-4">
-                                    <Image src={`https://picsum.photos/seed/${event.id}/40/40`} alt={event.name} data-ai-hint="event illustration" width={40} height={40} className="rounded-md object-cover" />
+                                    <Image src={event.imageUrl} alt={event.name} data-ai-hint="event illustration" width={40} height={40} className="rounded-md object-cover" />
                                     <span>{event.name}</span>
                                 </div>
                             </td>
@@ -101,8 +137,24 @@ export default function EventsTable() {
                             <td className="h-[72px] px-6 py-4 text-gray-500 dark:text-gray-400 text-sm">{event.location}</td>
                             <td className="h-[72px] px-6 py-4 text-sm font-medium">
                                 <div className="flex items-center gap-4">
-                                    <Link className="text-primary dark:text-accent-1/90 hover:underline" href="#">Ubah</Link>
-                                    <Link className="text-accent-2 hover:underline" href="#">Hapus</Link>
+                                    <Link className="text-primary dark:text-accent-1/90 hover:underline" href={`/admin/edit-event/${event.id}`}>Ubah</Link>
+                                    <AlertDialog>
+                                        <AlertDialogTrigger asChild>
+                                            <Button variant="link" className="text-accent-2 p-0 h-auto hover:underline">Hapus</Button>
+                                        </AlertDialogTrigger>
+                                        <AlertDialogContent>
+                                            <AlertDialogHeader>
+                                                <AlertDialogTitle>Anda yakin ingin menghapus acara ini?</AlertDialogTitle>
+                                                <AlertDialogDescription>
+                                                    Tindakan ini tidak dapat dibatalkan. Ini akan menghapus acara secara permanen dari server.
+                                                </AlertDialogDescription>
+                                            </AlertDialogHeader>
+                                            <AlertDialogFooter>
+                                                <AlertDialogCancel>Batal</AlertDialogCancel>
+                                                <AlertDialogAction onClick={() => handleDelete(event.id)}>Hapus</AlertDialogAction>
+                                            </AlertDialogFooter>
+                                        </AlertDialogContent>
+                                    </AlertDialog>
                                 </div>
                             </td>
                         </tr>

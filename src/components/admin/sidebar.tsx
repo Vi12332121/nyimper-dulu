@@ -20,7 +20,7 @@ import { Button } from '../ui/button';
 
 const mainNavItems = [
     { name: 'Dasbor', icon: 'dashboard', href: '/admin' },
-    { name: 'Acara & Camp', icon: 'event', href: '/admin/events', matchPaths: ['/admin/add-event'] },
+    { name: 'Acara & Camp', icon: 'event', href: '/admin/events', matchPaths: ['/admin/add-event', '/admin/edit-event/[id]'] },
     { name: 'Pendaftaran', icon: 'confirmation_number', href: '/admin/registrations',  matchPaths: ['/admin/registrations/[id]'] },
 ];
 

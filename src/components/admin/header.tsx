@@ -9,6 +9,7 @@ const breadcrumbPaths: { [key: string]: { name: string, parent?: string, parentN
     '/admin': { name: 'Dasbor' },
     '/admin/events': { name: 'Acara & Camp', parent: '/admin', parentName: 'Dasbor' },
     '/admin/add-event': { name: 'Tambah Acara Baru', parent: '/admin/events', parentName: 'Acara & Camp' },
+    '/admin/edit-event/[id]': { name: 'Ubah Acara', parent: '/admin/events', parentName: 'Acara & Camp' },
     '/admin/event-types': { name: 'Jenis Acara', parent: '/admin', parentName: 'Dasbor' },
     '/admin/registrations': { name: 'Pendaftaran', parent: '/admin', parentName: 'Dasbor' },
     '/admin/registrations/[id]': { name: 'Liam Johnson', parent: '/admin/registrations', parentName: 'Pendaftaran' },
@@ -25,6 +26,10 @@ export default function AdminHeader() {
         
         if (pathname.startsWith('/admin/registrations/') && pathname !== '/admin/registrations') {
              currentPathKey = '/admin/registrations/[id]';
+        }
+
+        if (pathname.startsWith('/admin/edit-event/')) {
+            currentPathKey = '/admin/edit-event/[id]';
         }
 
         let currentConfig = breadcrumbPaths[currentPathKey];
