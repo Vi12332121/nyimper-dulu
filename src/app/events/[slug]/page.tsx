@@ -56,6 +56,20 @@ export default function CampDetailPage() {
   if (!event) {
     notFound();
   }
+  
+  const formatDateRange = (start: string, end: string) => {
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    const startMonth = startDate.toLocaleString('id-ID', { month: 'long' });
+    const endMonth = endDate.toLocaleString('id-ID', { month: 'long' });
+    
+    if (startMonth === endMonth) {
+        return `${startDate.getDate()} - ${endDate.getDate()} ${endMonth} ${endDate.getFullYear()}`;
+    } else {
+        return `${startDate.getDate()} ${startMonth} - ${endDate.getDate()} ${endMonth} ${endDate.getFullYear()}`;
+    }
+  }
+
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -67,7 +81,7 @@ export default function CampDetailPage() {
               <p className="font-body text-accent-1 font-bold">{event.tags?.join(', ')}</p>
               <h1 className="font-display text-primary dark:text-white text-4xl md:text-5xl font-extrabold leading-tight tracking-tighter mt-2">{event.name}</h1>
               <p className="font-body text-neutral dark:text-gray-300 text-lg md:text-xl max-w-2xl mx-auto mt-4">
-                {new Date(event.startDate).toLocaleDateString('id-ID', {day: 'numeric', month: 'long'})} - {new Date(event.endDate).toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'})}
+                {formatDateRange(event.startDate, event.endDate)}
               </p>
             </div>
           </div>
@@ -124,7 +138,7 @@ export default function CampDetailPage() {
                 <h4 className="font-display text-lg font-bold text-primary dark:text-white mb-3">Detail Camp</h4>
                 <div className="space-y-3 text-sm font-body">
                     <div className="flex justify-between">
-                        <span className="text-neutral dark:text-gray-400">Tanggal:</span>
+                        <span className="text-neutral dark:text-gray-400">Durasi:</span>
                         <span className="font-medium text-primary dark:text-white text-right">{event.duration}</span>
                     </div>
                     <div className="flex justify-between">
@@ -145,3 +159,4 @@ export default function CampDetailPage() {
     </div>
   );
 }
+
