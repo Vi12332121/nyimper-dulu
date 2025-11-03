@@ -75,6 +75,15 @@ export default function AddEventPage() {
                     title: "Gagal Membuat Acara",
                     description: state.message,
                 });
+                // Set errors for react-hook-form
+                for (const [key, value] of Object.entries(state.errors)) {
+                    if (key !== '_form' && value) {
+                        form.setError(key as keyof z.infer<typeof eventSchema>, {
+                            type: 'manual',
+                            message: value.join(', '),
+                        });
+                    }
+                }
             } else {
                 toast({
                     title: "Sukses!",
@@ -83,7 +92,7 @@ export default function AddEventPage() {
                 router.push('/admin/events');
             }
         }
-    }, [state, toast, router]);
+    }, [state, toast, router, form]);
 
     return (
         <div className="flex-1 p-8 overflow-y-auto">
@@ -326,4 +335,5 @@ export default function AddEventPage() {
             </div>
         </div>
     );
-}
+
+    

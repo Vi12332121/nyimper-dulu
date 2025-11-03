@@ -10,16 +10,16 @@ const eventSchema = z.object({
   name: z.string().min(3, "Nama acara minimal 3 karakter."),
   description: z.string().min(10, "Deskripsi lengkap minimal 10 karakter."),
   imageUrl: z.string().url("URL gambar tidak valid.").min(1, "URL gambar wajib diisi."),
-  startDate: z.string(),
-  endDate: z.string(),
-  duration: z.string(),
-  location: z.string(),
-  maxCapacity: z.coerce.number().min(1),
-  instructorsNeeded: z.coerce.number().min(1),
-  registrationOpenDate: z.string(),
-  registrationCloseDate: z.string(),
-  price: z.coerce.number().min(0),
-  category: z.string(),
+  startDate: z.string().min(1, "Tanggal mulai harus diisi."),
+  endDate: z.string().min(1, "Tanggal selesai harus diisi."),
+  duration: z.string().min(1, "Durasi harus diisi."),
+  location: z.string().min(1, "Lokasi harus diisi."),
+  maxCapacity: z.coerce.number().min(1, "Kapasitas minimal 1."),
+  instructorsNeeded: z.coerce.number().min(1, "Instruktur minimal 1."),
+  registrationOpenDate: z.string().min(1, "Tanggal buka pendaftaran harus diisi."),
+  registrationCloseDate: z.string().min(1, "Tanggal tutup pendaftaran harus diisi."),
+  price: z.coerce.number().min(0, "Harga tidak boleh negatif."),
+  category: z.string().min(1, "Kategori harus dipilih."),
   tags: z.string().optional(),
 });
 
@@ -83,3 +83,5 @@ export async function addEvent(prevState: State | undefined, formData: FormData)
     };
   }
 }
+
+    
