@@ -8,25 +8,22 @@
  * Administrative roles provide write access to specific collections.
  *
  * Data Structure:
- * - User profiles are nested under /users/{userId}/profile, ensuring only the
- *   authenticated user can access their own profile data. The `userId` path
- *   parameter must match the `firebaseUid` stored within the document.
+ * - User profiles are stored in /users/{userId}.
  * - Skills are stored in a flat /skills/{skillId} collection.
  * - Instructors are stored in a flat /instructors/{instructorId} collection.
  * - Events are stored in a flat /events/{eventId} collection.
  *
  * Key Security Decisions:
- * - User listing is implicitly disallowed by the data structure.
+ * - User listing is allowed for specific admin roles.
  * - Skills, Instructors and Events collections have public read access for all
  *   authenticated users.
  * - Role-Based Access Control (RBAC) is implemented using custom claims
  *   on the authentication token.
  *
  * Denormalization for Authorization:
- * - The `UserProfile` document requires a `firebaseUid` field that must match
- *   the `userId` path parameter. This avoids the need for a `get()` call to
-
- *   another document to verify ownership.
+ * - The User document at /users/{userId} requires a `profile.firebaseUid` field 
+ *   that must match the `userId` path parameter. This avoids the need for a 
+ *   `get()` call to another document to verify ownership.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -67,34 +64,22 @@ service cloud.firestore {
     }
 
     /**
-     * @description Enforces document ownership for user profiles. Admins with
-     *              specific roles can also read user data.
-     * @path /users/{userId}/profile
-     * @allow (create, update, delete): User with UID 'user_abc' can create/update/delete their own profile.
-     * @allow (get, list): User with UID 'user_abc' can get/list their own profile.
-     * @allow (get, list): 'purchasing-admin' or 'super-admin' can get/list any user profile.
-     * @deny (create, update, delete): User with UID 'user_xyz' cannot modify the profile at /users/user_abc/profile.
-     * @principle Enforces document ownership and provides admin read access.
+     * @description Enforces document ownership for user data. Admins with
+     *              specific roles can also read/list user data.
+     * @path /users/{userId}
+     * @allow (get, list): 'purchasing-admin' or 'super-admin' can get/list any user data.
+     * @allow (create): Any signed-in user can create their own user document.
+     * @allow (update, delete): User can update/delete their own document.
+     * @deny (create, update, delete): User 'user_xyz' cannot modify the document for 'user_abc'.
+     * @principle Enforces document ownership and provides admin read/list access.
      */
-    match /users/{userId}/profile {
-      allow get, list: if isOwner(userId) || isPurchasingAdmin() || isSuperAdmin();
-      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.firebaseUid == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.firebaseUid == resource.data.firebaseUid;
+    match /users/{userId} {
+      allow get, list: if isPurchasingAdmin() || isSuperAdmin();
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.profile.firebaseUid == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.profile.firebaseUid == resource.data.profile.firebaseUid;
       allow delete: if isExistingOwner(userId);
     }
     
-    /**
-     * @description Allows admins to query across all user profiles.
-     * @pathGroup /profile
-     * @allow list: 'purchasing-admin' or 'super-admin' can list all profiles.
-     * @deny list: Users without the required admin roles cannot list all profiles.
-     * @principle Enables admin-only cross-user queries.
-     */
-    match /{path=**}/profile/{doc} {
-        allow list: if isPurchasingAdmin() || isSuperAdmin();
-    }
-
-
     /**
      * @description Allows any authenticated user to read skills. Content admins
      *              and super admins can manage skills.

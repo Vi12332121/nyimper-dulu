@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, collectionGroup } from 'firebase/firestore';
+import { collection, query } from 'firebase/firestore';
 import { Skeleton } from '../ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import Link from 'next/link';
@@ -24,9 +24,8 @@ export default function UsersTable() {
 
     const usersQuery = useMemoFirebase(() => {
         if (!firestore) return null;
-        // This query structure assumes user profiles are in a subcollection.
-        // A collectionGroup query is needed to fetch all 'profile' documents.
-        return query(collectionGroup(firestore, 'profile'));
+        // Query the top-level 'users' collection directly
+        return query(collection(firestore, 'users'));
     }, [firestore]);
     
 
@@ -79,37 +78,40 @@ export default function UsersTable() {
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-                    {users.map((user) => (
-                        <tr key={user.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-                            <td className="h-[72px] px-6 py-4 text-neutral dark:text-white text-sm font-medium">
-                                <div className="flex items-center gap-4">
-                                     <Avatar className="h-10 w-10">
-                                        <AvatarImage src={`https://i.pravatar.cc/150?u=${user.email}`} alt={`${user.firstName} ${user.lastName}`} />
-                                        <AvatarFallback>{user.firstName?.charAt(0)}{user.lastName?.charAt(0)}</AvatarFallback>
-                                    </Avatar>
-                                    <div className="flex flex-col">
-                                        <span className="font-bold">{user.firstName} {user.lastName}</span>
-                                        <span className="text-gray-500 dark:text-gray-400">{user.email}</span>
+                    {users.map((user) => {
+                        const profile = user.profile || {};
+                        return (
+                            <tr key={user.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                                <td className="h-[72px] px-6 py-4 text-neutral dark:text-white text-sm font-medium">
+                                    <div className="flex items-center gap-4">
+                                         <Avatar className="h-10 w-10">
+                                            <AvatarImage src={`https://i.pravatar.cc/150?u=${profile.email}`} alt={`${profile.firstName} ${profile.lastName}`} />
+                                            <AvatarFallback>{profile.firstName?.charAt(0)}{profile.lastName?.charAt(0)}</AvatarFallback>
+                                        </Avatar>
+                                        <div className="flex flex-col">
+                                            <span className="font-bold">{profile.firstName} {profile.lastName}</span>
+                                            <span className="text-gray-500 dark:text-gray-400">{profile.email}</span>
+                                        </div>
                                     </div>
-                                </div>
-                            </td>
-                            <td className="h-[72px] px-6 py-4">
-                                <div className="flex flex-wrap gap-1">
-                                    {user.roles?.map((role: string) => (
-                                        <span key={role} className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${getRoleColor(role)}`}>
-                                            {role}
-                                        </span>
-                                    )) || <span className="text-gray-500 dark:text-gray-400 text-xs">No role</span>}
-                                </div>
-                            </td>
-                            <td className="h-[72px] px-6 py-4 text-gray-500 dark:text-gray-400 text-sm">
-                                {user.createdAt ? new Date(user.createdAt.seconds * 1000).toLocaleDateString('id-ID') : 'N/A'}
-                            </td>
-                            <td className="h-[72px] px-6 py-4 text-sm font-medium">
-                                <Link className="text-primary dark:text-accent-1/90 hover:underline" href="#">Ubah Peran</Link>
-                            </td>
-                        </tr>
-                    ))}
+                                </td>
+                                <td className="h-[72px] px-6 py-4">
+                                    <div className="flex flex-wrap gap-1">
+                                        {profile.roles?.map((role: string) => (
+                                            <span key={role} className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${getRoleColor(role)}`}>
+                                                {role}
+                                            </span>
+                                        )) || <span className="text-gray-500 dark:text-gray-400 text-xs">No role</span>}
+                                    </div>
+                                </td>
+                                <td className="h-[72px] px-6 py-4 text-gray-500 dark:text-gray-400 text-sm">
+                                    {user.createdAt ? new Date(user.createdAt.seconds * 1000).toLocaleDateString('id-ID') : 'N/A'}
+                                </td>
+                                <td className="h-[72px] px-6 py-4 text-sm font-medium">
+                                    <Link className="text-primary dark:text-accent-1/90 hover:underline" href="#">Ubah Peran</Link>
+                                </td>
+                            </tr>
+                        )
+                    })}
                 </tbody>
             </table>
         </div>
