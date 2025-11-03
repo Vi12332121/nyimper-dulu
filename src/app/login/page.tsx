@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/firebase';
-import { GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, AuthError } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 
@@ -30,9 +30,11 @@ export default function LoginPage() {
   const { toast } = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
 
   const handleEmailSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     try {
       await signInWithEmailAndPassword(auth, email, password);
       router.push('/admin');
@@ -40,13 +42,19 @@ export default function LoginPage() {
         title: "Berhasil masuk!",
         description: "Anda telah berhasil masuk.",
       });
-    } catch (error) {
-      console.error("Gagal masuk dengan email: ", error);
-      toast({
-        variant: "destructive",
-        title: "Uh oh! Terjadi kesalahan.",
-        description: "Email atau kata sandi salah. Silakan coba lagi.",
-      });
+    } catch (err: unknown) {
+        const error = err as AuthError;
+        console.error("Gagal masuk dengan email: ", error);
+        let errorMessage = "Terjadi kesalahan. Silakan coba lagi.";
+        if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+            errorMessage = "Email atau kata sandi salah. Silakan periksa kembali.";
+        }
+        setError(errorMessage);
+        toast({
+            variant: "destructive",
+            title: "Gagal Masuk",
+            description: errorMessage,
+        });
     }
   };
 
@@ -109,6 +117,7 @@ export default function LoginPage() {
                                 suppressHydrationWarning 
                             />
                         </div>
+                        {error && <p className="text-sm font-medium text-destructive">{error}</p>}
                         <Button className="w-full h-11 bg-accent-1 text-primary font-bold hover:opacity-90" type="submit">
                             Masuk
                         </Button>
