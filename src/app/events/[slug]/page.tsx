@@ -7,8 +7,8 @@ import { Button } from '@/components/ui/button';
 import { notFound, useParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where, limit } from 'firebase/firestore';
+import { useCollection, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, where, limit, doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function CampDetailPage() {
@@ -16,13 +16,29 @@ export default function CampDetailPage() {
   const { slug } = params;
   const firestore = useFirestore();
 
-  const eventQuery = useMemoFirebase(() => {
+  // 1. Primary query: Try to find the event by its 'slug' field.
+  const eventQueryBySlug = useMemoFirebase(() => {
     if (!firestore || !slug) return null;
-    return query(collection(firestore, 'events'), where('slug', '==', slug), limit(1));
+    return query(collection(firestore, 'events'), where('slug', '==', slug as string), limit(1));
   }, [firestore, slug]);
 
-  const { data: eventsData, isLoading } = useCollection(eventQuery);
-  const event = eventsData && eventsData.length > 0 ? eventsData[0] : null;
+  const { data: eventsDataBySlug, isLoading: isLoadingBySlug } = useCollection(eventQueryBySlug);
+  
+  // 2. Fallback "query": Get a reference to the document using the slug as an ID.
+  const eventRefById = useMemoFirebase(() => {
+    // Only attempt this if the slug query is done and has found nothing.
+    if (!firestore || !slug || isLoadingBySlug || (eventsDataBySlug && eventsDataBySlug.length > 0)) {
+        return null;
+    }
+    return doc(firestore, 'events', slug as string);
+  }, [firestore, slug, isLoadingBySlug, eventsDataBySlug]);
+
+  const { data: eventDataById, isLoading: isLoadingById } = useDoc(eventRefById);
+
+  // Determine the final event data and loading state
+  const isLoading = isLoadingBySlug || isLoadingById;
+  const event = (eventsDataBySlug && eventsDataBySlug.length > 0) ? eventsDataBySlug[0] : eventDataById;
+  
 
   if (isLoading) {
     return (
