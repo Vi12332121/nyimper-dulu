@@ -23,6 +23,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 const eventTypeSchema = z.object({
   name: z.string().min(3, "Nama jenis acara minimal 3 karakter."),
@@ -55,24 +57,27 @@ const AddEventTypeForm = () => {
             return;
         }
 
-        try {
-            await addDoc(eventTypesCollection, {
-                ...data,
-                createdAt: serverTimestamp(),
-            });
-            toast({
-                title: "Sukses!",
-                description: `Jenis acara "${data.name}" berhasil dibuat.`,
-            });
-            form.reset();
-        } catch (error) {
-            console.error("Error adding event type: ", error);
-            toast({
-                variant: "destructive",
-                title: "Gagal",
-                description: "Tidak dapat menyimpan jenis acara. Periksa izin Anda.",
-            });
-        }
+        const eventTypeData = {
+          ...data,
+          createdAt: serverTimestamp(),
+        };
+
+        addDoc(eventTypesCollection, eventTypeData)
+          .then(() => {
+              toast({
+                  title: "Sukses!",
+                  description: `Jenis acara "${data.name}" berhasil dibuat.`,
+              });
+              form.reset();
+          })
+          .catch((serverError) => {
+              const permissionError = new FirestorePermissionError({
+                path: eventTypesCollection.path,
+                operation: 'create',
+                requestResourceData: eventTypeData,
+              });
+              errorEmitter.emit('permission-error', permissionError);
+          });
     }
     
     return (
@@ -124,20 +129,22 @@ const EventTypesTable = () => {
 
     const handleDelete = async (id: string) => {
         if (!firestore) return;
-        try {
-            await deleteDoc(doc(firestore, 'event-types', id));
-            toast({
-                title: "Sukses!",
-                description: "Jenis acara berhasil dihapus.",
-            });
-        } catch (error) {
-            console.error("Gagal menghapus jenis acara: ", error);
-            toast({
-                variant: "destructive",
-                title: "Gagal",
-                description: "Gagal menghapus jenis acara. Periksa izin Anda.",
-            });
-        }
+        const docRef = doc(firestore, 'event-types', id);
+
+        deleteDoc(docRef)
+          .then(() => {
+              toast({
+                  title: "Sukses!",
+                  description: "Jenis acara berhasil dihapus.",
+              });
+          })
+          .catch(async (serverError) => {
+              const permissionError = new FirestorePermissionError({
+                path: docRef.path,
+                operation: 'delete',
+              });
+              errorEmitter.emit('permission-error', permissionError);
+          });
     };
     
     if (isLoading) return <p>Memuat jenis acara...</p>;
