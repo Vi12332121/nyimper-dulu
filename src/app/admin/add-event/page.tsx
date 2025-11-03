@@ -17,9 +17,9 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-
 const eventSchema = z.object({
     name: z.string().min(3, "Nama acara minimal 3 karakter."),
+    slug: z.string().min(3, "Slug minimal 3 karakter.").regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung."),
     description: z.string().min(10, "Deskripsi lengkap minimal 10 karakter."),
     imageUrl: z.string().url("URL gambar tidak valid.").min(1, "URL gambar wajib diisi."),
     startDate: z.string().min(1, "Tanggal mulai harus diisi."),
@@ -48,6 +48,7 @@ export default function AddEventPage() {
         resolver: zodResolver(eventSchema),
         defaultValues: {
             name: "",
+            slug: "",
             description: "",
             imageUrl: "",
             startDate: "",
@@ -82,21 +83,39 @@ export default function AddEventPage() {
             updatedAt: serverTimestamp(),
         };
         
-        addDoc(eventsCollection, eventData).then(() => {
-             toast({
+        try {
+            await addDoc(eventsCollection, eventData);
+            toast({
                 title: "Sukses!",
                 description: `Acara "${data.name}" berhasil dibuat.`,
             });
             router.push('/admin/events');
-        }).catch((serverError: any) => {
+        } catch (serverError: any) {
              const permissionError = new FirestorePermissionError({
                 path: eventsCollection.path,
                 operation: 'create',
                 requestResourceData: eventData,
               });
               errorEmitter.emit('permission-error', permissionError);
-        });
+        }
     };
+    
+    const generateSlug = (name: string) => {
+        return name
+            .toLowerCase()
+            .replace(/&/g, 'dan')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/--+/g, '-')
+            .replace(/^-+/, '')
+            .replace(/-+$/, '');
+    }
+
+    const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const name = e.target.value;
+        form.setValue('name', name);
+        form.setValue('slug', generateSlug(name));
+    }
+
 
     return (
         <div className="flex-1 p-8 overflow-y-auto">
@@ -114,10 +133,23 @@ export default function AddEventPage() {
                                     control={form.control}
                                     name="name"
                                     render={({ field }) => (
-                                        <FormItem className="md:col-span-2">
+                                        <FormItem>
                                             <FormLabel>Nama Acara</FormLabel>
                                             <FormControl>
-                                                <Input placeholder="cth. Summer Coding Camp" {...field} />
+                                                <Input placeholder="cth. Summer Coding Camp" {...field} onChange={handleNameChange} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                 <FormField
+                                    control={form.control}
+                                    name="slug"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Slug URL</FormLabel>
+                                            <FormControl>
+                                                <Input placeholder="cth. summer-coding-camp" {...field} />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
@@ -342,5 +374,3 @@ export default function AddEventPage() {
         </div>
     );
 }
-
-    

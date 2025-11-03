@@ -32,11 +32,10 @@ const EventCard = ({ event }: { event: any }) => (
                 {event.tags?.map((tag: string) => <Tag key={tag} name={tag} />)}
             </div>
         </div>
-        {/* The detail page link needs to be updated if the slug logic changes */}
         <Button
             asChild
             className="flex-shrink-0 w-full sm:w-auto mt-4 sm:mt-0 flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 px-6 bg-accent-1 text-primary text-sm font-bold leading-normal tracking-wide hover:opacity-90 transition-opacity">
-            <Link href={`/events/${event.id}`}> 
+            <Link href={`/events/${event.slug || event.id}`}> 
                 <span className="truncate">Detail &amp; Daftar</span>
             </Link>
         </Button>

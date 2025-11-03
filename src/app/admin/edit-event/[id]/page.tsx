@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -20,6 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 const eventSchema = z.object({
     name: z.string().min(3, "Nama acara minimal 3 karakter."),
+    slug: z.string().min(3, "Slug minimal 3 karakter.").regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung."),
     description: z.string().min(10, "Deskripsi lengkap minimal 10 karakter."),
     imageUrl: z.string().url("URL gambar tidak valid.").min(1, "URL gambar wajib diisi."),
     startDate: z.string().min(1, "Tanggal mulai harus diisi."),
@@ -46,9 +47,22 @@ function formatDateForInput(dateStr: string | undefined): string {
 
 function formatDateTimeForInput(dateTimeStr: string | undefined): string {
     if (!dateTimeStr) return '';
-    const date = new Date(dateTimeStr);
-    // This will format to 'YYYY-MM-DDTHH:mm'
-    return date.toISOString().slice(0, 16);
+    try {
+        const date = new Date(dateTimeStr);
+        if (isNaN(date.getTime())) {
+            // Handle cases where dateTimeStr is not a valid date string
+            return '';
+        }
+         // Format to 'YYYY-MM-DDTHH:mm' which is required by datetime-local input
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        return `${year}-${month}-${day}T${hours}:${minutes}`;
+    } catch (e) {
+        return '';
+    }
 }
 
 
@@ -73,6 +87,7 @@ export default function EditEventPage() {
         resolver: zodResolver(eventSchema),
         defaultValues: {
             name: "",
+            slug: "",
             description: "",
             imageUrl: "",
             startDate: "",
@@ -89,18 +104,23 @@ export default function EditEventPage() {
         },
     });
 
+    const resetForm = useCallback((data: any) => {
+        form.reset({
+            ...data,
+            tags: data.tags?.join(', '),
+            startDate: formatDateForInput(data.startDate),
+            endDate: formatDateForInput(data.endDate),
+            registrationOpenDate: formatDateTimeForInput(data.registrationOpenDate?.toDate ? data.registrationOpenDate.toDate().toISOString() : data.registrationOpenDate),
+            registrationCloseDate: formatDateTimeForInput(data.registrationCloseDate?.toDate ? data.registrationCloseDate.toDate().toISOString() : data.registrationCloseDate),
+        });
+    }, [form]);
+
     useEffect(() => {
         if (eventData) {
-            form.reset({
-                ...eventData,
-                tags: eventData.tags?.join(', '),
-                startDate: formatDateForInput(eventData.startDate),
-                endDate: formatDateForInput(eventData.endDate),
-                registrationOpenDate: formatDateTimeForInput(eventData.registrationOpenDate),
-                registrationCloseDate: formatDateTimeForInput(eventData.registrationCloseDate),
-            });
+            resetForm(eventData);
         }
-    }, [eventData, form]);
+    }, [eventData, resetForm]);
+
 
     const onSubmit = async (data: z.infer<typeof eventSchema>) => {
         if (!eventRef) {
@@ -134,6 +154,22 @@ export default function EditEventPage() {
               errorEmitter.emit('permission-error', permissionError);
         }
     };
+
+    const generateSlug = (name: string) => {
+        return name
+            .toLowerCase()
+            .replace(/&/g, 'dan')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/--+/g, '-')
+            .replace(/^-+/, '')
+            .replace(/-+$/, '');
+    }
+
+    const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const name = e.target.value;
+        form.setValue('name', name);
+        form.setValue('slug', generateSlug(name));
+    }
     
     if (isEventLoading) {
         return (
@@ -169,10 +205,23 @@ export default function EditEventPage() {
                                     control={form.control}
                                     name="name"
                                     render={({ field }) => (
-                                        <FormItem className="md:col-span-2">
+                                        <FormItem>
                                             <FormLabel>Nama Acara</FormLabel>
                                             <FormControl>
-                                                <Input placeholder="cth. Summer Coding Camp" {...field} />
+                                                <Input placeholder="cth. Summer Coding Camp" {...field} onChange={handleNameChange} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="slug"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Slug URL</FormLabel>
+                                            <FormControl>
+                                                <Input placeholder="cth. summer-coding-camp" {...field} />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>
@@ -397,5 +446,3 @@ export default function EditEventPage() {
         </div>
     );
 }
-
-    
