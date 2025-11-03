@@ -1,10 +1,12 @@
+
 'use client';
 
 import React from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query } from 'firebase/firestore';
+import { collection, query, collectionGroup } from 'firebase/firestore';
 import { Skeleton } from '../ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import Link from 'next/link';
 
 const roleClasses: { [key: string]: string } = {
   "super-admin": "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200",
@@ -24,16 +26,9 @@ export default function UsersTable() {
         if (!firestore) return null;
         // This query structure assumes user profiles are in a subcollection.
         // A collectionGroup query is needed to fetch all 'profile' documents.
-        return query(collection(firestore, 'users'));
+        return query(collectionGroup(firestore, 'profile'));
     }, [firestore]);
     
-    // We need to fetch the 'profile' subcollection for each user.
-    // This is a simplified approach. For a real app, you might use a collectionGroup query.
-    // Or you might need to iterate through user documents and fetch profiles individually.
-    // For now, let's assume `users` collection contains the profiles directly for simplicity
-    // which is not what the backend.json says.
-    // A better approach would be to use a collectionGroup query on 'profile'.
-    // However, for this implementation, let's query 'users'.
 
     const { data: users, isLoading, error } = useCollection(usersQuery);
 
@@ -111,7 +106,7 @@ export default function UsersTable() {
                                 {user.createdAt ? new Date(user.createdAt.seconds * 1000).toLocaleDateString('id-ID') : 'N/A'}
                             </td>
                             <td className="h-[72px] px-6 py-4 text-sm font-medium">
-                                <button className="text-primary dark:text-accent-1/90 hover:underline">Ubah Peran</button>
+                                <Link className="text-primary dark:text-accent-1/90 hover:underline" href="#">Ubah Peran</Link>
                             </td>
                         </tr>
                     ))}
