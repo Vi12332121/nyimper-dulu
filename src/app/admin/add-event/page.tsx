@@ -22,7 +22,7 @@ import { collection } from 'firebase/firestore';
 const eventSchema = z.object({
     name: z.string().min(3, "Nama acara minimal 3 karakter."),
     description: z.string().min(10, "Deskripsi lengkap minimal 10 karakter."),
-    imageUrl: z.string().url("URL gambar tidak valid.").optional().or(z.literal('')),
+    imageUrl: z.string().url("URL gambar tidak valid.").min(1, "URL gambar wajib diisi."),
     startDate: z.string().min(1, "Tanggal mulai harus diisi."),
     endDate: z.string().min(1, "Tanggal selesai harus diisi."),
     duration: z.string().min(1, "Durasi harus diisi."),
