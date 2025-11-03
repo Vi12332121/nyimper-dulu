@@ -1,22 +1,19 @@
-
 'use client';
 
-import React, { useEffect } from 'react';
-import { useActionState } from 'react';
+import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
-import { addEvent, type State } from './actions';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 
 const eventSchema = z.object({
@@ -40,8 +37,8 @@ const eventSchema = z.object({
 export default function AddEventPage() {
     const router = useRouter();
     const { toast } = useToast();
-    const initialState: State = { message: null, errors: {} };
-    const [state, dispatch] = useActionState(addEvent, initialState);
+    const firestore = useFirestore();
+    const eventsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'events') : null, [firestore]);
 
     const form = useForm<z.infer<typeof eventSchema>>({
         resolver: zodResolver(eventSchema),
@@ -63,33 +60,40 @@ export default function AddEventPage() {
         },
     });
 
-    useEffect(() => {
-        if (!state) return;
-
-        if (state.message) {
-            if (state.errors && Object.keys(state.errors).length > 0) {
-                toast({
-                    variant: "destructive",
-                    title: "Gagal Membuat Acara",
-                    description: state.message,
-                });
-                for (const [key, value] of Object.entries(state.errors)) {
-                    if (key !== '_form' && value) {
-                        form.setError(key as keyof z.infer<typeof eventSchema>, {
-                            type: 'manual',
-                            message: value.join(', '),
-                        });
-                    }
-                }
-            } else {
-                toast({
-                    title: "Sukses!",
-                    description: state.message,
-                });
-                router.push('/admin/events');
-            }
+    const onSubmit = async (data: z.infer<typeof eventSchema>) => {
+        if (!eventsCollection) {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Koneksi Firestore tidak tersedia.",
+            });
+            return;
         }
-    }, [state, toast, router, form]);
+
+        const eventData = {
+            ...data,
+            tags: data.tags?.split(',').map(tag => tag.trim()).filter(tag => tag) || [],
+            status: 'Akan Datang',
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+        };
+
+        try {
+            await addDoc(eventsCollection, eventData);
+            toast({
+                title: "Sukses!",
+                description: `Acara "${data.name}" berhasil dibuat.`,
+            });
+            router.push('/admin/events');
+        } catch (serverError: any) {
+             const permissionError = new FirestorePermissionError({
+                path: eventsCollection.path,
+                operation: 'create',
+                requestResourceData: eventData,
+              });
+              errorEmitter.emit('permission-error', permissionError);
+        }
+    };
 
     return (
         <div className="flex-1 p-8 overflow-y-auto">
@@ -99,7 +103,7 @@ export default function AddEventPage() {
                     <p className="text-gray-500 dark:text-gray-400 text-base font-normal leading-normal">Isi detail di bawah ini untuk membuat daftar acara atau kamp baru.</p>
                 </div>
                 <Form {...form}>
-                    <form action={dispatch} className="space-y-8">
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                         <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 space-y-6">
                             <h2 className="text-xl font-bold text-primary dark:text-white font-display">Detail Acara</h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
