@@ -25,6 +25,7 @@
  * Denormalization for Authorization:
  * - The `UserProfile` document requires a `firebaseUid` field that must match
  *   the `userId` path parameter. This avoids the need for a `get()` call to
+
  *   another document to verify ownership.
  */
 rules_version = '2';
@@ -81,6 +82,18 @@ service cloud.firestore {
       allow update: if isExistingOwner(userId) && request.resource.data.firebaseUid == resource.data.firebaseUid;
       allow delete: if isExistingOwner(userId);
     }
+    
+    /**
+     * @description Allows admins to query across all user profiles.
+     * @pathGroup /profile
+     * @allow list: 'purchasing-admin' or 'super-admin' can list all profiles.
+     * @deny list: Users without the required admin roles cannot list all profiles.
+     * @principle Enables admin-only cross-user queries.
+     */
+    match /{path=**}/profile/{doc} {
+        allow list: if isPurchasingAdmin() || isSuperAdmin();
+    }
+
 
     /**
      * @description Allows any authenticated user to read skills. Content admins
@@ -139,5 +152,3 @@ service cloud.firestore {
     }
   }
 }
-
-    
