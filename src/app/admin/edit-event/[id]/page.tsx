@@ -38,22 +38,28 @@ const eventSchema = z.object({
 
 function formatDateForInput(dateStr: string | undefined): string {
     if (!dateStr) return '';
-    const date = new Date(dateStr);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+    try {
+        const date = new Date(dateStr);
+        // Adjust for potential timezone offsets when creating the date from a string
+        const userTimezoneOffset = date.getTimezoneOffset() * 60000;
+        const adjustedDate = new Date(date.getTime() + userTimezoneOffset);
+        
+        const year = adjustedDate.getFullYear();
+        const month = String(adjustedDate.getMonth() + 1).padStart(2, '0');
+        const day = String(adjustedDate.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    } catch (e) {
+        return '';
+    }
 }
 
-function formatDateTimeForInput(dateTimeStr: string | undefined): string {
-    if (!dateTimeStr) return '';
+function formatDateTimeForInput(dateTime: any | undefined): string {
+    if (!dateTime) return '';
     try {
-        const date = new Date(dateTimeStr);
-        if (isNaN(date.getTime())) {
-            // Handle cases where dateTimeStr is not a valid date string
-            return '';
-        }
-         // Format to 'YYYY-MM-DDTHH:mm' which is required by datetime-local input
+        // Handle both Firestore Timestamp and string dates
+        const date = dateTime.toDate ? dateTime.toDate() : new Date(dateTime);
+        if (isNaN(date.getTime())) return '';
+
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, '0');
         const day = String(date.getDate()).padStart(2, '0');
@@ -103,23 +109,20 @@ export default function EditEventPage() {
             tags: "",
         },
     });
-
-    const resetForm = useCallback((data: any) => {
-        form.reset({
-            ...data,
-            tags: data.tags?.join(', '),
-            startDate: formatDateForInput(data.startDate),
-            endDate: formatDateForInput(data.endDate),
-            registrationOpenDate: formatDateTimeForInput(data.registrationOpenDate?.toDate ? data.registrationOpenDate.toDate().toISOString() : data.registrationOpenDate),
-            registrationCloseDate: formatDateTimeForInput(data.registrationCloseDate?.toDate ? data.registrationCloseDate.toDate().toISOString() : data.registrationCloseDate),
-        });
-    }, [form]);
-
+    
+    // Using useEffect to populate form when data is loaded
     useEffect(() => {
         if (eventData) {
-            resetForm(eventData);
+            form.reset({
+                ...eventData,
+                tags: Array.isArray(eventData.tags) ? eventData.tags.join(', ') : '',
+                startDate: formatDateForInput(eventData.startDate),
+                endDate: formatDateForInput(eventData.endDate),
+                registrationOpenDate: formatDateTimeForInput(eventData.registrationOpenDate),
+                registrationCloseDate: formatDateTimeForInput(eventData.registrationCloseDate),
+            });
         }
-    }, [eventData, resetForm]);
+    }, [eventData, form]);
 
 
     const onSubmit = async (data: z.infer<typeof eventSchema>) => {
