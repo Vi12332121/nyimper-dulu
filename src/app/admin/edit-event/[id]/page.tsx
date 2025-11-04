@@ -115,6 +115,7 @@ export default function EditEventPage() {
         if (eventData) {
             form.reset({
                 ...eventData,
+                categoryId: eventData.categoryId || '',
                 tags: Array.isArray(eventData.tags) ? eventData.tags.join(', ') : '',
                 startDate: formatDateForInput(eventData.startDate),
                 endDate: formatDateForInput(eventData.endDate),
@@ -456,4 +457,3 @@ export default function EditEventPage() {
     );
 }
 
-    
