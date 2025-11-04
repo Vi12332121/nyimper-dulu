@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -15,6 +15,8 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '../ui/skeleton';
+import { uploadQrisImage } from '@/app/admin/settings/actions';
+import Image from 'next/image';
 
 const paymentSettingsSchema = z.object({
   bankName: z.string().min(1, "Nama bank wajib diisi."),
@@ -26,6 +28,9 @@ const paymentSettingsSchema = z.object({
 export default function PaymentSettings() {
     const { toast } = useToast();
     const firestore = useFirestore();
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+    const [isUploading, setIsUploading] = useState(false);
 
     const settingsRef = useMemoFirebase(() => {
         if (!firestore) return null;
@@ -47,8 +52,22 @@ export default function PaymentSettings() {
     useEffect(() => {
         if (settingsData) {
             form.reset(settingsData);
+            if (settingsData.qrisImageUrl) {
+                setPreviewUrl(settingsData.qrisImageUrl);
+            }
         }
     }, [settingsData, form]);
+    
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setPreviewUrl(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
 
     const onSubmit = async (data: z.infer<typeof paymentSettingsSchema>) => {
         if (!settingsRef) {
@@ -56,16 +75,41 @@ export default function PaymentSettings() {
             return;
         }
 
+        setIsUploading(true);
+        let finalData = { ...data };
+
+        const file = fileInputRef.current?.files?.[0];
+        if (file) {
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                const result = await uploadQrisImage(formData);
+
+                if (result.success && result.url) {
+                    finalData.qrisImageUrl = result.url;
+                    setPreviewUrl(result.url); 
+                } else {
+                    throw new Error(result.message || 'Gagal mengunggah file.');
+                }
+            } catch (error: any) {
+                toast({ variant: "destructive", title: "Gagal Mengunggah", description: error.message });
+                setIsUploading(false);
+                return;
+            }
+        }
+
         try {
-            await setDoc(settingsRef, data, { merge: true });
+            await setDoc(settingsRef, finalData, { merge: true });
             toast({ title: "Sukses!", description: "Pengaturan pembayaran berhasil diperbarui." });
         } catch (serverError: any) {
              const permissionError = new FirestorePermissionError({
                 path: settingsRef.path,
                 operation: 'update',
-                requestResourceData: data,
+                requestResourceData: finalData,
               });
               errorEmitter.emit('permission-error', permissionError);
+        } finally {
+            setIsUploading(false);
         }
     };
 
@@ -80,7 +124,7 @@ export default function PaymentSettings() {
                     <Skeleton className="h-10 w-full" />
                     <Skeleton className="h-10 w-full" />
                     <Skeleton className="h-10 w-full" />
-                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-24 w-full" />
                     <Skeleton className="h-10 w-32 ml-auto" />
                 </CardContent>
             </Card>
@@ -131,20 +175,37 @@ export default function PaymentSettings() {
                                 </FormItem>
                             )}
                         />
-                        <FormField
-                            control={form.control}
-                            name="qrisImageUrl"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>URL Gambar QRIS</FormLabel>
-                                    <FormControl><Input placeholder="https://contoh.com/qris.png" {...field} /></FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
+                        <FormItem>
+                            <FormLabel>Gambar QRIS</FormLabel>
+                            <div className="flex items-center gap-4">
+                                {previewUrl && (
+                                    <Image
+                                        src={previewUrl}
+                                        alt="Pratinjau QRIS"
+                                        width={80}
+                                        height={80}
+                                        className="rounded-md border p-1"
+                                    />
+                                )}
+                                <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}>
+                                    <span className="material-symbols-outlined mr-2 text-sm">upload</span>
+                                    Unggah File
+                                </Button>
+                                <FormControl>
+                                     <Input
+                                        type="file"
+                                        className="hidden"
+                                        ref={fileInputRef}
+                                        onChange={handleFileChange}
+                                        accept="image/png, image/jpeg, image/webp"
+                                    />
+                                </FormControl>
+                            </div>
+                             <FormMessage />
+                        </FormItem>
                         <div className="flex justify-end">
-                            <Button type="submit" className="bg-primary text-white" disabled={form.formState.isSubmitting}>
-                                {form.formState.isSubmitting ? 'Menyimpan...' : 'Simpan Perubahan'}
+                            <Button type="submit" className="bg-primary text-white" disabled={isUploading || form.formState.isSubmitting}>
+                                {isUploading ? 'Mengunggah...' : (form.formState.isSubmitting ? 'Menyimpan...' : 'Simpan Perubahan')}
                             </Button>
                         </div>
                     </form>
