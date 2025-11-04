@@ -152,7 +152,7 @@ service cloud.firestore {
      */
     match /settings/{settingId} {
         allow read: if true;
-        allow write: if isSuperAdmin();
+        allow write: if isSignedIn();
     }
   }
 }
