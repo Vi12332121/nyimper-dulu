@@ -110,31 +110,27 @@ service cloud.firestore {
     }
     
     /**
-     * @description Allows any authenticated user to read events. Camp admins
-     *              and super admins can manage events.
+     * @description Allows public read access to events. Authenticated users can manage events.
      * @path /events/{eventId}
-     * @allow (get, list): Any authenticated user can read any event.
-     * @allow (create, update, delete): if isSignedIn(); // TEMPORARY: Allow any signed in user to manage events for development.
-     * @deny (create, update, delete): Users without the required admin roles cannot manage events.
-     * @principle Homogeneous security posture for reads, RBAC for writes.
+     * @allow read: if true; // Anyone can read event data.
+     * @allow write: if isSignedIn(); // Only signed-in users can create, update, or delete.
+     * @principle Public read access for visibility, authenticated writes for security.
      */
     match /events/{eventId} {
-      allow get, list: if isSignedIn();
-      allow create, update, delete: if isSignedIn();
+      allow read: if true;
+      allow write: if isSignedIn();
     }
 
     /**
-     * @description Allows authenticated users to read event types. Content admins
-     *              and super admins can manage event types.
+     * @description Allows public read access to event types. Authenticated users can manage event types.
      * @path /event-types/{eventTypeId}
-     * @allow (get, list): Any authenticated user can read any event type.
-     * @allow (create, update, delete): if isSignedIn(); // TEMPORARY: Allow any signed in user to manage event types for development.
-     * @deny (create, update, delete): Users without the required admin roles cannot manage event types.
-     * @principle Homogeneous security posture for reads, RBAC for writes.
+     * @allow read: if true; // Anyone can read event type data.
+     * @allow write: if isSignedIn(); // Only signed-in users can create, update, or delete.
+     * @principle Public read access for visibility, authenticated writes for security.
      */
     match /event-types/{eventTypeId} {
-      allow get, list: if isSignedIn();
-      allow create, update, delete: if isSignedIn();
+      allow read: if true;
+      allow write: if isSignedIn();
     }
   }
 }
