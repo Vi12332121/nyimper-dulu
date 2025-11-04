@@ -27,26 +27,28 @@ export default function CampDetailPage() {
     if (!firestore || !slug) return null;
     return query(collection(firestore, 'events'), where('slug', '==', slug as string), limit(1));
   }, [firestore, slug]);
-  const { data: eventsBySlug, isLoading: isLoadingBySlug, error: errorBySlug } = useCollection(eventQueryBySlug);
+  const { data: eventsBySlug, isLoading: isLoadingBySlug } = useCollection(eventQueryBySlug);
 
-  // Fallback: Reference event by treating slug as ID.
+  // Fallback: Reference event by treating slug as ID. Only run if the slug query is done and found nothing.
   const eventRefById = useMemoFirebase(() => {
-    if (!firestore || !slug) return null;
-    // This query runs in parallel but we'll only use its result if the slug query fails.
-    return doc(firestore, 'events', slug as string);
-  }, [firestore, slug]);
-  const { data: eventById, isLoading: isLoadingById, error: errorById } = useDoc(eventRefById);
+    // This query will only run when isLoadingBySlug is false and eventsBySlug is empty.
+    if (firestore && slug && !isLoadingBySlug && (!eventsBySlug || eventsBySlug.length === 0)) {
+        return doc(firestore, 'events', slug as string);
+    }
+    return null;
+  }, [firestore, slug, isLoadingBySlug, eventsBySlug]);
+  const { data: eventById, isLoading: isLoadingById } = useDoc(eventRefById);
 
   useEffect(() => {
-    // Don't do anything until both loading processes are complete.
-    if (isLoadingBySlug || isLoadingById) {
-      return;
-    }
+    // Determine the final loading state
+    const stillLoading = isLoadingBySlug || isLoadingById;
+    setIsLoading(stillLoading);
+
+    if (stillLoading) return; // Wait until all data fetching is complete
 
     // Prioritize the result from the slug query
     if (eventsBySlug && eventsBySlug.length > 0) {
       setEvent(eventsBySlug[0]);
-      setIsLoading(false);
       setIsNotFound(false);
       return;
     }
@@ -54,13 +56,11 @@ export default function CampDetailPage() {
     // If slug query found nothing, use the result from the ID-based fallback
     if (eventById) {
       setEvent(eventById);
-      setIsLoading(false);
       setIsNotFound(false);
       return;
     }
 
     // If both methods found nothing after loading, then it's truly not found.
-    setIsLoading(false);
     setIsNotFound(true);
 
   }, [eventsBySlug, eventById, isLoadingBySlug, isLoadingById]);
