@@ -10,7 +10,7 @@ const registrationSchema = z.object({
   eventId: z.string().min(1),
   eventName: z.string().min(1),
   eventPrice: z.coerce.number(),
-  userId: z.string().optional(),
+  userId: z.string().optional().nullable(),
   studentName: z.string().min(3, "Nama siswa wajib diisi"),
   studentDob: z.string().min(1, "Tanggal lahir siswa wajib diisi"),
   studentSchool: z.string().optional(),
