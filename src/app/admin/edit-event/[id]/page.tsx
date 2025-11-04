@@ -1,13 +1,12 @@
 
 'use client';
 
-import React, { useEffect, useCallback } from 'react';
+import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter, useParams } from 'next/navigation';
@@ -17,6 +16,7 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import MarkdownEditor from '@/components/admin/markdown-editor';
 
 const eventSchema = z.object({
     name: z.string().min(3, "Nama acara minimal 3 karakter."),
@@ -244,7 +244,7 @@ export default function EditEventPage() {
                                         <FormItem className="md:col-span-2">
                                             <FormLabel>Deskripsi Lengkap</FormLabel>
                                             <FormControl>
-                                                <Textarea placeholder="Berikan deskripsi lengkap tentang acara..." rows={5} {...field} />
+                                               <MarkdownEditor {...field} />
                                             </FormControl>
                                             <FormDescription>
                                                 Anda dapat menggunakan sintaks Markdown untuk pemformatan.

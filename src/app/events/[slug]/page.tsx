@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { useCollection, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, where, limit, doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
+import ReactMarkdown from 'react-markdown';
 
 export default function CampDetailPage() {
   const params = useParams();
@@ -108,7 +109,7 @@ export default function CampDetailPage() {
           <section className="py-16 md:py-24">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-12">
               <div className="md:col-span-2">
-                <div className="prose prose-lg dark:prose-invert max-w-none">
+                <article className="prose prose-lg dark:prose-invert max-w-none">
                   <Image 
                     src={event.imageUrl} 
                     alt={event.name}
@@ -118,32 +119,9 @@ export default function CampDetailPage() {
                     data-ai-hint="event illustration"
                   />
 
-                  <h2 className="font-display text-2xl font-bold text-primary dark:text-white">Tentang Camp Ini</h2>
-                  <p className="font-body text-neutral dark:text-gray-400">
-                    {event.description}
-                  </p>
-
-                  {/* The following sections are examples and may need to be populated from event data if available */}
-                  <h3 className="font-display text-xl font-bold text-primary dark:text-white mt-8">Apa yang akan kamu pelajari?</h3>
-                  <ul className="font-body text-neutral dark:text-gray-400">
-                    <li>Prinsip dasar dari topik yang dibahas.</li>
-                    <li>Membangun proyek dunia nyata.</li>
-                    <li>Etika dan dampak sosial.</li>
-                    <li>Keterampilan kolaborasi dan presentasi.</li>
-                  </ul>
-
-                  <h3 className="font-display text-xl font-bold text-primary dark:text-white mt-8">Jadwal Harian (Contoh)</h3>
-                  <p className="font-body text-neutral dark:text-gray-400">
-                    Setiap hari di camp akan penuh dengan kegiatan yang menarik dan interaktif, menggabungkan pembelajaran intensif dengan istirahat yang menyenangkan.
-                  </p>
-                  <div className="font-body text-neutral dark:text-gray-400 border-l-4 border-accent-1 pl-4 mt-4">
-                      <p><strong>09:00 - 10:30:</strong> Sesi Pagi: Konsep Fundamental</p>
-                      <p><strong>10:30 - 11:00:</strong> Istirahat & Snack</p>
-                      <p><strong>11:00 - 12:30:</strong> Proyek Tangan: Implementasi</p>
-                      <p><strong>12:30 - 13:30:</strong> Makan Siang & Aktivitas Bebas</p>
-                      <p><strong>13:30 - 15:00:</strong> Sesi Siang: Studi Kasus & Kolaborasi Tim</p>
-                  </div>
-                </div>
+                  <ReactMarkdown>{event.description}</ReactMarkdown>
+                  
+                </article>
               </div>
               <div className="md:col-span-1">
                 <div className="sticky top-28 bg-primary/5 dark:bg-background-dark p-6 rounded-xl shadow-sm border dark:border-gray-700">
