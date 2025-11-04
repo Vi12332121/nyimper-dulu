@@ -254,11 +254,28 @@
         "description": {
           "type": "string",
           "description": "A brief description of the event type."
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The start date for the event type's season."
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date",
+          "description": "The end date for the event type's season."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Indicates whether the event type is visible to the public."
         }
       },
       "required": [
         "id",
-        "name"
+        "name",
+        "startDate",
+        "endDate",
+        "isPublished"
       ]
     }
   },

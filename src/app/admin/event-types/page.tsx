@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Switch } from '@/components/ui/switch';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,10 +26,14 @@ import {
 } from "@/components/ui/alert-dialog"
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import Link from 'next/link';
 
 const eventTypeSchema = z.object({
   name: z.string().min(3, "Nama jenis acara minimal 3 karakter."),
   description: z.string().min(10, "Deskripsi minimal 10 karakter."),
+  startDate: z.string().min(1, "Tanggal mulai harus diisi."),
+  endDate: z.string().min(1, "Tanggal selesai harus diisi."),
+  isPublished: z.boolean().default(false),
 });
 
 type FormValues = z.infer<typeof eventTypeSchema>;
@@ -37,13 +42,15 @@ const AddEventTypeForm = () => {
     const { toast } = useToast();
     const firestore = useFirestore();
     const eventTypesCollection = useMemoFirebase(() => firestore ? collection(firestore, 'event-types') : null, [firestore]);
-    const formRef = useRef<HTMLFormElement>(null);
 
     const form = useForm<FormValues>({
         resolver: zodResolver(eventTypeSchema),
         defaultValues: {
             name: "",
             description: "",
+            startDate: "",
+            endDate: "",
+            isPublished: false,
         },
     });
 
@@ -60,6 +67,7 @@ const AddEventTypeForm = () => {
         const eventTypeData = {
           ...data,
           createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
         };
 
         addDoc(eventTypesCollection, eventTypeData)
@@ -83,9 +91,8 @@ const AddEventTypeForm = () => {
     return (
          <Form {...form}>
             <form
-                ref={formRef}
                 onSubmit={form.handleSubmit(onSubmit)}
-                className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 space-y-4"
+                className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 space-y-6"
             >
                 <FormField
                     control={form.control}
@@ -110,6 +117,52 @@ const AddEventTypeForm = () => {
                                 <Textarea placeholder="Jelaskan jenis acara ini secara singkat..." {...field} />
                             </FormControl>
                             <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                        control={form.control}
+                        name="startDate"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Tanggal Mulai</FormLabel>
+                                <FormControl>
+                                    <Input type="date" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="endDate"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Tanggal Selesai</FormLabel>
+                                <FormControl>
+                                    <Input type="date" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </div>
+                 <FormField
+                    control={form.control}
+                    name="isPublished"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm dark:border-gray-700">
+                            <div className="space-y-0.5">
+                                <FormLabel>Publish</FormLabel>
+                                <FormMessage />
+                            </div>
+                            <FormControl>
+                                <Switch
+                                    checked={field.value}
+                                    onCheckedChange={field.onChange}
+                                />
+                            </FormControl>
                         </FormItem>
                     )}
                 />
@@ -151,38 +204,54 @@ const EventTypesTable = () => {
     if (error) return <p className="text-red-500">Gagal memuat data.</p>
     
     return (
-        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 mt-6">
-            <table className="w-full text-left">
+        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 mt-6 overflow-x-auto">
+            <table className="w-full text-left min-w-max">
                 <thead className="font-display">
                     <tr className="bg-gray-50 dark:bg-gray-900/50">
                         <th className="px-6 py-3 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Nama</th>
-                        <th className="px-6 py-3 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Deskripsi</th>
+                        <th className="px-6 py-3 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Periode</th>
+                        <th className="px-6 py-3 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Status</th>
                         <th className="px-6 py-3 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Aksi</th>
                     </tr>
                 </thead>
                  <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
                     {eventTypes && eventTypes.map((type) => (
                         <tr key={type.id}>
-                            <td className="px-6 py-4 font-medium text-neutral dark:text-white">{type.name}</td>
-                            <td className="px-6 py-4 text-gray-500 dark:text-gray-400">{type.description}</td>
                             <td className="px-6 py-4">
-                                <AlertDialog>
-                                  <AlertDialogTrigger asChild>
-                                    <Button variant="destructive" size="sm">Hapus</Button>
-                                  </AlertDialogTrigger>
-                                  <AlertDialogContent>
-                                    <AlertDialogHeader>
-                                      <AlertDialogTitle>Anda yakin?</AlertDialogTitle>
-                                      <AlertDialogDescription>
-                                        Tindakan ini tidak dapat dibatalkan. Ini akan menghapus jenis acara secara permanen.
-                                      </AlertDialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                      <AlertDialogCancel>Batal</AlertDialogCancel>
-                                      <AlertDialogAction onClick={() => handleDelete(type.id)}>Hapus</AlertDialogAction>
-                                    </AlertDialogFooter>
-                                  </AlertDialogContent>
-                                </AlertDialog>
+                                <p className="font-medium text-neutral dark:text-white">{type.name}</p>
+                                <p className="text-sm text-gray-500 dark:text-gray-400 max-w-xs truncate">{type.description}</p>
+                            </td>
+                            <td className="px-6 py-4 text-gray-500 dark:text-gray-400 text-sm">
+                                {new Date(type.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })} - {new Date(type.endDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
+                            </td>
+                             <td className="px-6 py-4">
+                                <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${type.isPublished ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : 'bg-gray-200 text-gray-700 dark:bg-gray-600 dark:text-gray-200'}`}>
+                                    {type.isPublished ? 'Published' : 'Draft'}
+                                </span>
+                            </td>
+                            <td className="px-6 py-4">
+                               <div className="flex items-center gap-2">
+                                    <Button variant="outline" size="sm" asChild>
+                                        <Link href={`/admin/event-types/edit/${type.id}`}>Ubah</Link>
+                                    </Button>
+                                    <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button variant="destructive" size="sm">Hapus</Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                        <AlertDialogTitle>Anda yakin?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            Tindakan ini tidak dapat dibatalkan. Ini akan menghapus jenis acara secara permanen.
+                                        </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                        <AlertDialogCancel>Batal</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleDelete(type.id)}>Hapus</AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                    </AlertDialog>
+                               </div>
                             </td>
                         </tr>
                     ))}
@@ -204,6 +273,7 @@ export default function AdminEventTypesPage() {
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <div className="lg:col-span-1">
+                    <h2 className="text-xl font-bold text-primary dark:text-white font-display mb-4">Tambah Jenis Acara Baru</h2>
                     <AddEventTypeForm />
                 </div>
                 <div className="lg:col-span-2">
