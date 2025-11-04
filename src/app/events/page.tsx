@@ -35,7 +35,7 @@ const EventCard = ({ event }: { event: any }) => (
             asChild
             className="flex-shrink-0 w-full sm:w-auto mt-4 sm:mt-0 flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 px-6 bg-accent-1 text-primary text-sm font-bold leading-normal tracking-wide hover:opacity-90 transition-opacity">
             <Link href={`/events/detail/${event.id}`}> 
-                <span className="truncate">Detail &amp; Daftar</span>
+                <span className="truncate">Detail & Daftar</span>
             </Link>
         </Button>
     </div>
@@ -50,19 +50,6 @@ const EventsGroup = ({ eventType }: { eventType: any }) => {
     }, [firestore, eventType.id]);
 
     const { data: events, isLoading } = useCollection(eventsQuery);
-
-    if (isLoading && (!events || events.length === 0)) {
-        return (
-            <div className="w-full md:w-3/4 space-y-6">
-                <Skeleton className="h-28 w-full" />
-                <Skeleton className="h-28 w-full" />
-            </div>
-        );
-    }
-    
-    if (!events || events.length === 0) {
-        return null; // Don't render the group if there are no events
-    }
     
     return (
         <div key={eventType.id} className="flex flex-col md:flex-row items-start gap-8 md:gap-12">
@@ -71,9 +58,21 @@ const EventsGroup = ({ eventType }: { eventType: any }) => {
                 <p className="mt-2 text-neutral dark:text-gray-400">{eventType.description}</p>
             </div>
             <div className="w-full md:w-3/4 space-y-6">
-                {events.map((event) => (
-                    <EventCard key={event.id} event={event} />
-                ))}
+                {isLoading ? (
+                    <>
+                        <Skeleton className="h-28 w-full" />
+                        <Skeleton className="h-28 w-full" />
+                    </>
+                ) : (
+                    events?.map((event) => (
+                        <EventCard key={event.id} event={event} />
+                    ))
+                )}
+                 {!isLoading && (!events || events.length === 0) && (
+                    <div className="text-center py-10 border-2 border-dashed rounded-lg">
+                        <p className="text-gray-500">Belum ada acara untuk kategori ini.</p>
+                    </div>
+                )}
             </div>
         </div>
     );

@@ -1,4 +1,3 @@
-
 'use client';
 
 import Header from '@/components/landing/header';
@@ -24,7 +23,6 @@ export default function CampDetailPage() {
 
   const { data: event, isLoading } = useDoc(eventRef);
 
-  // This is the key change. Only call notFound() if loading is complete AND the event is not found.
   if (!isLoading && !event) {
     notFound();
   }
