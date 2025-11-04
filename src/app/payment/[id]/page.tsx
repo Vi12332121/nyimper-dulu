@@ -1,0 +1,180 @@
+'use client';
+
+import React from 'react';
+import Header from '@/components/landing/header';
+import Footer from '@/components/landing/footer';
+import { Button } from '@/components/ui/button';
+import { useParams, useRouter } from 'next/navigation';
+import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Label } from '@/components/ui/label';
+
+const PaymentPageContent = () => {
+    const params = useParams();
+    const id = params.id as string;
+    const firestore = useFirestore();
+
+    const registrationRef = useMemoFirebase(() => {
+        if (!firestore || !id) return null;
+        return doc(firestore, 'registrations', id);
+    }, [firestore, id]);
+
+    const { data: registration, isLoading } = useDoc(registrationRef);
+
+    if (isLoading) {
+        return (
+            <div className="max-w-4xl mx-auto py-16">
+                <Skeleton className="h-10 w-1/3 mb-4" />
+                <Skeleton className="h-6 w-1/4 mb-8" />
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div className="md:col-span-2">
+                        <Skeleton className="h-96 w-full" />
+                    </div>
+                    <div className="md:col-span-1">
+                        <Skeleton className="h-64 w-full" />
+                    </div>
+                </div>
+            </div>
+        )
+    }
+
+    if (!registration) {
+        return (
+            <div className="max-w-4xl mx-auto py-16 text-center">
+                 <h1 className="font-display text-primary dark:text-white text-3xl font-extrabold">Pendaftaran Tidak Ditemukan</h1>
+                 <p className="text-neutral-subtle mt-4">Maaf, kami tidak dapat menemukan detail pendaftaran yang Anda cari.</p>
+                 <Button asChild className="mt-6">
+                    <a href="/events">Kembali ke Acara</a>
+                 </Button>
+            </div>
+        )
+    }
+    
+    const formattedDate = registration.createdAt?.toDate().toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    });
+
+    return (
+        <>
+            <div className="text-center mb-12">
+                <h1 className="font-display text-primary dark:text-white text-4xl md:text-5xl font-extrabold leading-tight tracking-tighter">
+                    Detail Pembayaran
+                </h1>
+                <p className="font-body text-neutral dark:text-gray-300 text-lg md:text-xl max-w-2xl mx-auto mt-4">
+                    Selesaikan pembayaran Anda untuk mengonfirmasi tempat Anda di camp.
+                </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                <div className="lg:col-span-2">
+                    <Card className="overflow-hidden">
+                        <CardHeader className="bg-primary/5 dark:bg-background-dark p-6">
+                            <div className="flex justify-between items-start">
+                                <div>
+                                    <h2 className="font-display text-2xl font-bold text-primary dark:text-white">Invoice #{registration.id.substring(0, 8).toUpperCase()}</h2>
+                                    <p className="text-sm text-neutral-subtle">Diterbitkan pada: {formattedDate}</p>
+                                </div>
+                                <div className="text-right">
+                                     <p className="text-sm font-bold text-yellow-600 dark:text-yellow-400 bg-yellow-100 dark:bg-yellow-900/50 px-3 py-1 rounded-full">Belum Dibayar</p>
+                                </div>
+                            </div>
+                        </CardHeader>
+                        <CardContent className="p-6">
+                            <div className="grid grid-cols-2 gap-8 mb-8">
+                                <div>
+                                    <h4 className="font-bold text-sm uppercase text-neutral-subtle mb-2">Tagihan Untuk</h4>
+                                    <p className="font-semibold text-primary dark:text-white">{registration.parentName}</p>
+                                    <p className="text-neutral-subtle">{registration.parentEmail}</p>
+                                    <p className="text-neutral-subtle">Siswa: {registration.studentName}</p>
+                                </div>
+                                <div>
+                                    <h4 className="font-bold text-sm uppercase text-neutral-subtle mb-2">FutureSkills Camp</h4>
+                                    <p className="text-neutral-subtle">123 Innovation Drive</p>
+                                    <p className="text-neutral-subtle">Techville, 90210</p>
+                                    <p className="text-neutral-subtle">contact@futureskillscamp.com</p>
+                                </div>
+                            </div>
+
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-sm">
+                                    <thead className="bg-primary/5 dark:bg-background-dark">
+                                        <tr>
+                                            <th className="p-3 text-left font-bold text-primary dark:text-white">Deskripsi</th>
+                                            <th className="p-3 text-right font-bold text-primary dark:text-white">Jumlah</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr className="border-b dark:border-gray-700">
+                                            <td className="p-3">
+                                                <p className="font-semibold text-neutral dark:text-gray-300">Biaya Camp: {registration.eventName}</p>
+                                            </td>
+                                            <td className="p-3 text-right text-neutral dark:text-gray-300">Rp {registration.eventPrice.toLocaleString('id-ID')}</td>
+                                        </tr>
+                                        <tr className="border-b dark:border-gray-700">
+                                            <td className="p-3">
+                                                <p className="font-semibold text-neutral dark:text-gray-300">Biaya Pendaftaran</p>
+                                            </td>
+                                            <td className="p-3 text-right text-neutral dark:text-gray-300">Rp {registration.registrationFee.toLocaleString('id-ID')}</td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td className="p-3 text-right font-bold text-primary dark:text-white">Total</td>
+                                            <td className="p-3 text-right font-bold text-2xl text-primary dark:text-white">Rp {registration.totalAmount.toLocaleString('id-ID')}</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+                <div className="lg:col-span-1">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Pilih Metode Pembayaran</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                             <RadioGroup defaultValue="va-bca" className="space-y-4">
+                                <Label htmlFor="va-bca" className="flex items-center gap-4 p-4 border rounded-lg cursor-pointer has-[:checked]:bg-accent-1/10 has-[:checked]:border-accent-1">
+                                    <RadioGroupItem value="va-bca" id="va-bca" />
+                                    <div>
+                                        <p className="font-semibold">Virtual Account BCA</p>
+                                        <p className="text-xs text-neutral-subtle">Bayar melalui transfer Virtual Account BCA.</p>
+                                    </div>
+                                </Label>
+                                <Label htmlFor="credit-card" className="flex items-center gap-4 p-4 border rounded-lg cursor-pointer has-[:checked]:bg-accent-1/10 has-[:checked]:border-accent-1">
+                                    <RadioGroupItem value="credit-card" id="credit-card" />
+                                    <div>
+                                        <p className="font-semibold">Kartu Kredit/Debit</p>
+                                        <p className="text-xs text-neutral-subtle">Visa, MasterCard, dan lainnya.</p>
+                                    </div>
+                                </Label>
+                            </RadioGroup>
+                            <Button className="w-full mt-6 h-12 bg-accent-1 text-primary font-bold hover:opacity-90">Bayar Sekarang</Button>
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        </>
+    );
+};
+
+
+export default function PaymentPage() {
+    return (
+        <div className="flex flex-col min-h-screen">
+            <Header />
+            <main className="flex-1 py-16 md:py-24">
+                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <PaymentPageContent />
+                </div>
+            </main>
+            <Footer />
+        </div>
+    )
+}

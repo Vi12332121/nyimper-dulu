@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import { addDoc, collection, doc, serverTimestamp } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -334,6 +334,7 @@ const RegistrationContent = () => {
   const eventId = searchParams.get('eventId');
   const firestore = useFirestore();
   const { user } = useUser();
+  const router = useRouter();
 
   const form = useForm<RegistrationFormValues>({
     resolver: zodResolver(registrationSchema),
@@ -405,9 +406,10 @@ const RegistrationContent = () => {
         const docRef = await addDoc(registrationsCollection, dbData);
         toast({
             title: "Sukses!",
-            description: `Pendaftaran berhasil dengan ID: ${docRef.id}. Silakan lanjutkan ke pembayaran.`
+            description: "Pendaftaran Anda telah kami terima. Silakan lanjutkan ke pembayaran."
         });
         form.reset();
+        router.push(`/payment/${docRef.id}`); // Redirect to payment page
     } catch (serverError) {
         console.error("Gagal membuat pendaftaran:", serverError);
         const permissionError = new FirestorePermissionError({
