@@ -143,7 +143,7 @@ export default function PaymentSettings() {
                             )}
                         />
                         <div className="flex justify-end">
-                            <Button type="submit" disabled={form.formState.isSubmitting}>
+                            <Button type="submit" className="bg-primary text-white" disabled={form.formState.isSubmitting}>
                                 {form.formState.isSubmitting ? 'Menyimpan...' : 'Simpan Perubahan'}
                             </Button>
                         </div>

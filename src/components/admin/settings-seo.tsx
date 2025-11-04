@@ -28,7 +28,7 @@ export default function SeoSettings() {
                         <Textarea id="metaDescription" placeholder="Deskripsi singkat tentang situs Anda untuk mesin pencari." className="mt-1" />
                     </div>
                      <div className="flex justify-end">
-                        <Button type="submit">
+                        <Button type="submit" className="bg-primary text-white">
                             Simpan Perubahan
                         </Button>
                     </div>
