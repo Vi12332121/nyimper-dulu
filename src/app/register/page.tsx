@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { Suspense, useEffect, useState } from 'react';
@@ -10,14 +9,36 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { useSearchParams } from 'next/navigation';
 import { useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { addDoc, collection, doc, serverTimestamp } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useActionState } from 'react';
-import { useFormStatus } from 'react-dom';
-import { createRegistration, RegistrationState } from '@/app/register/actions';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { FirestorePermissionError } from '@/firebase/errors';
+import { errorEmitter } from '@/firebase/error-emitter';
+
+const registrationSchema = z.object({
+  eventId: z.string().min(1),
+  eventName: z.string().min(1),
+  eventPrice: z.coerce.number(),
+  userId: z.string().optional().nullable(),
+  studentName: z.string().min(3, "Nama siswa wajib diisi"),
+  studentDob: z.string().min(1, "Tanggal lahir siswa wajib diisi"),
+  studentSchool: z.string().optional(),
+  studentGrade: z.string().optional(),
+  parentName: z.string().min(3, "Nama orang tua wajib diisi"),
+  parentEmail: z.string().email("Email orang tua tidak valid"),
+  parentPhone: z.string().min(10, "Nomor telepon tidak valid"),
+  softSkills: z.array(z.string()).optional(),
+  terms: z.boolean().refine(val => val === true, {
+    message: 'Anda harus menyetujui Syarat & Ketentuan.',
+  }),
+});
+
+type RegistrationFormValues = z.infer<typeof registrationSchema>;
+
 
 const ProgressStep = ({
   step,
@@ -63,7 +84,7 @@ const ProgressStep = ({
   );
 };
 
-const StudentInfoForm = ({ errors }: { errors?: RegistrationState['errors'] }) => {
+const StudentInfoForm = ({ register, errors }: { register: any, errors: any }) => {
   return (
     <div className="p-8 bg-white dark:bg-primary/5 rounded-xl shadow-sm">
       <h2 className="font-display text-2xl font-bold text-primary dark:text-white mb-6">
@@ -77,8 +98,8 @@ const StudentInfoForm = ({ errors }: { errors?: RegistrationState['errors'] }) =
           >
             Nama Lengkap Siswa
           </Label>
-          <Input id="student-name" name="student-name" placeholder="Contoh: Budi Santoso" type="text" />
-          {errors?.studentName && <p className="text-red-500 text-xs mt-1">{errors.studentName[0]}</p>}
+          <Input id="student-name" {...register("studentName")} placeholder="Contoh: Budi Santoso" type="text" />
+          {errors.studentName && <p className="text-red-500 text-xs mt-1">{errors.studentName.message}</p>}
         </div>
         <div>
           <Label
@@ -87,8 +108,8 @@ const StudentInfoForm = ({ errors }: { errors?: RegistrationState['errors'] }) =
           >
             Tanggal Lahir Siswa
           </Label>
-          <Input id="student-dob" name="student-dob" type="date" />
-          {errors?.studentDob && <p className="text-red-500 text-xs mt-1">{errors.studentDob[0]}</p>}
+          <Input id="student-dob" {...register("studentDob")} type="date" />
+           {errors.studentDob && <p className="text-red-500 text-xs mt-1">{errors.studentDob.message}</p>}
         </div>
         <div>
             <Label
@@ -99,11 +120,11 @@ const StudentInfoForm = ({ errors }: { errors?: RegistrationState['errors'] }) =
             </Label>
             <Input
                 id="student-school"
-                name="student-school"
+                {...register("studentSchool")}
                 placeholder="Contoh: SMPN 1 Jakarta"
                 type="text"
             />
-            {errors?.studentSchool && <p className="text-red-500 text-xs mt-1">{errors.studentSchool[0]}</p>}
+            {errors.studentSchool && <p className="text-red-500 text-xs mt-1">{errors.studentSchool.message}</p>}
         </div>
         <div>
             <Label
@@ -114,11 +135,11 @@ const StudentInfoForm = ({ errors }: { errors?: RegistrationState['errors'] }) =
             </Label>
             <Input
                 id="student-grade"
-                name="student-grade"
+                {...register("studentGrade")}
                 placeholder="Contoh: 8 atau 2 SMP"
                 type="text"
             />
-            {errors?.studentGrade && <p className="text-red-500 text-xs mt-1">{errors.studentGrade[0]}</p>}
+            {errors.studentGrade && <p className="text-red-500 text-xs mt-1">{errors.studentGrade.message}</p>}
         </div>
         <div>
           <Label
@@ -127,8 +148,8 @@ const StudentInfoForm = ({ errors }: { errors?: RegistrationState['errors'] }) =
           >
             Nama Orang Tua/Wali
           </Label>
-          <Input id="parent-name" name="parent-name" placeholder="Contoh: Siti Aminah" type="text" />
-          {errors?.parentName && <p className="text-red-500 text-xs mt-1">{errors.parentName[0]}</p>}
+          <Input id="parent-name" {...register("parentName")} placeholder="Contoh: Siti Aminah" type="text" />
+          {errors.parentName && <p className="text-red-500 text-xs mt-1">{errors.parentName.message}</p>}
         </div>
         <div>
           <Label
@@ -137,8 +158,8 @@ const StudentInfoForm = ({ errors }: { errors?: RegistrationState['errors'] }) =
           >
             Email Orang Tua/Wali
           </Label>
-          <Input id="parent-email" name="parent-email" placeholder="email@contoh.com" type="email" />
-          {errors?.parentEmail && <p className="text-red-500 text-xs mt-1">{errors.parentEmail[0]}</p>}
+          <Input id="parent-email" {...register("parentEmail")} placeholder="email@contoh.com" type="email" />
+          {errors.parentEmail && <p className="text-red-500 text-xs mt-1">{errors.parentEmail.message}</p>}
         </div>
         <div className="md:col-span-2">
           <Label
@@ -147,15 +168,15 @@ const StudentInfoForm = ({ errors }: { errors?: RegistrationState['errors'] }) =
           >
             Nomor Telepon
           </Label>
-          <Input id="parent-phone" name="parent-phone" placeholder="081234567890" type="tel" />
-          {errors?.parentPhone && <p className="text-red-500 text-xs mt-1">{errors.parentPhone[0]}</p>}
+          <Input id="parent-phone" {...register("parentPhone")} placeholder="081234567890" type="tel" />
+          {errors.parentPhone && <p className="text-red-500 text-xs mt-1">{errors.parentPhone.message}</p>}
         </div>
       </div>
     </div>
   );
 };
 
-const SoftSkillsForm = () => {
+const SoftSkillsForm = ({ register }: { register: any }) => {
     const skills = ["Kepemimpinan", "Kerja Tim", "Berpikir Kritis", "Kreativitas", "Komunikasi"];
     return (
         <div className="p-8 bg-white dark:bg-primary/5 rounded-xl shadow-sm">
@@ -164,7 +185,7 @@ const SoftSkillsForm = () => {
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 {skills.map(skill => (
                     <Label key={skill} className="flex items-center gap-3 p-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg cursor-pointer has-[:checked]:border-accent-2 has-[:checked]:bg-accent-2/10">
-                        <Checkbox name="soft-skills" value={skill} className="rounded text-accent-2 focus:ring-accent-2/50" />
+                        <Checkbox {...register("softSkills")} value={skill} className="rounded text-accent-2 focus:ring-accent-2/50" />
                         <span className="font-medium text-neutral dark:text-gray-300">{skill}</span>
                     </Label>
                 ))}
@@ -173,22 +194,8 @@ const SoftSkillsForm = () => {
     )
 }
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  
-  return (
-    <Button
-      type="submit"
-      className="mt-6 w-full h-12 px-6 bg-accent-1 text-primary text-base font-bold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
-      disabled={pending}
-    >
-      {pending ? 'Memproses...' : 'Lanjut ke Pembayaran'}
-    </Button>
-  );
-}
-
-const OrderSummary = ({ eventData, isLoading, errors }: { eventData: any, isLoading: boolean, errors?: RegistrationState['errors'] }) => {
-    const { user, isUserLoading } = useUser();
+const OrderSummary = ({ eventData, isLoading, register, errors, isSubmitting }: { eventData: any, isLoading: boolean, register: any, errors: any, isSubmitting: boolean }) => {
+    const { user } = useUser();
     const [registrationFee, setRegistrationFee] = useState<number>(0);
     const [isFeeLoading, setIsFeeLoading] = useState(true);
     const firestore = useFirestore();
@@ -201,7 +208,6 @@ const OrderSummary = ({ eventData, isLoading, errors }: { eventData: any, isLoad
             setRegistrationFee(settingsData.fee);
             setIsFeeLoading(false);
         } else if (settingsData === null) {
-            // Document doesn't exist or finished loading with no data
             setIsFeeLoading(false);
         }
     }, [settingsData]);
@@ -233,10 +239,10 @@ const OrderSummary = ({ eventData, isLoading, errors }: { eventData: any, isLoad
             <h3 className="font-display text-xl font-bold text-primary dark:text-white mb-6">Ringkasan Pendaftaran</h3>
             {eventData ? (
                 <>
-                    <input type="hidden" name="eventId" value={eventData.id} />
-                    <input type="hidden" name="eventName" value={eventData.name} />
-                    <input type="hidden" name="eventPrice" value={eventData.price} />
-                    {user && <input type="hidden" name="userId" value={user.uid} />}
+                    <input type="hidden" {...register("eventId")} value={eventData.id} />
+                    <input type="hidden" {...register("eventName")} value={eventData.name} />
+                    <input type="hidden" {...register("eventPrice")} value={eventData.price} />
+                    {user && <input type="hidden" {...register("userId")} value={user.uid} />}
                     <div className="space-y-4">
                         <div className="flex justify-between items-center">
                             <span className="font-bold text-neutral dark:text-gray-300">Camp Pilihan:</span>
@@ -276,12 +282,18 @@ const OrderSummary = ({ eventData, isLoading, errors }: { eventData: any, isLoad
 
             <div className="mt-4">
                 <div className="flex items-start gap-3">
-                    <Checkbox id="terms" name="terms" className="mt-1 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary/50" />
+                    <Checkbox id="terms" {...register("terms")} className="mt-1 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary/50" />
                     <label className="text-xs text-neutral dark:text-gray-400" htmlFor="terms">Saya telah membaca dan menyetujui <a className="font-bold text-primary dark:text-accent-1 hover:underline" href="#">Syarat &amp; Ketentuan</a> yang berlaku.</label>
                 </div>
-                 {errors?.terms && <p className="text-red-500 text-xs mt-1">{errors.terms[0]}</p>}
+                 {errors.terms && <p className="text-red-500 text-xs mt-1">{errors.terms.message}</p>}
             </div>
-            <SubmitButton />
+             <Button
+              type="submit"
+              className="mt-6 w-full h-12 px-6 bg-accent-1 text-primary text-base font-bold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={isSubmitting || !eventData}
+            >
+              {isSubmitting ? 'Memproses...' : 'Lanjut ke Pembayaran'}
+            </Button>
         </div>
     )
 }
@@ -291,9 +303,11 @@ const RegistrationContent = () => {
   const searchParams = useSearchParams();
   const eventId = searchParams.get('eventId');
   const firestore = useFirestore();
+  const { user } = useUser();
 
-  const initialState: RegistrationState = { success: false, message: null, errors: {} };
-  const [state, formAction] = useActionState(createRegistration, initialState);
+  const { register, handleSubmit, formState: { errors, isSubmitting }, reset } = useForm<RegistrationFormValues>({
+    resolver: zodResolver(registrationSchema),
+  });
 
   const eventRef = useMemoFirebase(() => {
     if (!firestore || !eventId) return null;
@@ -301,17 +315,51 @@ const RegistrationContent = () => {
   }, [firestore, eventId]);
 
   const { data: eventData, isLoading } = useDoc(eventRef);
+  
+  const settingsRef = useMemoFirebase(() => firestore ? doc(firestore, 'settings', 'registration') : null, [firestore]);
+  const { data: settingsData } = useDoc(settingsRef);
 
-  useEffect(() => {
-    if (state.message) {
-      if (state.success) {
-        toast({ title: 'Sukses!', description: state.message });
-        // Optionally, you can redirect the user here, e.g., router.push('/payment/' + registrationId)
-      } else {
-        toast({ variant: 'destructive', title: 'Gagal!', description: state.message });
-      }
+
+  const onSubmit = async (data: RegistrationFormValues) => {
+    const registrationsCollection = collection(firestore, 'registrations');
+    const registrationFee = settingsData?.fee || 0;
+    const totalAmount = data.eventPrice + registrationFee;
+    
+    const registrationData = {
+      ...data,
+      userId: user?.uid || null,
+      registrationFee,
+      totalAmount,
+      status: 'pending-payment',
+      paymentStatus: 'unpaid',
+      createdAt: serverTimestamp(),
+    };
+    
+    // Remove terms from data to be saved
+    const { terms, ...dbData } = registrationData;
+
+    try {
+        const docRef = await addDoc(registrationsCollection, dbData);
+        toast({
+            title: "Sukses!",
+            description: `Pendaftaran berhasil dengan ID: ${docRef.id}. Silakan lanjutkan ke pembayaran.`
+        });
+        reset();
+    } catch (serverError) {
+        console.error("Gagal membuat pendaftaran:", serverError);
+        const permissionError = new FirestorePermissionError({
+            path: registrationsCollection.path,
+            operation: 'create',
+            requestResourceData: dbData,
+          });
+        errorEmitter.emit('permission-error', permissionError);
+        toast({
+            variant: "destructive",
+            title: "Gagal!",
+            description: "Gagal membuat pendaftaran. Anda mungkin tidak memiliki izin."
+        })
     }
-  }, [state, toast]);
+  };
 
   return (
     <main className="flex-1 py-16 md:py-24">
@@ -332,16 +380,16 @@ const RegistrationContent = () => {
             <ProgressStep step={3} title="Konfirmasi" isActive={false} isLast={true} />
           </div>
         </div>
-        <form action={formAction}>
+        <form onSubmit={handleSubmit(onSubmit)}>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
             <div className="lg:col-span-2">
                 <div className="space-y-8">
-                <StudentInfoForm errors={state.errors} />
-                <SoftSkillsForm />
+                <StudentInfoForm register={register} errors={errors} />
+                <SoftSkillsForm register={register} />
                 </div>
             </div>
             <div className="lg:col-span-1">
-                <OrderSummary eventData={eventData} isLoading={isLoading} errors={state.errors} />
+                <OrderSummary eventData={eventData} isLoading={isLoading} register={register} errors={errors} isSubmitting={isSubmitting} />
             </div>
             </div>
         </form>
