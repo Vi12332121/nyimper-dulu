@@ -13,7 +13,7 @@ import { useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFormState, useFormStatus } from 'react-dom';
-import { createRegistration, RegistrationState } from '@/app/actions';
+import { createRegistration, RegistrationState } from '@/app/register/actions';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
