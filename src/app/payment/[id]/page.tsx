@@ -33,8 +33,11 @@ const PaymentPageContent = () => {
     }, [firestore, registration?.eventId]);
 
     const { data: event, isLoading: isEventLoading } = useDoc(eventRef);
+
+    const paymentSettingsRef = useMemoFirebase(() => firestore ? doc(firestore, 'settings', 'payment') : null, [firestore]);
+    const { data: paymentSettings, isLoading: isPaymentSettingsLoading } = useDoc(paymentSettingsRef);
     
-    const isLoading = isRegistrationLoading || isEventLoading;
+    const isLoading = isRegistrationLoading || isEventLoading || isPaymentSettingsLoading;
 
     if (isLoading) {
         return (
@@ -197,23 +200,30 @@ const PaymentPageContent = () => {
                            {selectedPaymentMethod === 'bank-transfer' && (
                                 <div className="mt-4 p-4 border rounded-lg bg-primary/5">
                                     <h3 className="font-bold mb-4 text-center">Transfer Manual</h3>
-                                    <div className="flex justify-center mb-4">
-                                        <Image 
-                                            src="https://picsum.photos/seed/qris/200/200" 
-                                            alt="QRIS Code" 
-                                            width={180} 
-                                            height={180} 
-                                            className="rounded-md"
-                                            data-ai-hint="qr code"
-                                        />
-                                    </div>
-                                    <div className="text-sm space-y-3 text-center">
-                                        <p>atau transfer ke rekening berikut:</p>
-                                        <div>
-                                            <p className="font-semibold text-primary dark:text-white">Bank Central Asia (BCA)</p>
-                                            <p className="font-mono text-lg font-bold">1234567890</p>
-                                            <p>a.n. FutureSkills Camp Indonesia</p>
+                                    {paymentSettings?.qrisImageUrl && (
+                                        <div className="flex justify-center mb-4">
+                                            <Image 
+                                                src={paymentSettings.qrisImageUrl} 
+                                                alt="QRIS Code" 
+                                                width={180} 
+                                                height={180} 
+                                                className="rounded-md"
+                                                data-ai-hint="qr code"
+                                            />
                                         </div>
+                                    )}
+                                    <div className="text-sm space-y-3 text-center">
+                                        {paymentSettings?.qrisImageUrl && <p>atau transfer ke rekening berikut:</p>}
+                                        {paymentSettings?.bankName && (
+                                            <div>
+                                                <p className="font-semibold text-primary dark:text-white">{paymentSettings.bankName}</p>
+                                                <p className="font-mono text-lg font-bold">{paymentSettings.accountNumber}</p>
+                                                <p>a.n. {paymentSettings.accountHolder}</p>
+                                            </div>
+                                        )}
+                                        {!paymentSettings?.bankName && !paymentSettings?.qrisImageUrl && (
+                                            <p>Metode pembayaran bank transfer belum dikonfigurasi. Silakan hubungi admin.</p>
+                                        )}
                                     </div>
                                     <Button className="w-full mt-6 h-12 bg-primary text-white font-bold hover:opacity-90">Konfirmasi Pembayaran</Button>
                                 </div>

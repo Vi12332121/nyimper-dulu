@@ -15,6 +15,7 @@ const breadcrumbPaths: { [key: string]: { name: string, parent?: string, parentN
     '/admin/registrations': { name: 'Pendaftaran', parent: '/admin', parentName: 'Dasbor' },
     '/admin/registrations/[id]': { name: 'Liam Johnson', parent: '/admin/registrations', parentName: 'Pendaftaran' },
     '/admin/users': { name: 'Pengguna', parent: '/admin', parentName: 'Dasbor' },
+    '/admin/settings': { name: 'Pengaturan', parent: '/admin', parentName: 'Dasbor' },
 };
 
 

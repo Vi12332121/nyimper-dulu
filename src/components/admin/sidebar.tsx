@@ -33,7 +33,7 @@ const managementNavItems = [
 ]
 
 const bottomNavItems = [
-    { name: 'Pengaturan', icon: 'settings', href: '#' },
+    { name: 'Pengaturan', icon: 'settings', href: '/admin/settings' },
 ];
 
 const UserProfile = () => {
