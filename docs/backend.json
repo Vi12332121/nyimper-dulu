@@ -328,11 +328,9 @@
         "parentPhone": {
           "type": "string"
         },
-        "softSkills": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+        "expectations": {
+          "type": "string",
+          "description": "The prospective student's expectations for joining the camp."
         },
         "eventPrice": {
           "type": "number"

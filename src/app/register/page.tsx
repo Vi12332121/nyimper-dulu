@@ -19,6 +19,7 @@ import { z } from 'zod';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Textarea } from '@/components/ui/textarea';
 
 const registrationSchema = z.object({
   eventId: z.string().min(1),
@@ -32,7 +33,7 @@ const registrationSchema = z.object({
   parentName: z.string().min(3, "Nama orang tua wajib diisi"),
   parentEmail: z.string().email("Email orang tua tidak valid"),
   parentPhone: z.string().min(10, "Nomor telepon tidak valid"),
-  softSkills: z.array(z.string()).optional(),
+  expectations: z.string().optional(),
   terms: z.boolean().refine(val => val === true, {
     message: 'Anda harus menyetujui Syarat & Ketentuan.',
   }),
@@ -188,53 +189,22 @@ const StudentInfoForm = ({ form }: { form: any }) => {
   );
 };
 
-const SoftSkillsForm = ({ form }: { form: any }) => {
-    const skills = ["Kepemimpinan", "Kerja Tim", "Berpikir Kritis", "Kreativitas", "Komunikasi"];
+const ExpectationsForm = ({ form }: { form: any }) => {
     return (
         <div className="p-8 bg-white dark:bg-primary/5 rounded-xl shadow-sm">
-            <h3 className="font-display text-xl font-bold text-primary dark:text-white mb-1">Minat Soft Skill (Opsional)</h3>
-            <p className="text-sm text-neutral dark:text-gray-400 mb-4">Pilih hingga 2 area yang paling diminati anak Anda.</p>
+            <h3 className="font-display text-xl font-bold text-primary dark:text-white mb-1">Harapan Mengikuti Camp (Opsional)</h3>
+            <p className="text-sm text-neutral dark:text-gray-400 mb-4">Apa yang Anda atau anak Anda harapkan dari partisipasi di camp ini?</p>
             <FormField
                 control={form.control}
-                name="softSkills"
-                render={() => (
-                    <FormItem className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                        {skills.map((skill) => (
-                        <FormField
-                            key={skill}
-                            control={form.control}
-                            name="softSkills"
-                            render={({ field }) => {
-                            return (
-                                <FormItem key={skill} className="flex items-center gap-3 p-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg cursor-pointer has-[:checked]:border-accent-2 has-[:checked]:bg-accent-2/10">
-                                <FormControl>
-                                    <Checkbox
-                                        className="rounded text-accent-2 focus:ring-accent-2/50"
-                                        checked={field.value?.includes(skill)}
-                                        onCheckedChange={(checked) => {
-                                            let newValue = field.value ? [...field.value] : [];
-                                            if (checked) {
-                                                if (newValue.length < 2) {
-                                                    newValue.push(skill);
-                                                }
-                                            } else {
-                                                newValue = newValue.filter((value) => value !== skill);
-                                            }
-                                            field.onChange(newValue);
-                                        }}
-                                    />
-                                </FormControl>
-                                <FormLabel className="font-medium text-neutral dark:text-gray-300 m-0 cursor-pointer">
-                                    {skill}
-                                </FormLabel>
-                                </FormItem>
-                            );
-                            }}
-                        />
-                        ))}
-                    <FormMessage />
-                </FormItem>
-            )}
+                name="expectations"
+                render={({ field }) => (
+                    <FormItem>
+                        <FormControl>
+                            <Textarea placeholder="Contoh: Saya berharap anak saya bisa lebih percaya diri dalam coding dan mendapatkan teman baru..." {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}
             />
       </div>
     )
@@ -333,11 +303,12 @@ const OrderSummary = ({ eventData, isLoading, form }: { eventData: any, isLoadin
                             <Checkbox
                                 checked={field.value}
                                 onCheckedChange={field.onChange}
+                                id="terms"
                                 className="mt-1 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary/50"
                             />
                         </FormControl>
                         <div className="space-y-1 leading-none">
-                            <FormLabel className="text-xs text-neutral dark:text-gray-400 cursor-pointer">
+                            <FormLabel htmlFor="terms" className="text-xs text-neutral dark:text-gray-400 cursor-pointer">
                             Saya telah membaca dan menyetujui <a className="font-bold text-primary dark:text-accent-1 hover:underline" href="#">Syarat &amp; Ketentuan</a> yang berlaku.
                             </FormLabel>
                             <FormMessage className="text-xs" />
@@ -374,7 +345,7 @@ const RegistrationContent = () => {
       parentName: '',
       parentEmail: '',
       parentPhone: '',
-      softSkills: [],
+      expectations: '',
       terms: false,
       userId: user?.uid || null,
       eventId: eventId || '',
@@ -478,7 +449,7 @@ const RegistrationContent = () => {
                 <div className="lg:col-span-2">
                     <div className="space-y-8">
                     <StudentInfoForm form={form} />
-                    <SoftSkillsForm form={form} />
+                    <ExpectationsForm form={form} />
                     </div>
                 </div>
                 <div className="lg:col-span-1">
@@ -504,5 +475,3 @@ export default function RegistrationPage() {
     </div>
   );
 }
-
-    
