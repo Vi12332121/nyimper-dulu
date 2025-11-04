@@ -18,6 +18,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { errorEmitter } from '@/firebase/error-emitter';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 
 const registrationSchema = z.object({
   eventId: z.string().min(1),
@@ -84,117 +85,162 @@ const ProgressStep = ({
   );
 };
 
-const StudentInfoForm = ({ register, errors }: { register: any, errors: any }) => {
+const StudentInfoForm = ({ form }: { form: any }) => {
   return (
     <div className="p-8 bg-white dark:bg-primary/5 rounded-xl shadow-sm">
       <h2 className="font-display text-2xl font-bold text-primary dark:text-white mb-6">
         1. Informasi Siswa &amp; Orang Tua
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div>
-          <Label
-            className="block text-sm font-bold text-primary dark:text-gray-300 mb-2"
-            htmlFor="student-name"
-          >
-            Nama Lengkap Siswa
-          </Label>
-          <Input id="student-name" {...register("studentName")} placeholder="Contoh: Budi Santoso" type="text" />
-          {errors.studentName && <p className="text-red-500 text-xs mt-1">{errors.studentName.message}</p>}
-        </div>
-        <div>
-          <Label
-            className="block text-sm font-bold text-primary dark:text-gray-300 mb-2"
-            htmlFor="student-dob"
-          >
-            Tanggal Lahir Siswa
-          </Label>
-          <Input id="student-dob" {...register("studentDob")} type="date" />
-           {errors.studentDob && <p className="text-red-500 text-xs mt-1">{errors.studentDob.message}</p>}
-        </div>
-        <div>
-            <Label
-                className="block text-sm font-bold text-primary dark:text-gray-300 mb-2"
-                htmlFor="student-school"
-            >
-                Asal Sekolah
-            </Label>
-            <Input
-                id="student-school"
-                {...register("studentSchool")}
-                placeholder="Contoh: SMPN 1 Jakarta"
-                type="text"
-            />
-            {errors.studentSchool && <p className="text-red-500 text-xs mt-1">{errors.studentSchool.message}</p>}
-        </div>
-        <div>
-            <Label
-                className="block text-sm font-bold text-primary dark:text-gray-300 mb-2"
-                htmlFor="student-grade"
-            >
-                Kelas
-            </Label>
-            <Input
-                id="student-grade"
-                {...register("studentGrade")}
-                placeholder="Contoh: 8 atau 2 SMP"
-                type="text"
-            />
-            {errors.studentGrade && <p className="text-red-500 text-xs mt-1">{errors.studentGrade.message}</p>}
-        </div>
-        <div>
-          <Label
-            className="block text-sm font-bold text-primary dark:text-gray-300 mb-2"
-            htmlFor="parent-name"
-          >
-            Nama Orang Tua/Wali
-          </Label>
-          <Input id="parent-name" {...register("parentName")} placeholder="Contoh: Siti Aminah" type="text" />
-          {errors.parentName && <p className="text-red-500 text-xs mt-1">{errors.parentName.message}</p>}
-        </div>
-        <div>
-          <Label
-            className="block text-sm font-bold text-primary dark:text-gray-300 mb-2"
-            htmlFor="parent-email"
-          >
-            Email Orang Tua/Wali
-          </Label>
-          <Input id="parent-email" {...register("parentEmail")} placeholder="email@contoh.com" type="email" />
-          {errors.parentEmail && <p className="text-red-500 text-xs mt-1">{errors.parentEmail.message}</p>}
-        </div>
-        <div className="md:col-span-2">
-          <Label
-            className="block text-sm font-bold text-primary dark:text-gray-300 mb-2"
-            htmlFor="parent-phone"
-          >
-            Nomor Telepon
-          </Label>
-          <Input id="parent-phone" {...register("parentPhone")} placeholder="081234567890" type="tel" />
-          {errors.parentPhone && <p className="text-red-500 text-xs mt-1">{errors.parentPhone.message}</p>}
-        </div>
+        <FormField
+            control={form.control}
+            name="studentName"
+            render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Nama Lengkap Siswa</FormLabel>
+                    <FormControl>
+                        <Input placeholder="Contoh: Budi Santoso" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                </FormItem>
+            )}
+        />
+         <FormField
+            control={form.control}
+            name="studentDob"
+            render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Tanggal Lahir Siswa</FormLabel>
+                    <FormControl>
+                        <Input type="date" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                </FormItem>
+            )}
+        />
+        <FormField
+            control={form.control}
+            name="studentSchool"
+            render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Asal Sekolah</FormLabel>
+                    <FormControl>
+                        <Input placeholder="Contoh: SMPN 1 Jakarta" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                </FormItem>
+            )}
+        />
+        <FormField
+            control={form.control}
+            name="studentGrade"
+            render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Kelas</FormLabel>
+                    <FormControl>
+                        <Input placeholder="Contoh: 8 atau 2 SMP" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                </FormItem>
+            )}
+        />
+        <FormField
+            control={form.control}
+            name="parentName"
+            render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Nama Orang Tua/Wali</FormLabel>
+                    <FormControl>
+                        <Input placeholder="Contoh: Siti Aminah" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                </FormItem>
+            )}
+        />
+        <FormField
+            control={form.control}
+            name="parentEmail"
+            render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Email Orang Tua/Wali</FormLabel>
+                    <FormControl>
+                        <Input placeholder="email@contoh.com" type="email" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                </FormItem>
+            )}
+        />
+        <FormField
+            control={form.control}
+            name="parentPhone"
+            render={({ field }) => (
+                <FormItem className="md:col-span-2">
+                    <FormLabel>Nomor Telepon</FormLabel>
+                    <FormControl>
+                        <Input placeholder="081234567890" type="tel" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                </FormItem>
+            )}
+        />
       </div>
     </div>
   );
 };
 
-const SoftSkillsForm = ({ register }: { register: any }) => {
+const SoftSkillsForm = ({ form }: { form: any }) => {
     const skills = ["Kepemimpinan", "Kerja Tim", "Berpikir Kritis", "Kreativitas", "Komunikasi"];
     return (
         <div className="p-8 bg-white dark:bg-primary/5 rounded-xl shadow-sm">
             <h3 className="font-display text-xl font-bold text-primary dark:text-white mb-1">Minat Soft Skill (Opsional)</h3>
             <p className="text-sm text-neutral dark:text-gray-400 mb-4">Pilih hingga 2 area yang paling diminati anak Anda.</p>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {skills.map(skill => (
-                    <Label key={skill} className="flex items-center gap-3 p-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg cursor-pointer has-[:checked]:border-accent-2 has-[:checked]:bg-accent-2/10">
-                        <Checkbox {...register("softSkills")} value={skill} className="rounded text-accent-2 focus:ring-accent-2/50" />
-                        <span className="font-medium text-neutral dark:text-gray-300">{skill}</span>
-                    </Label>
-                ))}
-            </div>
+            <FormField
+                control={form.control}
+                name="softSkills"
+                render={() => (
+                    <FormItem className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        {skills.map((skill) => (
+                        <FormField
+                            key={skill}
+                            control={form.control}
+                            name="softSkills"
+                            render={({ field }) => {
+                            return (
+                                <FormItem key={skill} className="flex items-center gap-3 p-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg cursor-pointer has-[:checked]:border-accent-2 has-[:checked]:bg-accent-2/10">
+                                <FormControl>
+                                    <Checkbox
+                                        className="rounded text-accent-2 focus:ring-accent-2/50"
+                                        checked={field.value?.includes(skill)}
+                                        onCheckedChange={(checked) => {
+                                            let newValue = field.value ? [...field.value] : [];
+                                            if (checked) {
+                                                if (newValue.length < 2) {
+                                                    newValue.push(skill);
+                                                }
+                                            } else {
+                                                newValue = newValue.filter((value) => value !== skill);
+                                            }
+                                            field.onChange(newValue);
+                                        }}
+                                    />
+                                </FormControl>
+                                <FormLabel className="font-medium text-neutral dark:text-gray-300 m-0 cursor-pointer">
+                                    {skill}
+                                </FormLabel>
+                                </FormItem>
+                            );
+                            }}
+                        />
+                        ))}
+                    <FormMessage />
+                </FormItem>
+            )}
+            />
       </div>
     )
 }
 
-const OrderSummary = ({ eventData, isLoading, register, errors, isSubmitting }: { eventData: any, isLoading: boolean, register: any, errors: any, isSubmitting: boolean }) => {
+const OrderSummary = ({ eventData, isLoading, form }: { eventData: any, isLoading: boolean, form: any }) => {
     const { user } = useUser();
     const [registrationFee, setRegistrationFee] = useState<number>(0);
     const [isFeeLoading, setIsFeeLoading] = useState(true);
@@ -204,12 +250,10 @@ const OrderSummary = ({ eventData, isLoading, register, errors, isSubmitting }: 
     const { data: settingsData } = useDoc(settingsRef);
 
     useEffect(() => {
-        if (settingsData && settingsData.fee !== undefined) {
-            setRegistrationFee(settingsData.fee);
-            setIsFeeLoading(false);
-        } else if (settingsData === null) {
-            setIsFeeLoading(false);
+        if (settingsData && typeof settingsData.registrationFee === 'number') {
+            setRegistrationFee(settingsData.registrationFee);
         }
+        setIsFeeLoading(false);
     }, [settingsData]);
     
     const total = (eventData?.price || 0) + registrationFee;
@@ -239,10 +283,10 @@ const OrderSummary = ({ eventData, isLoading, register, errors, isSubmitting }: 
             <h3 className="font-display text-xl font-bold text-primary dark:text-white mb-6">Ringkasan Pendaftaran</h3>
             {eventData ? (
                 <>
-                    <input type="hidden" {...register("eventId")} value={eventData.id} />
-                    <input type="hidden" {...register("eventName")} value={eventData.name} />
-                    <input type="hidden" {...register("eventPrice")} value={eventData.price} />
-                    {user && <input type="hidden" {...register("userId")} value={user.uid} />}
+                    <input type="hidden" {...form.register("eventId")} value={eventData.id} />
+                    <input type="hidden" {...form.register("eventName")} value={eventData.name} />
+                    <input type="hidden" {...form.register("eventPrice")} value={eventData.price} />
+                    {user && <input type="hidden" {...form.register("userId")} value={user.uid} />}
                     <div className="space-y-4">
                         <div className="flex justify-between items-center">
                             <span className="font-bold text-neutral dark:text-gray-300">Camp Pilihan:</span>
@@ -279,20 +323,35 @@ const OrderSummary = ({ eventData, isLoading, register, errors, isSubmitting }: 
             ) : (
                 <p className="text-neutral dark:text-gray-400 text-center">Silakan pilih acara terlebih dahulu.</p>
             )}
+            
+            <FormField
+                control={form.control}
+                name="terms"
+                render={({ field }) => (
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                        <FormControl>
+                            <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                                className="mt-1 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary/50"
+                            />
+                        </FormControl>
+                        <div className="space-y-1 leading-none">
+                            <FormLabel className="text-xs text-neutral dark:text-gray-400 cursor-pointer">
+                            Saya telah membaca dan menyetujui <a className="font-bold text-primary dark:text-accent-1 hover:underline" href="#">Syarat &amp; Ketentuan</a> yang berlaku.
+                            </FormLabel>
+                            <FormMessage className="text-xs" />
+                        </div>
+                    </FormItem>
+                )}
+            />
 
-            <div className="mt-4">
-                <div className="flex items-start gap-3">
-                    <Checkbox id="terms" {...register("terms")} className="mt-1 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary/50" />
-                    <label className="text-xs text-neutral dark:text-gray-400" htmlFor="terms">Saya telah membaca dan menyetujui <a className="font-bold text-primary dark:text-accent-1 hover:underline" href="#">Syarat &amp; Ketentuan</a> yang berlaku.</label>
-                </div>
-                 {errors.terms && <p className="text-red-500 text-xs mt-1">{errors.terms.message}</p>}
-            </div>
              <Button
               type="submit"
               className="mt-6 w-full h-12 px-6 bg-accent-1 text-primary text-base font-bold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
-              disabled={isSubmitting || !eventData}
+              disabled={form.formState.isSubmitting || !eventData}
             >
-              {isSubmitting ? 'Memproses...' : 'Lanjut ke Pembayaran'}
+              {form.formState.isSubmitting ? 'Memproses...' : 'Lanjut ke Pembayaran'}
             </Button>
         </div>
     )
@@ -305,8 +364,21 @@ const RegistrationContent = () => {
   const firestore = useFirestore();
   const { user } = useUser();
 
-  const { register, handleSubmit, formState: { errors, isSubmitting }, reset } = useForm<RegistrationFormValues>({
+  const form = useForm<RegistrationFormValues>({
     resolver: zodResolver(registrationSchema),
+    defaultValues: {
+      studentName: '',
+      studentDob: '',
+      studentSchool: '',
+      studentGrade: '',
+      parentName: '',
+      parentEmail: '',
+      parentPhone: '',
+      softSkills: [],
+      terms: false,
+      userId: user?.uid || null,
+      eventId: eventId || '',
+    },
   });
 
   const eventRef = useMemoFirebase(() => {
@@ -319,10 +391,30 @@ const RegistrationContent = () => {
   const settingsRef = useMemoFirebase(() => firestore ? doc(firestore, 'settings', 'registration') : null, [firestore]);
   const { data: settingsData } = useDoc(settingsRef);
 
+  useEffect(() => {
+    if (user) {
+        form.setValue('userId', user.uid);
+    }
+     if(eventData) {
+        form.setValue('eventId', eventData.id);
+        form.setValue('eventName', eventData.name);
+        form.setValue('eventPrice', eventData.price);
+    }
+  }, [user, eventData, form]);
+
 
   const onSubmit = async (data: RegistrationFormValues) => {
+    if (!firestore) {
+      toast({
+        variant: "destructive",
+        title: "Gagal!",
+        description: "Koneksi database tidak tersedia."
+      });
+      return;
+    }
+
     const registrationsCollection = collection(firestore, 'registrations');
-    const registrationFee = settingsData?.fee || 0;
+    const registrationFee = settingsData?.registrationFee || 0;
     const totalAmount = data.eventPrice + registrationFee;
     
     const registrationData = {
@@ -344,7 +436,7 @@ const RegistrationContent = () => {
             title: "Sukses!",
             description: `Pendaftaran berhasil dengan ID: ${docRef.id}. Silakan lanjutkan ke pembayaran.`
         });
-        reset();
+        form.reset();
     } catch (serverError) {
         console.error("Gagal membuat pendaftaran:", serverError);
         const permissionError = new FirestorePermissionError({
@@ -380,19 +472,21 @@ const RegistrationContent = () => {
             <ProgressStep step={3} title="Konfirmasi" isActive={false} isLast={true} />
           </div>
         </div>
-        <form onSubmit={handleSubmit(onSubmit)}>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-            <div className="lg:col-span-2">
-                <div className="space-y-8">
-                <StudentInfoForm register={register} errors={errors} />
-                <SoftSkillsForm register={register} />
+        <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                <div className="lg:col-span-2">
+                    <div className="space-y-8">
+                    <StudentInfoForm form={form} />
+                    <SoftSkillsForm form={form} />
+                    </div>
                 </div>
-            </div>
-            <div className="lg:col-span-1">
-                <OrderSummary eventData={eventData} isLoading={isLoading} register={register} errors={errors} isSubmitting={isSubmitting} />
-            </div>
-            </div>
-        </form>
+                <div className="lg:col-span-1">
+                    <OrderSummary eventData={eventData} isLoading={isLoading} form={form} />
+                </div>
+                </div>
+            </form>
+        </Form>
       </div>
     </main>
   );
@@ -410,3 +504,5 @@ export default function RegistrationPage() {
     </div>
   );
 }
+
+    
