@@ -20,6 +20,7 @@ export default function CampDetailPage() {
 
   const [event, setEvent] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isNotFound, setIsNotFound] = useState(false);
 
   // Query 1: Find event by slug field. This is the primary method.
   const eventQueryBySlug = useMemoFirebase(() => {
@@ -29,29 +30,39 @@ export default function CampDetailPage() {
   const { data: eventsBySlug, isLoading: isLoadingBySlug, error: errorBySlug } = useCollection(eventQueryBySlug);
 
   // Fallback: Reference event by treating slug as ID.
-  // This will only be used if the slug query returns no results.
   const eventRefById = useMemoFirebase(() => {
-    // Wait until the slug query is done and has found nothing.
-    if (!firestore || !slug || isLoadingBySlug || (eventsBySlug && eventsBySlug.length > 0)) {
-        return null;
-    }
+    if (!firestore || !slug) return null;
+    // This query runs in parallel but we'll only use its result if the slug query fails.
     return doc(firestore, 'events', slug as string);
-  }, [firestore, slug, isLoadingBySlug, eventsBySlug]);
+  }, [firestore, slug]);
   const { data: eventById, isLoading: isLoadingById, error: errorById } = useDoc(eventRefById);
 
   useEffect(() => {
-    // If slug query is successful, set that event.
-    if (eventsBySlug && eventsBySlug.length > 0) {
-      setEvent(eventsBySlug[0]);
-      setIsLoading(false);
+    // Don't do anything until both loading processes are complete.
+    if (isLoadingBySlug || isLoadingById) {
       return;
     }
 
-    // If slug query is done and found nothing, check the ID-based fetch.
-    if (!isLoadingBySlug && !isLoadingById) {
-      setEvent(eventById); // This will be the event data or null if not found
+    // Prioritize the result from the slug query
+    if (eventsBySlug && eventsBySlug.length > 0) {
+      setEvent(eventsBySlug[0]);
       setIsLoading(false);
+      setIsNotFound(false);
+      return;
     }
+
+    // If slug query found nothing, use the result from the ID-based fallback
+    if (eventById) {
+      setEvent(eventById);
+      setIsLoading(false);
+      setIsNotFound(false);
+      return;
+    }
+
+    // If both methods found nothing after loading, then it's truly not found.
+    setIsLoading(false);
+    setIsNotFound(true);
+
   }, [eventsBySlug, eventById, isLoadingBySlug, isLoadingById]);
   
   if (isLoading) {
@@ -84,9 +95,15 @@ export default function CampDetailPage() {
     )
   }
 
-  // After all loading is complete, if event is still null, then it's a true 404.
-  if (!event) {
+  // After all loading is complete, if notFound is true, then call notFound().
+  if (isNotFound) {
     notFound();
+  }
+  
+  if (!event) {
+    // This case should ideally not be hit if isLoading and isNotFound are handled correctly,
+    // but it's a safeguard.
+    return null;
   }
   
   const formatDateRange = (start: string, end: string) => {
