@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -81,7 +82,7 @@ const EventsGroup = ({ eventType }: { eventType: any }) => {
 
 export default function EventsPage() {
     const firestore = useFirestore();
-    const eventTypesQuery = useMemoFirebase(() => firestore ? collection(firestore, 'event-types') : null, [firestore]);
+    const eventTypesQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'event-types'), where('isPublished', '==', true)) : null, [firestore]);
     const { data: eventTypes, isLoading: isLoadingEventTypes } = useCollection(eventTypesQuery);
 
     return (
