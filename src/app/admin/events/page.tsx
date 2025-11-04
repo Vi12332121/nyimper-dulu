@@ -22,8 +22,8 @@ export default function AdminEventsPage() {
                         size="sm"
                         onClick={() => setView('table')}
                         className={cn(
-                            "flex items-center gap-2 px-3 py-1 text-sm",
-                            view === 'table' ? 'bg-white dark:bg-gray-700 shadow-sm text-primary dark:text-white' : 'text-gray-600 dark:text-gray-300'
+                            "flex items-center gap-2 px-3 py-1 text-sm transition-colors",
+                            view === 'table' ? 'bg-accent-1 text-primary shadow-sm font-bold' : 'text-gray-600 dark:text-gray-300 hover:text-primary'
                         )}
                     >
                         <span className="material-symbols-outlined text-base">table_rows</span>
@@ -34,8 +34,8 @@ export default function AdminEventsPage() {
                         size="sm"
                         onClick={() => setView('grid')}
                         className={cn(
-                            "flex items-center gap-2 px-3 py-1 text-sm",
-                             view === 'grid' ? 'bg-white dark:bg-gray-700 shadow-sm text-primary dark:text-white' : 'text-gray-600 dark:text-gray-300'
+                            "flex items-center gap-2 px-3 py-1 text-sm transition-colors",
+                             view === 'grid' ? 'bg-accent-1 text-primary shadow-sm font-bold' : 'text-gray-600 dark:text-gray-300 hover:text-primary'
                         )}
                     >
                         <span className="material-symbols-outlined text-base">grid_view</span>
