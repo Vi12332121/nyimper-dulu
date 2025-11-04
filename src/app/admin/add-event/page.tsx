@@ -15,7 +15,7 @@ import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import MarkdownEditor from '@/components/admin/markdown-editor';
+import WysiwygEditor from '@/components/admin/wysiwyg-editor';
 
 const eventSchema = z.object({
     name: z.string().min(3, "Nama acara minimal 3 karakter."),
@@ -168,10 +168,10 @@ export default function AddEventPage() {
                                         <FormItem className="md:col-span-2">
                                             <FormLabel>Deskripsi Lengkap</FormLabel>
                                             <FormControl>
-                                                <MarkdownEditor {...field} />
+                                                <WysiwygEditor {...field} />
                                             </FormControl>
                                             <FormDescription>
-                                                Anda dapat menggunakan sintaks Markdown untuk pemformatan.
+                                                Gunakan editor untuk memformat teks Anda.
                                             </FormDescription>
                                             <FormMessage />
                                         </FormItem>
@@ -380,5 +380,3 @@ export default function AddEventPage() {
         </div>
     );
 }
-
-    
