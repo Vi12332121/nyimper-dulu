@@ -1,12 +1,16 @@
 'use client';
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
+import { useSearchParams } from 'next/navigation';
+import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const ProgressStep = ({
   step,
@@ -147,38 +151,68 @@ const SoftSkillsForm = () => {
     )
 }
 
-const OrderSummary = () => {
+const OrderSummary = ({ eventData, isLoading }: { eventData: any, isLoading: boolean }) => {
+    const registrationFee = 150000;
+    const total = (eventData?.price || 0) + registrationFee;
+
+    if (isLoading) {
+        return (
+            <div className="sticky top-28 bg-white dark:bg-primary/5 p-8 rounded-xl shadow-sm">
+                <Skeleton className="h-8 w-3/4 mb-6" />
+                <div className="space-y-4">
+                    <Skeleton className="h-6 w-full" />
+                    <Skeleton className="h-12 w-full" />
+                </div>
+                <div className="border-t my-6 border-gray-200 dark:border-gray-700"></div>
+                <div className="space-y-2">
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                </div>
+                <div className="border-t my-6 border-gray-200 dark:border-gray-700"></div>
+                <Skeleton className="h-8 w-1/2 mb-6" />
+                <Skeleton className="h-12 w-full" />
+            </div>
+        )
+    }
+
     return (
         <div className="sticky top-28 bg-white dark:bg-primary/5 p-8 rounded-xl shadow-sm">
             <h3 className="font-display text-xl font-bold text-primary dark:text-white mb-6">Ringkasan Pendaftaran</h3>
-            <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                    <span className="font-bold text-neutral dark:text-gray-300">Camp Pilihan:</span>
-                </div>
-                <div className="flex items-start gap-4 p-4 border rounded-lg bg-background-light dark:bg-background-dark dark:border-gray-700">
-                    <span className="material-symbols-outlined text-3xl text-accent-1 mt-1">code</span>
-                    <div>
-                        <p className="font-display font-bold text-primary dark:text-white">AI &amp; Machine Learning</p>
-                        <p className="text-sm text-neutral dark:text-gray-400">14-28 Juli 2024</p>
+            {eventData ? (
+                <>
+                    <div className="space-y-4">
+                        <div className="flex justify-between items-center">
+                            <span className="font-bold text-neutral dark:text-gray-300">Camp Pilihan:</span>
+                        </div>
+                        <div className="flex items-start gap-4 p-4 border rounded-lg bg-background-light dark:bg-background-dark dark:border-gray-700">
+                            <span className="material-symbols-outlined text-3xl text-accent-1 mt-1">code</span>
+                            <div>
+                                <p className="font-display font-bold text-primary dark:text-white">{eventData.name}</p>
+                                <p className="text-sm text-neutral dark:text-gray-400">{new Date(eventData.startDate).toLocaleDateString('id-ID', { day: '2-digit', month: 'long' })} - {new Date(eventData.endDate).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}</p>
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </div>
-            <div className="border-t my-6 border-gray-200 dark:border-gray-700"></div>
-            <div className="space-y-2">
-                <div className="flex justify-between">
-                    <span className="text-neutral dark:text-gray-400">Biaya Camp</span>
-                    <span className="font-medium text-neutral dark:text-gray-300">Rp 2.500.000</span>
-                </div>
-                <div className="flex justify-between">
-                    <span className="text-neutral dark:text-gray-400">Biaya Pendaftaran</span>
-                    <span className="font-medium text-neutral dark:text-gray-300">Rp 150.000</span>
-                </div>
-            </div>
-            <div className="border-t my-6 border-gray-200 dark:border-gray-700"></div>
-            <div className="flex justify-between items-center mb-6">
-                <span className="text-lg font-bold text-primary dark:text-white">Total</span>
-                <span className="text-2xl font-extrabold text-primary dark:text-white">Rp 2.650.000</span>
-            </div>
+                    <div className="border-t my-6 border-gray-200 dark:border-gray-700"></div>
+                    <div className="space-y-2">
+                        <div className="flex justify-between">
+                            <span className="text-neutral dark:text-gray-400">Biaya Camp</span>
+                            <span className="font-medium text-neutral dark:text-gray-300">Rp {eventData.price.toLocaleString('id-ID')}</span>
+                        </div>
+                        <div className="flex justify-between">
+                            <span className="text-neutral dark:text-gray-400">Biaya Pendaftaran</span>
+                            <span className="font-medium text-neutral dark:text-gray-300">Rp {registrationFee.toLocaleString('id-ID')}</span>
+                        </div>
+                    </div>
+                    <div className="border-t my-6 border-gray-200 dark:border-gray-700"></div>
+                    <div className="flex justify-between items-center mb-6">
+                        <span className="text-lg font-bold text-primary dark:text-white">Total</span>
+                        <span className="text-2xl font-extrabold text-primary dark:text-white">Rp {total.toLocaleString('id-ID')}</span>
+                    </div>
+                </>
+            ) : (
+                <p className="text-neutral dark:text-gray-400 text-center">Silakan pilih acara terlebih dahulu.</p>
+            )}
+
             <div className="mt-4">
                 <div className="flex items-start gap-3">
                     <Checkbox id="terms" className="mt-1 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary/50" />
@@ -192,41 +226,61 @@ const OrderSummary = () => {
     )
 }
 
+const RegistrationContent = () => {
+  const searchParams = useSearchParams();
+  const eventId = searchParams.get('eventId');
+  const firestore = useFirestore();
+
+  const eventRef = useMemoFirebase(() => {
+    if (!firestore || !eventId) return null;
+    return doc(firestore, 'events', eventId);
+  }, [firestore, eventId]);
+
+  const { data: eventData, isLoading } = useDoc(eventRef);
+
+  return (
+    <main className="flex-1 py-16 md:py-24">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-12">
+          <h1 className="font-display text-primary dark:text-white text-4xl md:text-5xl font-extrabold leading-tight tracking-tighter">
+            Pendaftaran Camp
+          </h1>
+          <p className="font-body text-neutral dark:text-gray-300 text-lg md:text-xl max-w-2xl mx-auto mt-4">
+            Selesaikan pendaftaran dalam beberapa langkah mudah untuk
+            mengamankan tempat anak Anda.
+          </p>
+        </div>
+        <div className="mb-12">
+          <div className="flex items-center">
+            <ProgressStep step={1} title="Info Siswa" isActive={true} />
+            <ProgressStep step={2} title="Pembayaran" isActive={false} />
+            <ProgressStep step={3} title="Konfirmasi" isActive={false} isLast={true} />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+          <div className="lg:col-span-2">
+            <form className="space-y-8">
+              <StudentInfoForm />
+              <SoftSkillsForm />
+            </form>
+          </div>
+          <div className="lg:col-span-1">
+              <OrderSummary eventData={eventData} isLoading={isLoading} />
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+
 export default function RegistrationPage() {
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
-      <main className="flex-1 py-16 md:py-24">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h1 className="font-display text-primary dark:text-white text-4xl md:text-5xl font-extrabold leading-tight tracking-tighter">
-              Pendaftaran Camp
-            </h1>
-            <p className="font-body text-neutral dark:text-gray-300 text-lg md:text-xl max-w-2xl mx-auto mt-4">
-              Selesaikan pendaftaran dalam beberapa langkah mudah untuk
-              mengamankan tempat anak Anda.
-            </p>
-          </div>
-          <div className="mb-12">
-            <div className="flex items-center">
-              <ProgressStep step={1} title="Info Siswa" isActive={true} />
-              <ProgressStep step={2} title="Pembayaran" isActive={false} />
-              <ProgressStep step={3} title="Konfirmasi" isActive={false} isLast={true} />
-            </div>
-          </div>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-            <div className="lg:col-span-2">
-              <form className="space-y-8">
-                <StudentInfoForm />
-                <SoftSkillsForm />
-              </form>
-            </div>
-            <div className="lg:col-span-1">
-                <OrderSummary />
-            </div>
-          </div>
-        </div>
-      </main>
+      <Suspense fallback={<div>Memuat...</div>}>
+        <RegistrationContent />
+      </Suspense>
       <Footer />
     </div>
   );

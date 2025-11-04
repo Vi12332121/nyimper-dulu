@@ -10,6 +10,9 @@ import { useCollection, useDoc, useFirestore, useMemoFirebase } from '@/firebase
 import { collection, doc, query, where } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEffect, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import rehypeRaw from 'rehype-raw';
+
 
 export default function CampDetailPage() {
   const params = useParams();
@@ -106,10 +109,35 @@ export default function CampDetailPage() {
       <Header />
       <main className="flex-1">
         {(() => {
-          if (!event) {
-            return null;
+          if (isLoading) {
+            return (
+              <div className="flex flex-col min-h-screen">
+                <Header />
+                <main className="flex-1">
+                  <section className="py-12 md:py-20 bg-white dark:bg-primary/5">
+                      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                          <Skeleton className="h-6 w-1/4 mx-auto" />
+                          <Skeleton className="h-12 w-3/4 mx-auto mt-4" />
+                          <Skeleton className="h-8 w-1/2 mx-auto mt-4" />
+                      </div>
+                  </section>
+                  <section className="py-16 md:py-24">
+                      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-12">
+                          <div className="md:col-span-2 space-y-8">
+                               <Skeleton className="w-full h-96 rounded-xl" />
+                               <Skeleton className="h-8 w-1/3" />
+                               <Skeleton className="h-20 w-full" />
+                          </div>
+                           <div className="md:col-span-1">
+                              <Skeleton className="w-full h-72 rounded-xl" />
+                          </div>
+                      </div>
+                  </section>
+                </main>
+                <Footer />
+              </div>
+            )
           }
-
           if (event) {
             return (
               <>
@@ -146,7 +174,7 @@ export default function CampDetailPage() {
                         <h3 className="font-display text-xl font-bold text-primary dark:text-white mb-4">Siap Bergabung?</h3>
                         <p className="font-body text-sm text-neutral dark:text-gray-400 mb-6">Amankan tempatmu sekarang untuk petualangan skill tak terlupakan!</p>
                         <Button asChild className="w-full h-12 px-6 bg-accent-1 text-primary text-base font-bold hover:opacity-90">
-                          <Link href="/register">Daftar Sekarang</Link>
+                          <Link href={`/register?eventId=${event.id}`}>Daftar Sekarang</Link>
                         </Button>
                         <div className="border-t my-6 border-gray-200 dark:border-gray-600"></div>
                         <h4 className="font-display text-lg font-bold text-primary dark:text-white mb-3">Detail Camp</h4>
