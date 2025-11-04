@@ -40,19 +40,20 @@ export default function CampDetailPage() {
   const { data: eventFromId, isLoading: isLoadingId } = useDoc(eventByIdRef);
 
   useEffect(() => {
-    if (isLoadingSlug) {
-      return; // Wait for slug query to finish
-    }
-    if (eventsFromSlug && eventsFromSlug.length > 0) {
-      setEvent(eventsFromSlug[0]);
-      setIsLoading(false);
-    } else {
-      // If slug query is done and found nothing, we rely on the ID query
-      if (isLoadingId) {
-        return; // Wait for ID query to finish
-      }
-      setEvent(eventFromId);
-      setIsLoading(false);
+    // Start loading
+    setIsLoading(true);
+
+    if (!isLoadingSlug) {
+        if (eventsFromSlug && eventsFromSlug.length > 0) {
+            setEvent(eventsFromSlug[0]);
+            setIsLoading(false);
+            return;
+        }
+        // If slug query is done and empty, wait for ID query
+        if (!isLoadingId) {
+            setEvent(eventFromId);
+            setIsLoading(false);
+        }
     }
   }, [isLoadingSlug, eventsFromSlug, isLoadingId, eventFromId]);
 
@@ -85,7 +86,7 @@ export default function CampDetailPage() {
           <section className="py-16 md:py-24">
               <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-12">
                   <div className="md:col-span-2 space-y-8">
-                       <Skeleton className="w-full aspect-video rounded-xl" />
+                       <Skeleton className="w-full h-96 rounded-xl" />
                        <Skeleton className="h-8 w-1/3" />
                        <Skeleton className="h-20 w-full" />
                   </div>
@@ -105,8 +106,8 @@ export default function CampDetailPage() {
       <Header />
       <main className="flex-1">
         {(() => {
-          if (!isLoading && !event) {
-            notFound();
+          if (!event) {
+            return null;
           }
 
           if (event) {
