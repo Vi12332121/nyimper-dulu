@@ -405,6 +405,23 @@
           }
         },
         "required": ["bankName", "accountNumber", "accountHolder"]
+    },
+    "SEOSettings": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "SEOSettings",
+        "type": "object",
+        "description": "Stores settings for SEO.",
+        "properties": {
+          "siteTitle": {
+            "type": "string",
+            "description": "The general site title for SEO."
+          },
+          "metaDescription": {
+            "type": "string",
+            "description": "The general meta description for SEO."
+          }
+        },
+        "required": ["siteTitle", "metaDescription"]
     }
   },
   "auth": {
@@ -529,6 +546,14 @@
             "entityName": "PaymentSettings",
             "schema": { "$ref": "#/backend/entities/PaymentSettings" },
             "description": "Stores payment configuration like bank details."
+        }
+      },
+      {
+        "path": "/settings/seo",
+        "definition": {
+            "entityName": "SEOSettings",
+            "schema": { "$ref": "#/backend/entities/SEOSettings" },
+            "description": "Stores SEO configuration."
         }
       }
     ],
