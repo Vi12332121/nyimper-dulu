@@ -5,6 +5,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Hubungi Kami - FutureSkillsCamp',
+  description: 'Punya pertanyaan atau butuh informasi lebih lanjut? Tim FutureSkillsCamp siap membantu Anda.',
+};
 
 export default function ContactPage() {
   return (
@@ -92,3 +98,5 @@ export default function ContactPage() {
     </div>
   );
 }
+
+    

@@ -13,6 +13,19 @@ import { useAuth } from '@/firebase';
 import { GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, AuthError } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
+import type { Metadata } from 'next';
+
+// This is a client component, so we can't export metadata directly.
+// We can set it in the parent layout or use a custom hook if needed.
+// For now, we'll assume the layout's metadata is sufficient, 
+// or for a simple title change, we'd use useEffect.
+/*
+export const metadata: Metadata = {
+  title: 'Masuk - FutureSkillsCamp',
+  description: 'Masuk ke akun FutureSkillsCamp Anda untuk mengelola pendaftaran dan melihat progres.',
+};
+*/
+
 
 const GoogleIcon = () => (
     <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -25,6 +38,10 @@ const GoogleIcon = () => (
 
 
 export default function LoginPage() {
+  React.useEffect(() => {
+    document.title = 'Masuk - FutureSkillsCamp';
+  }, []);
+
   const auth = useAuth();
   const router = useRouter();
   const { toast } = useToast();
@@ -148,3 +165,5 @@ export default function LoginPage() {
     </div>
   );
 }
+
+    

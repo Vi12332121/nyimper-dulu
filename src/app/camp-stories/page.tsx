@@ -4,6 +4,12 @@ import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import Link from 'next/link';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Cerita Camp - Kisah Sukses Alumni FutureSkillsCamp',
+  description: 'Baca kisah inspiratif dan pengalaman tak terlupakan dari para alumni FutureSkillsCamp. Lihat bagaimana mereka mengubah masa depan.',
+};
 
 const testimonials = [
   {
@@ -149,3 +155,5 @@ export default function CampStoriesPage() {
     </div>
   );
 }
+
+    

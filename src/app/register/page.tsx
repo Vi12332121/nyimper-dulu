@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { Suspense, useEffect, useState } from 'react';
@@ -20,6 +21,16 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
+import type { Metadata } from 'next';
+
+// This is a client component, we can't export metadata directly.
+// We'll set the title dynamically using useEffect.
+/*
+export const metadata: Metadata = {
+  title: 'Daftar Camp - FutureSkillsCamp',
+  description: 'Daftarkan anak Anda di salah satu camp inovatif kami. Amankan tempat mereka hari ini!',
+};
+*/
 
 const registrationSchema = z.object({
   eventId: z.string().min(1),
@@ -467,6 +478,10 @@ const RegistrationContent = () => {
 
 
 export default function RegistrationPage() {
+   React.useEffect(() => {
+    document.title = 'Daftar Camp - FutureSkillsCamp';
+  }, []);
+
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
@@ -477,3 +492,5 @@ export default function RegistrationPage() {
     </div>
   );
 }
+
+    

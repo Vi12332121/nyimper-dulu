@@ -9,6 +9,17 @@ import Link from 'next/link';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
+import type { Metadata } from 'next';
+
+// Note: Metadata can't be dynamically generated in a client component.
+// For dynamic metadata based on fetched data, this would need to be a server component
+// or use generateMetadata in a parent server component.
+// This is a static metadata object for now.
+export const metadata: Metadata = {
+  title: 'Program & Jadwal Camp - FutureSkillsCamp',
+  description: 'Jelajahi program inovatif kami yang dirancang untuk membekali para pemimpin masa depan. Temukan camp yang sempurna untuk Anda.',
+};
+
 
 const Tag = ({ name }: { name: string }) => {
     // This is a placeholder, as the new data structure doesn't have a clear "Tech" vs "Soft Skills" distinction in the same way.
@@ -141,3 +152,5 @@ export default function EventsPage() {
         </div>
     );
 }
+
+    

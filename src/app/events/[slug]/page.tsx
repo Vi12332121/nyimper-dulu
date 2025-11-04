@@ -7,11 +7,53 @@ import { useParams, notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCollection, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, doc, query, where } from 'firebase/firestore';
+import { collection, doc, query, where, getDocs, getDoc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
+import { initializeFirebase } from '@/firebase';
+import type { Metadata } from 'next';
+
+type Props = {
+  params: { slug: string };
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = params;
+  const { firestore } = initializeFirebase();
+
+  let eventData: any = null;
+
+  try {
+    const eventsQuery = query(collection(firestore, 'events'), where('slug', '==', slug));
+    const querySnapshot = await getDocs(eventsQuery);
+
+    if (!querySnapshot.empty) {
+      eventData = { ...querySnapshot.docs[0].data(), id: querySnapshot.docs[0].id };
+    } else {
+      const docRef = doc(firestore, 'events', slug);
+      const docSnap = await getDoc(docRef);
+      if (docSnap.exists()) {
+        eventData = { ...docSnap.data(), id: docSnap.id };
+      }
+    }
+  } catch (error) {
+    console.error("Error fetching metadata:", error);
+  }
+
+  if (!eventData) {
+    return {
+      title: 'Acara Tidak Ditemukan',
+      description: 'Acara yang Anda cari tidak dapat ditemukan.',
+    };
+  }
+
+  return {
+    title: `${eventData.name} - FutureSkillsCamp`,
+    description: eventData.description.substring(0, 160), // Truncate description
+  };
+}
 
 
 export default function CampDetailPage() {
@@ -207,3 +249,5 @@ export default function CampDetailPage() {
     </div>
   );
 }
+
+    

@@ -1,3 +1,4 @@
+
 import Header from '@/components/landing/header';
 import Hero from '@/components/landing/hero';
 import SkillsHighlight from '@/components/landing/skills-highlight';
@@ -6,6 +7,12 @@ import Testimonial from '@/components/landing/testimonial';
 import Partners from '@/components/landing/partners';
 import Cta from '@/components/landing/cta';
 import Footer from '@/components/landing/footer';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'FutureSkillsCamp - Laboratorium Inovasi untuk Keterampilan Masa Depan',
+  description: 'FutureSkillsCamp adalah innovation camp yang dirancang untuk membekali siswa SMP & SMA dengan keterampilan esensial melalui petualangan belajar yang seru dan inovatif.',
+};
 
 export default function Home() {
   return (
@@ -25,3 +32,5 @@ export default function Home() {
     </div>
   );
 }
+
+    

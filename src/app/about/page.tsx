@@ -3,6 +3,12 @@ import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Tentang Kami - FutureSkillsCamp',
+  description: 'Temukan kisah kami, misi kami, dan nilai-nilai yang mendorong FutureSkillsCamp dalam membentuk inovator masa depan.',
+};
 
 const values = [
   {
@@ -170,3 +176,5 @@ export default function AboutUsPage() {
     </div>
   );
 }
+
+    

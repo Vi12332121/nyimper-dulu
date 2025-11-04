@@ -12,6 +12,16 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
+import type { Metadata } from 'next';
+
+// This is a client component, we can't use `generateMetadata`
+// We'll set the title dynamically using useEffect
+/*
+export const metadata: Metadata = {
+  title: 'Pembayaran - FutureSkillsCamp',
+  description: 'Selesaikan pembayaran Anda untuk mengonfirmasi tempat Anda di camp.',
+};
+*/
 
 const PaymentPageContent = () => {
     const params = useParams();
@@ -38,6 +48,14 @@ const PaymentPageContent = () => {
     const { data: paymentSettings, isLoading: isPaymentSettingsLoading } = useDoc(paymentSettingsRef);
     
     const isLoading = isRegistrationLoading || isEventLoading || isPaymentSettingsLoading;
+
+    React.useEffect(() => {
+        if (registration) {
+            document.title = `Pembayaran untuk ${registration.eventName} - FutureSkillsCamp`;
+        } else {
+            document.title = 'Pembayaran - FutureSkillsCamp';
+        }
+    }, [registration]);
 
     if (isLoading) {
         return (
@@ -251,3 +269,5 @@ export default function PaymentPage() {
         </div>
     )
 }
+
+    

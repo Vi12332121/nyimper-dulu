@@ -5,6 +5,12 @@ import Footer from '@/components/landing/footer';
 import Header from '@/components/landing/header';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'FAQ - Pertanyaan Umum FutureSkillsCamp',
+  description: 'Temukan jawaban atas pertanyaan umum tentang program kami, pendaftaran, pembayaran, dan dukungan teknis di FutureSkillsCamp.',
+};
 
 const faqData = [
     {
@@ -58,3 +64,5 @@ export default function FAQPage() {
     </div>
   );
 }
+
+    
