@@ -223,7 +223,7 @@ const OrderSummary = ({ eventData, isLoading, errors }: { eventData: any, isLoad
     if (isLoading) {
         return (
             <div className="sticky top-28 bg-white dark:bg-primary/5 p-8 rounded-xl shadow-sm">
-                <Skeleton className="h-8 w-3/4 mb-6" />
+                <h3 className="font-display text-xl font-bold text-primary dark:text-white mb-6">Ringkasan Pendaftaran</h3>
                 <div className="space-y-4">
                     <Skeleton className="h-6 w-full" />
                     <Skeleton className="h-12 w-full" />
@@ -248,6 +248,7 @@ const OrderSummary = ({ eventData, isLoading, errors }: { eventData: any, isLoad
                     <input type="hidden" name="eventId" value={eventData.id} />
                     <input type="hidden" name="eventName" value={eventData.name} />
                     <input type="hidden" name="eventPrice" value={eventData.price} />
+                    {user && <input type="hidden" name="userId" value={user.uid} />}
                     <div className="space-y-4">
                         <div className="flex justify-between items-center">
                             <span className="font-bold text-neutral dark:text-gray-300">Camp Pilihan:</span>
@@ -325,6 +326,7 @@ const RegistrationContent = () => {
     if (state.message) {
       if (state.success) {
         toast({ title: 'Sukses!', description: state.message });
+        // Optionally, you can redirect the user here, e.g., router.push('/payment/' + registrationId)
       } else {
         toast({ variant: 'destructive', title: 'Gagal!', description: state.message });
       }

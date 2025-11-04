@@ -63,6 +63,7 @@ const registrationSchema = z.object({
   eventId: z.string().min(1),
   eventName: z.string().min(1),
   eventPrice: z.coerce.number(),
+  userId: z.string().min(1, "User ID wajib diisi"),
   studentName: z.string().min(3, "Nama siswa wajib diisi"),
   studentDob: z.string().min(1, "Tanggal lahir siswa wajib diisi"),
   studentSchool: z.string().optional(),
@@ -88,28 +89,11 @@ export type RegistrationState = {
 };
 
 export async function createRegistration(prevState: RegistrationState, formData: FormData): Promise<RegistrationState> {
-    const headersList = headers();
-    const idToken = headersList.get('X-Firebase-AppCheck');
-    
-    if (!idToken) {
-        return { success: false, message: "Akses ditolak. Token tidak ditemukan.", errors: {_form: ["Anda harus masuk untuk mendaftar."]} };
-    }
-
-    let decodedToken;
-    try {
-        const adminAuth = getAuth(getFirebaseAdmin().app);
-        decodedToken = await adminAuth.verifyIdToken(idToken);
-    } catch (error) {
-        console.error("Error verifying token:", error);
-        return { success: false, message: "Akses ditolak. Token tidak valid.", errors: {_form: ["Sesi Anda tidak valid. Silakan masuk kembali."]} };
-    }
-    
-    const userId = decodedToken.uid;
-    
     const validatedFields = registrationSchema.safeParse({
         eventId: formData.get('eventId'),
         eventName: formData.get('eventName'),
         eventPrice: formData.get('eventPrice'),
+        userId: formData.get('userId'),
         studentName: formData.get('student-name'),
         studentDob: formData.get('student-dob'),
         studentSchool: formData.get('student-school'),
@@ -147,7 +131,6 @@ export async function createRegistration(prevState: RegistrationState, formData:
         
         const registrationData = {
             ...validatedFields.data,
-            userId: userId,
             registrationFee: registrationFee,
             totalAmount: totalAmount,
             status: 'pending-payment',
@@ -166,6 +149,8 @@ export async function createRegistration(prevState: RegistrationState, formData:
 
     } catch (error) {
         console.error("Error creating registration:", error);
-        return { success: false, message: 'Gagal membuat pendaftaran.', errors: {_form: ['Terjadi kesalahan pada server.']} };
+        // The error will likely be a Firestore permission error, which is caught on the client
+        // but we return a generic message here as a fallback.
+        return { success: false, message: 'Gagal membuat pendaftaran.', errors: {_form: ['Terjadi kesalahan pada server. Pastikan Anda sudah masuk.']} };
     }
 }
