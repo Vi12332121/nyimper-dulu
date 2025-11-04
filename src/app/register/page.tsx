@@ -12,7 +12,7 @@ import { useSearchParams } from 'next/navigation';
 import { useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useFormState } from 'react-dom';
+import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { createRegistration, RegistrationState } from '@/app/register/actions';
 import { useToast } from '@/hooks/use-toast';
@@ -293,7 +293,7 @@ const RegistrationContent = () => {
   const firestore = useFirestore();
 
   const initialState: RegistrationState = { success: false, message: null, errors: {} };
-  const [state, formAction] = useFormState(createRegistration, initialState);
+  const [state, formAction] = useActionState(createRegistration, initialState);
 
   const eventRef = useMemoFirebase(() => {
     if (!firestore || !eventId) return null;
