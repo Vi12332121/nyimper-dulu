@@ -11,19 +11,21 @@ import { useCollection, useDoc, useFirestore, useMemoFirebase } from '@/firebase
 import { collection, query, where, limit, doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import ReactMarkdown from 'react-markdown';
+import { useEffect, useState } from 'react';
 
 export default function CampDetailPage() {
   const params = useParams();
   const { slug } = params;
   const firestore = useFirestore();
+  const [event, setEvent] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   // 1. Primary query: Try to find the event by its 'slug' field.
   const eventQueryBySlug = useMemoFirebase(() => {
     if (!firestore || !slug) return null;
     return query(collection(firestore, 'events'), where('slug', '==', slug as string), limit(1));
   }, [firestore, slug]);
-
-  const { data: eventsDataBySlug, isLoading: isLoadingBySlug } = useCollection(eventQueryBySlug);
+  const { data: eventsDataBySlug, isLoading: isLoadingBySlug, error: errorBySlug } = useCollection(eventQueryBySlug);
   
   // 2. Fallback "query": Get a reference to the document using the slug as an ID.
   const eventRefById = useMemoFirebase(() => {
@@ -33,14 +35,17 @@ export default function CampDetailPage() {
     }
     return doc(firestore, 'events', slug as string);
   }, [firestore, slug, isLoadingBySlug, eventsDataBySlug]);
+  const { data: eventDataById, isLoading: isLoadingById, error: errorById } = useDoc(eventRefById);
 
-  const { data: eventDataById, isLoading: isLoadingById } = useDoc(eventRefById);
-
-  // Determine the final event data and loading state
-  const isLoading = isLoadingBySlug || isLoadingById;
-  const event = (eventsDataBySlug && eventsDataBySlug.length > 0) ? eventsDataBySlug[0] : eventDataById;
+  useEffect(() => {
+    // Both are no longer loading
+    if (!isLoadingBySlug && !isLoadingById) {
+      const foundEvent = (eventsDataBySlug && eventsDataBySlug.length > 0) ? eventsDataBySlug[0] : eventDataById;
+      setEvent(foundEvent);
+      setIsLoading(false);
+    }
+  }, [isLoadingBySlug, isLoadingById, eventsDataBySlug, eventDataById]);
   
-
   if (isLoading) {
     return (
         <div className="flex flex-col min-h-screen">
@@ -71,7 +76,7 @@ export default function CampDetailPage() {
     )
   }
 
-  if (!isLoading && !event) {
+  if (!event) {
     notFound();
   }
   
