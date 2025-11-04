@@ -3,7 +3,7 @@
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
-import { useParams } from 'next/navigation';
+import { useParams, notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCollection, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
@@ -16,6 +16,7 @@ export default function CampDetailPage() {
   const params = useParams();
   const slug = params.slug as string;
   const firestore = useFirestore();
+
   const [finalEvent, setFinalEvent] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -24,29 +25,35 @@ export default function CampDetailPage() {
     if (!firestore || !slug) return null;
     return query(collection(firestore, 'events'), where('slug', '==', slug));
   }, [firestore, slug]);
+
   const { data: eventsFromSlug, isLoading: isLoadingSlug } = useCollection(eventsBySlugQuery);
 
   // Query by ID (as a fallback)
   const eventByIdRef = useMemoFirebase(() => {
     if (!firestore || !slug) return null;
     // Only attempt this if the slug query is done and found nothing
-    if (!isLoadingSlug && eventsFromSlug?.length === 0) {
+    if (!isLoadingSlug && (!eventsFromSlug || eventsFromSlug.length === 0)) {
       return doc(firestore, 'events', slug);
     }
     return null;
   }, [firestore, slug, isLoadingSlug, eventsFromSlug]);
+
   const { data: eventFromId, isLoading: isLoadingId } = useDoc(eventByIdRef);
 
   useEffect(() => {
-    if (!isLoadingSlug) {
-      if (eventsFromSlug && eventsFromSlug.length > 0) {
-        setFinalEvent(eventsFromSlug[0]);
-        setIsLoading(false);
-      } else if (!isLoadingId) {
-        // Fallback to checking ID result
-        setFinalEvent(eventFromId);
-        setIsLoading(false);
+    if (isLoadingSlug) {
+      return; // Wait for slug query to finish
+    }
+    if (eventsFromSlug && eventsFromSlug.length > 0) {
+      setFinalEvent(eventsFromSlug[0]);
+      setIsLoading(false);
+    } else {
+      // If slug query is done and found nothing, we rely on the ID query
+      if (isLoadingId) {
+        return; // Wait for ID query to finish
       }
+      setFinalEvent(eventFromId);
+      setIsLoading(false);
     }
   }, [isLoadingSlug, eventsFromSlug, isLoadingId, eventFromId]);
 
@@ -121,7 +128,7 @@ export default function CampDetailPage() {
                       alt={finalEvent.name}
                       width={800}
                       height={450}
-                      className="rounded-xl shadow-lg mb-8 aspect-video object-cover"
+                      className="rounded-xl shadow-lg mb-8 object-cover w-full h-auto"
                       data-ai-hint="event illustration"
                     />
 
