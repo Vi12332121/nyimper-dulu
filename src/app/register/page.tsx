@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { Suspense } from 'react';
@@ -85,6 +86,34 @@ const StudentInfoForm = () => {
             Tanggal Lahir Siswa
           </Label>
           <Input id="student-dob" name="student-dob" type="date" />
+        </div>
+        <div>
+            <Label
+                className="block text-sm font-bold text-primary dark:text-gray-300 mb-2"
+                htmlFor="student-school"
+            >
+                Asal Sekolah
+            </Label>
+            <Input
+                id="student-school"
+                name="student-school"
+                placeholder="Contoh: SMPN 1 Jakarta"
+                type="text"
+            />
+        </div>
+        <div>
+            <Label
+                className="block text-sm font-bold text-primary dark:text-gray-300 mb-2"
+                htmlFor="student-grade"
+            >
+                Kelas
+            </Label>
+            <Input
+                id="student-grade"
+                name="student-grade"
+                placeholder="Contoh: 8 atau 2 SMP"
+                type="text"
+            />
         </div>
         <div>
           <Label
