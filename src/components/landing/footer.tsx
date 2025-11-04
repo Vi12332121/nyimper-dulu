@@ -1,6 +1,6 @@
 
 import Link from "next/link";
-import Logo from "../logo";
+import FooterLogo from "../footer-logo";
 
 const Footer = () => {
     return (
@@ -52,7 +52,7 @@ const Footer = () => {
                         </a>
                     </p>
                     <div className="flex items-center gap-3 mt-4 md:mt-0">
-                        <Logo />
+                        <FooterLogo />
                     </div>
                 </div>
             </div>
