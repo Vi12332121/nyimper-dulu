@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -102,7 +103,8 @@ export default function EventsGrid() {
                         </span>
                      </div>
                      <div className="p-4 flex flex-col flex-grow">
-                         <h3 className="font-bold text-base text-primary dark:text-white truncate">{event.name}</h3>
+                         <p className="text-xs text-accent-1 font-bold">{event.categoryName}</p>
+                         <h3 className="font-bold text-base text-primary dark:text-white truncate mt-1">{event.name}</h3>
                          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{new Date(event.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric'})}</p>
                          <div className="mt-4 flex-grow"></div>
                          <div className="flex items-center justify-between mt-2">

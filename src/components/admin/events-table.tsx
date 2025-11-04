@@ -74,6 +74,7 @@ export default function EventsTable() {
                         <tr className="bg-gray-50 dark:bg-gray-900/50">
                              <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Nama Acara/Camp</th>
                             <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Tanggal</th>
+                            <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Kategori</th>
                             <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Status</th>
                             <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Kapasitas</th>
                             <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Lokasi</th>
@@ -85,6 +86,7 @@ export default function EventsTable() {
                             <tr key={i}>
                                 <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-48" /></td>
                                 <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-32" /></td>
+                                <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-24" /></td>
                                 <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-24" /></td>
                                 <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-16" /></td>
                                 <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-24" /></td>
@@ -112,6 +114,7 @@ export default function EventsTable() {
                     <tr className="bg-gray-50 dark:bg-gray-900/50">
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Nama Acara/Camp</th>
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Tanggal</th>
+                        <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Kategori</th>
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Status</th>
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Kapasitas</th>
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Lokasi</th>
@@ -128,6 +131,7 @@ export default function EventsTable() {
                                 </div>
                             </td>
                             <td className="h-[72px] px-6 py-4 text-gray-500 dark:text-gray-400 text-sm">{new Date(event.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short'})} - {new Date(event.endDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric'})}</td>
+                            <td className="h-[72px] px-6 py-4 text-gray-500 dark:text-gray-400 text-sm">{event.categoryName}</td>
                             <td className="h-[72px] px-6 py-4">
                                 <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${getStatusColor(event.status)}`}>
                                     {event.status}
