@@ -23,10 +23,6 @@ export default function CampDetailPage() {
 
   const { data: event, isLoading } = useDoc(eventRef);
 
-  if (!isLoading && !event) {
-    notFound();
-  }
-  
   const formatDateRange = (start: string, end: string) => {
     const startDate = new Date(start);
     const endDate = new Date(end);
@@ -44,7 +40,7 @@ export default function CampDetailPage() {
     <div className="flex flex-col min-h-screen">
       <Header />
       <main className="flex-1">
-        {isLoading || !event ? (
+        {isLoading ? (
           <>
             <section className="py-12 md:py-20 bg-white dark:bg-primary/5">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -66,6 +62,8 @@ export default function CampDetailPage() {
                 </div>
             </section>
           </>
+        ) : !event ? (
+          notFound()
         ) : (
           <>
             <section className="py-12 md:py-20 bg-white dark:bg-primary/5">
