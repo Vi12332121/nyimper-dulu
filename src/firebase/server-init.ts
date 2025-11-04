@@ -1,3 +1,4 @@
+
 import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase-admin/app';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { firebaseConfig } from './config';
@@ -28,6 +29,7 @@ function initializeFirebaseAdmin() {
 export function getFirebaseAdmin() {
   const app = initializeFirebaseAdmin();
   return {
+    app,
     firestore: getFirestore(app),
   };
 }

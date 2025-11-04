@@ -12,6 +12,7 @@
  * - Skills are stored in a flat /skills/{skillId} collection.
  * - Instructors are stored in a flat /instructors/{instructorId} collection.
  * - Events are stored in a flat /events/{eventId} collection.
+ * - Registrations are stored in /registrations/{registrationId}.
  *
  * Key Security Decisions:
  * - User listing is allowed for specific admin roles.
@@ -131,6 +132,25 @@ service cloud.firestore {
     match /event-types/{eventTypeId} {
       allow read: if true;
       allow write: if isSignedIn();
+    }
+
+    /**
+     * @description Allows authenticated users to create their own registration. Admins can manage all registrations.
+     * @path /registrations/{registrationId}
+     */
+    match /registrations/{registrationId} {
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow read, update, delete: if isCampAdmin() || isSuperAdmin();
+      allow list: if isCampAdmin() || isSuperAdmin();
+    }
+
+    /**
+     * @description Allows read access to all users for general settings. Only admins can write.
+     * @path /settings/{settingId}
+     */
+    match /settings/{settingId} {
+        allow read: if true;
+        allow write: if isSuperAdmin();
     }
   }
 }

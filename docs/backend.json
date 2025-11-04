@@ -282,6 +282,106 @@
         "endDate",
         "isPublished"
       ]
+    },
+    "Registration": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Registration",
+      "type": "object",
+      "description": "Represents a student registration for a camp event.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the registration."
+        },
+        "eventId": {
+          "type": "string",
+          "description": "The ID of the event being registered for."
+        },
+        "eventName": {
+          "type": "string",
+          "description": "The name of the event (denormalized)."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the authenticated user who made the registration."
+        },
+        "studentName": {
+          "type": "string"
+        },
+        "studentDob": {
+          "type": "string",
+          "format": "date"
+        },
+        "studentSchool": {
+          "type": "string"
+        },
+        "studentGrade": {
+          "type": "string"
+        },
+        "parentName": {
+          "type": "string"
+        },
+        "parentEmail": {
+          "type": "string",
+          "format": "email"
+        },
+        "parentPhone": {
+          "type": "string"
+        },
+        "softSkills": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "eventPrice": {
+          "type": "number"
+        },
+        "registrationFee": {
+          "type": "number"
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending-payment", "confirmed", "waitlisted", "cancelled"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["unpaid", "paid", "refunded"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "eventId",
+        "eventName",
+        "userId",
+        "studentName",
+        "studentDob",
+        "parentName",
+        "parentEmail",
+        "parentPhone",
+        "totalAmount",
+        "status",
+        "paymentStatus",
+        "createdAt"
+      ]
+    },
+    "Settings": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Settings",
+      "type": "object",
+      "description": "General application settings, configurable via a CMS.",
+      "properties": {
+        "registrationFee": {
+          "type": "number",
+          "description": "The base fee for event registration."
+        }
+      }
     }
   },
   "auth": {
@@ -383,10 +483,24 @@
             }
           ]
         }
+      },
+      {
+        "path": "/registrations/{registrationId}",
+        "definition": {
+          "entityName": "Registration",
+          "schema": { "$ref": "#/backend/entities/Registration" },
+          "description": "Stores event registration data submitted by users."
+        }
+      },
+      {
+        "path": "/settings/{settingId}",
+        "definition": {
+          "entityName": "Settings",
+          "schema": { "$ref": "#/backend/entities/Settings" },
+          "description": "Stores global application settings. Use specific document IDs like 'registration' for specific settings."
+        }
       }
     ],
     "reasoning": "The Firestore data structure is designed to support the FutureSkills Camp application, emphasizing security, scalability, and maintainability. It leverages path-based ownership for user profiles and a flat collection for skills to optimize list operations and avoid complex authorization rules.\n\nUserProfile (Private Data): User profiles are stored in a path-based structure under `/users/{userId}/profile`. This enforces that only the authenticated user can access their profile data.  The `firebaseUid` within the document ensures that the document is owned by the user.\n\nSkills (Homogeneous Security Posture): Skills are stored in a flat collection `/skills`. This simplifies list operations and ensures that all skills share the same security posture. No role based access control is needed for this entity.\n\nInstructors (Collaborative Data): Instructors are stored in a flat collection `/instructors`. No role based access control is needed for this entity.\n\nAuthorization Independence: The structure ensures authorization independence by avoiding hierarchical `get()` calls in security rules. Path-based ownership for user profiles and flat collections for skills allow for simple and robust security rules based solely on `request.auth.uid` and document data.\n\nQAPs: The structure supports the required QAPs (Rules are not Filters) by using structural segregation. Skills are stored in a flat collection with a homogeneous security posture, enabling secure list operations without the need for complex filtering in rules."
   }
 }
-
-    

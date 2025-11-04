@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Input } from '@/components/ui/input';
@@ -9,9 +9,14 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { useSearchParams } from 'next/navigation';
-import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useFormState, useFormStatus } from 'react-dom';
+import { createRegistration, RegistrationState } from '@/app/actions';
+import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const ProgressStep = ({
   step,
@@ -57,7 +62,7 @@ const ProgressStep = ({
   );
 };
 
-const StudentInfoForm = () => {
+const StudentInfoForm = ({ errors }: { errors?: RegistrationState['errors'] }) => {
   return (
     <div className="p-8 bg-white dark:bg-primary/5 rounded-xl shadow-sm">
       <h2 className="font-display text-2xl font-bold text-primary dark:text-white mb-6">
@@ -71,12 +76,8 @@ const StudentInfoForm = () => {
           >
             Nama Lengkap Siswa
           </Label>
-          <Input
-            id="student-name"
-            name="student-name"
-            placeholder="Contoh: Budi Santoso"
-            type="text"
-          />
+          <Input id="student-name" name="student-name" placeholder="Contoh: Budi Santoso" type="text" />
+          {errors?.studentName && <p className="text-red-500 text-xs mt-1">{errors.studentName[0]}</p>}
         </div>
         <div>
           <Label
@@ -86,6 +87,7 @@ const StudentInfoForm = () => {
             Tanggal Lahir Siswa
           </Label>
           <Input id="student-dob" name="student-dob" type="date" />
+          {errors?.studentDob && <p className="text-red-500 text-xs mt-1">{errors.studentDob[0]}</p>}
         </div>
         <div>
             <Label
@@ -100,6 +102,7 @@ const StudentInfoForm = () => {
                 placeholder="Contoh: SMPN 1 Jakarta"
                 type="text"
             />
+            {errors?.studentSchool && <p className="text-red-500 text-xs mt-1">{errors.studentSchool[0]}</p>}
         </div>
         <div>
             <Label
@@ -114,6 +117,7 @@ const StudentInfoForm = () => {
                 placeholder="Contoh: 8 atau 2 SMP"
                 type="text"
             />
+            {errors?.studentGrade && <p className="text-red-500 text-xs mt-1">{errors.studentGrade[0]}</p>}
         </div>
         <div>
           <Label
@@ -122,12 +126,8 @@ const StudentInfoForm = () => {
           >
             Nama Orang Tua/Wali
           </Label>
-          <Input
-            id="parent-name"
-            name="parent-name"
-            placeholder="Contoh: Siti Aminah"
-            type="text"
-          />
+          <Input id="parent-name" name="parent-name" placeholder="Contoh: Siti Aminah" type="text" />
+          {errors?.parentName && <p className="text-red-500 text-xs mt-1">{errors.parentName[0]}</p>}
         </div>
         <div>
           <Label
@@ -136,12 +136,8 @@ const StudentInfoForm = () => {
           >
             Email Orang Tua/Wali
           </Label>
-          <Input
-            id="parent-email"
-            name="parent-email"
-            placeholder="email@contoh.com"
-            type="email"
-          />
+          <Input id="parent-email" name="parent-email" placeholder="email@contoh.com" type="email" />
+          {errors?.parentEmail && <p className="text-red-500 text-xs mt-1">{errors.parentEmail[0]}</p>}
         </div>
         <div className="md:col-span-2">
           <Label
@@ -150,12 +146,8 @@ const StudentInfoForm = () => {
           >
             Nomor Telepon
           </Label>
-          <Input
-            id="parent-phone"
-            name="parent-phone"
-            placeholder="081234567890"
-            type="tel"
-          />
+          <Input id="parent-phone" name="parent-phone" placeholder="081234567890" type="tel" />
+          {errors?.parentPhone && <p className="text-red-500 text-xs mt-1">{errors.parentPhone[0]}</p>}
         </div>
       </div>
     </div>
@@ -171,7 +163,7 @@ const SoftSkillsForm = () => {
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 {skills.map(skill => (
                     <Label key={skill} className="flex items-center gap-3 p-3 border-2 border-gray-200 dark:border-gray-600 rounded-lg cursor-pointer has-[:checked]:border-accent-2 has-[:checked]:bg-accent-2/10">
-                        <Checkbox className="rounded text-accent-2 focus:ring-accent-2/50" />
+                        <Checkbox name="soft-skills" value={skill} className="rounded text-accent-2 focus:ring-accent-2/50" />
                         <span className="font-medium text-neutral dark:text-gray-300">{skill}</span>
                     </Label>
                 ))}
@@ -180,8 +172,52 @@ const SoftSkillsForm = () => {
     )
 }
 
-const OrderSummary = ({ eventData, isLoading }: { eventData: any, isLoading: boolean }) => {
-    const registrationFee = 150000;
+function SubmitButton({ isUserLoading, user }: { isUserLoading: boolean, user: any }) {
+  const { pending } = useFormStatus();
+
+  const getButtonContent = () => {
+    if (pending) {
+      return 'Memproses...';
+    }
+    if (isUserLoading) {
+      return 'Memuat status pengguna...';
+    }
+    if (!user) {
+      return 'Masuk untuk Mendaftar';
+    }
+    return 'Lanjut ke Pembayaran';
+  };
+  
+  return (
+    <Button
+      type="submit"
+      className="mt-6 w-full h-12 px-6 bg-accent-1 text-primary text-base font-bold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+      disabled={pending || isUserLoading || !user}
+    >
+      {getButtonContent()}
+    </Button>
+  );
+}
+
+const OrderSummary = ({ eventData, isLoading, errors }: { eventData: any, isLoading: boolean, errors?: RegistrationState['errors'] }) => {
+    const { user, isUserLoading } = useUser();
+    const [registrationFee, setRegistrationFee] = useState<number>(0);
+    const [isFeeLoading, setIsFeeLoading] = useState(true);
+    const firestore = useFirestore();
+
+    const settingsRef = useMemoFirebase(() => firestore ? doc(firestore, 'settings', 'registration') : null, [firestore]);
+    const { data: settingsData } = useDoc(settingsRef);
+
+    useEffect(() => {
+        if (settingsData && settingsData.fee !== undefined) {
+            setRegistrationFee(settingsData.fee);
+            setIsFeeLoading(false);
+        } else if (settingsData === null) {
+            // Document doesn't exist or finished loading with no data
+            setIsFeeLoading(false);
+        }
+    }, [settingsData]);
+    
     const total = (eventData?.price || 0) + registrationFee;
 
     if (isLoading) {
@@ -209,6 +245,9 @@ const OrderSummary = ({ eventData, isLoading }: { eventData: any, isLoading: boo
             <h3 className="font-display text-xl font-bold text-primary dark:text-white mb-6">Ringkasan Pendaftaran</h3>
             {eventData ? (
                 <>
+                    <input type="hidden" name="eventId" value={eventData.id} />
+                    <input type="hidden" name="eventName" value={eventData.name} />
+                    <input type="hidden" name="eventPrice" value={eventData.price} />
                     <div className="space-y-4">
                         <div className="flex justify-between items-center">
                             <span className="font-bold text-neutral dark:text-gray-300">Camp Pilihan:</span>
@@ -227,15 +266,19 @@ const OrderSummary = ({ eventData, isLoading }: { eventData: any, isLoading: boo
                             <span className="text-neutral dark:text-gray-400">Biaya Camp</span>
                             <span className="font-medium text-neutral dark:text-gray-300">Rp {eventData.price.toLocaleString('id-ID')}</span>
                         </div>
+                         {isFeeLoading ? <Skeleton className="h-5 w-1/2" /> :
                         <div className="flex justify-between">
                             <span className="text-neutral dark:text-gray-400">Biaya Pendaftaran</span>
                             <span className="font-medium text-neutral dark:text-gray-300">Rp {registrationFee.toLocaleString('id-ID')}</span>
                         </div>
+                        }
                     </div>
                     <div className="border-t my-6 border-gray-200 dark:border-gray-700"></div>
                     <div className="flex justify-between items-center mb-6">
                         <span className="text-lg font-bold text-primary dark:text-white">Total</span>
+                        {isFeeLoading ? <Skeleton className="h-8 w-1/3" /> :
                         <span className="text-2xl font-extrabold text-primary dark:text-white">Rp {total.toLocaleString('id-ID')}</span>
+                        }
                     </div>
                 </>
             ) : (
@@ -244,21 +287,32 @@ const OrderSummary = ({ eventData, isLoading }: { eventData: any, isLoading: boo
 
             <div className="mt-4">
                 <div className="flex items-start gap-3">
-                    <Checkbox id="terms" className="mt-1 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary/50" />
+                    <Checkbox id="terms" name="terms" className="mt-1 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary/50" />
                     <label className="text-xs text-neutral dark:text-gray-400" htmlFor="terms">Saya telah membaca dan menyetujui <a className="font-bold text-primary dark:text-accent-1 hover:underline" href="#">Syarat &amp; Ketentuan</a> yang berlaku.</label>
                 </div>
+                 {errors?.terms && <p className="text-red-500 text-xs mt-1">{errors.terms[0]}</p>}
             </div>
-            <Button className="mt-6 w-full h-12 px-6 bg-accent-1 text-primary text-base font-bold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed">
-                Lanjut ke Pembayaran
-            </Button>
+             {!user && !isUserLoading && (
+                <Alert variant="destructive" className="mt-4">
+                    <AlertTitle>Anda Belum Masuk</AlertTitle>
+                    <AlertDescription>
+                        Anda harus <Link href="/login" className="font-bold underline">masuk</Link> atau <Link href="/register" className="font-bold underline">mendaftar</Link> untuk melanjutkan.
+                    </AlertDescription>
+                </Alert>
+            )}
+            <SubmitButton isUserLoading={isUserLoading} user={user} />
         </div>
     )
 }
 
 const RegistrationContent = () => {
+  const { toast } = useToast();
   const searchParams = useSearchParams();
   const eventId = searchParams.get('eventId');
   const firestore = useFirestore();
+
+  const initialState: RegistrationState = { success: false, message: null, errors: {} };
+  const [state, formAction] = useFormState(createRegistration, initialState);
 
   const eventRef = useMemoFirebase(() => {
     if (!firestore || !eventId) return null;
@@ -266,6 +320,16 @@ const RegistrationContent = () => {
   }, [firestore, eventId]);
 
   const { data: eventData, isLoading } = useDoc(eventRef);
+
+  useEffect(() => {
+    if (state.message) {
+      if (state.success) {
+        toast({ title: 'Sukses!', description: state.message });
+      } else {
+        toast({ variant: 'destructive', title: 'Gagal!', description: state.message });
+      }
+    }
+  }, [state, toast]);
 
   return (
     <main className="flex-1 py-16 md:py-24">
@@ -286,17 +350,19 @@ const RegistrationContent = () => {
             <ProgressStep step={3} title="Konfirmasi" isActive={false} isLast={true} />
           </div>
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-          <div className="lg:col-span-2">
-            <form className="space-y-8">
-              <StudentInfoForm />
-              <SoftSkillsForm />
-            </form>
-          </div>
-          <div className="lg:col-span-1">
-              <OrderSummary eventData={eventData} isLoading={isLoading} />
-          </div>
-        </div>
+        <form action={formAction}>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+            <div className="lg:col-span-2">
+                <div className="space-y-8">
+                <StudentInfoForm errors={state.errors} />
+                <SoftSkillsForm />
+                </div>
+            </div>
+            <div className="lg:col-span-1">
+                <OrderSummary eventData={eventData} isLoading={isLoading} errors={state.errors} />
+            </div>
+            </div>
+        </form>
       </div>
     </main>
   );
