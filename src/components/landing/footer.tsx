@@ -33,9 +33,9 @@ const Footer = () => {
                     <div>
                         <h3 className="text-sm font-bold tracking-wider uppercase">Ikuti Kami</h3>
                         <div className="flex mt-4 space-x-4">
-                            <a className="text-gray-300 hover:text-white" href="#">
-                                <span className="sr-only">Facebook</span>
-                                <svg aria-hidden="true" className="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"><path clipRule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" fillRule="evenodd"></path></svg>
+                            <a className="text-gray-300 hover:text-white" href="https://www.tiktok.com/@futureskillscamp">
+                                <span className="sr-only">TikTok</span>
+                                <svg className="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-2.43.05-4.86-.95-6.69-2.81-1.75-1.76-2.59-4.16-2.6-6.69.02-2.52 1-4.93 2.62-6.75 1.78-1.99 4.4-3.1 7.1-2.91.01.01 0 3.93-.01 3.93.01 1.49-.58 2.95-1.61 4.03-1.06 1.1-2.52 1.61-4.01 1.52-.29-.01-.58-.06-.86-.13-.58-.15-1.16-.38-1.71-.69-.42-.23-.82-.51-1.2-.82-.09-.08-.18-.17-.26-.25-.01-.01.01-.01.01-.01.01-.01.01-.01.01 0 .08-.08.16-.16.23-.24.4-.31.81-.59 1.23-.82.58-.27 1.18-.49 1.79-.68.61-.19 1.23-.3 1.85-.31 1.5-.04 2.99.55 4.07 1.61.01-.01.01-3.92.01-3.92z"/></svg>
                             </a>
                             <a className="text-gray-300 hover:text-white" href="https://www.instagram.com/futureskillscamp/">
                                 <span className="sr-only">Instagram</span>
