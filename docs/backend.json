@@ -357,7 +357,6 @@
       "required": [
         "eventId",
         "eventName",
-        "userId",
         "studentName",
         "studentDob",
         "parentName",
@@ -380,6 +379,32 @@
           "description": "The base fee for event registration."
         }
       }
+    },
+    "PaymentSettings": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "PaymentSettings",
+        "type": "object",
+        "description": "Stores settings for payment methods.",
+        "properties": {
+          "bankName": {
+            "type": "string",
+            "description": "The name of the bank for transfers."
+          },
+          "accountNumber": {
+            "type": "string",
+            "description": "The bank account number."
+          },
+          "accountHolder": {
+            "type": "string",
+            "description": "The name of the bank account holder."
+          },
+          "qrisImageUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL for the QRIS payment image."
+          }
+        },
+        "required": ["bankName", "accountNumber", "accountHolder"]
     }
   },
   "auth": {
@@ -496,6 +521,14 @@
           "entityName": "Settings",
           "schema": { "$ref": "#/backend/entities/Settings" },
           "description": "Stores global application settings. Use specific document IDs like 'registration' for specific settings."
+        }
+      },
+      {
+        "path": "/settings/payment",
+        "definition": {
+            "entityName": "PaymentSettings",
+            "schema": { "$ref": "#/backend/entities/PaymentSettings" },
+            "description": "Stores payment configuration like bank details."
         }
       }
     ],

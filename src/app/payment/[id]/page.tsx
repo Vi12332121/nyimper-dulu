@@ -1,7 +1,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
@@ -10,13 +10,15 @@ import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Label } from '@/components/ui/label';
+import Image from 'next/image';
+import { cn } from '@/lib/utils';
 
 const PaymentPageContent = () => {
     const params = useParams();
     const id = params.id as string;
     const firestore = useFirestore();
+    const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'xendit' | 'bank-transfer'>('xendit');
+
 
     const registrationRef = useMemoFirebase(() => {
         if (!firestore || !id) return null;
@@ -170,23 +172,53 @@ const PaymentPageContent = () => {
                             <CardTitle>Pilih Metode Pembayaran</CardTitle>
                         </CardHeader>
                         <CardContent>
-                             <RadioGroup defaultValue="va-bca" className="space-y-4">
-                                <Label htmlFor="va-bca" className="flex items-center gap-4 p-4 border rounded-lg cursor-pointer has-[:checked]:bg-accent-1/10 has-[:checked]:border-accent-1">
-                                    <RadioGroupItem value="va-bca" id="va-bca" />
-                                    <div>
-                                        <p className="font-semibold">Virtual Account BCA</p>
-                                        <p className="text-xs text-neutral-subtle">Bayar melalui transfer Virtual Account BCA.</p>
+                           <div className="grid grid-cols-2 gap-2 mb-4">
+                                <Button 
+                                    variant="outline" 
+                                    onClick={() => setSelectedPaymentMethod('xendit')}
+                                    className={cn(selectedPaymentMethod === 'xendit' && 'bg-accent-1/10 border-accent-1 font-bold')}>
+                                    Xendit
+                                </Button>
+                                <Button 
+                                    variant="outline" 
+                                    onClick={() => setSelectedPaymentMethod('bank-transfer')}
+                                    className={cn(selectedPaymentMethod === 'bank-transfer' && 'bg-accent-1/10 border-accent-1 font-bold')}>
+                                    Bank Transfer
+                                </Button>
+                           </div>
+
+                           {selectedPaymentMethod === 'xendit' && (
+                               <div>
+                                   <p className="text-sm text-neutral-subtle mb-4">Anda akan diarahkan ke halaman pembayaran Xendit untuk menyelesaikan transaksi dengan kartu kredit, e-wallet, atau metode lainnya.</p>
+                                   <Button className="w-full mt-2 h-12 bg-accent-1 text-primary font-bold hover:opacity-90">Lanjutkan ke Xendit</Button>
+                               </div>
+                           )}
+
+                           {selectedPaymentMethod === 'bank-transfer' && (
+                                <div className="mt-4 p-4 border rounded-lg bg-primary/5">
+                                    <h3 className="font-bold mb-4 text-center">Transfer Manual</h3>
+                                    <div className="flex justify-center mb-4">
+                                        <Image 
+                                            src="https://picsum.photos/seed/qris/200/200" 
+                                            alt="QRIS Code" 
+                                            width={180} 
+                                            height={180} 
+                                            className="rounded-md"
+                                            data-ai-hint="qr code"
+                                        />
                                     </div>
-                                </Label>
-                                <Label htmlFor="credit-card" className="flex items-center gap-4 p-4 border rounded-lg cursor-pointer has-[:checked]:bg-accent-1/10 has-[:checked]:border-accent-1">
-                                    <RadioGroupItem value="credit-card" id="credit-card" />
-                                    <div>
-                                        <p className="font-semibold">Kartu Kredit/Debit</p>
-                                        <p className="text-xs text-neutral-subtle">Visa, MasterCard, dan lainnya.</p>
+                                    <div className="text-sm space-y-3 text-center">
+                                        <p>atau transfer ke rekening berikut:</p>
+                                        <div>
+                                            <p className="font-semibold text-primary dark:text-white">Bank Central Asia (BCA)</p>
+                                            <p className="font-mono text-lg font-bold">1234567890</p>
+                                            <p>a.n. FutureSkills Camp Indonesia</p>
+                                        </div>
                                     </div>
-                                </Label>
-                            </RadioGroup>
-                            <Button className="w-full mt-6 h-12 bg-accent-1 text-primary font-bold hover:opacity-90">Bayar Sekarang</Button>
+                                    <Button className="w-full mt-6 h-12 bg-primary text-white font-bold hover:opacity-90">Konfirmasi Pembayaran</Button>
+                                </div>
+                           )}
+
                         </CardContent>
                     </Card>
                 </div>
