@@ -17,34 +17,42 @@ export default function CampDetailPage() {
   const params = useParams();
   const { slug } = params;
   const firestore = useFirestore();
+
   const [event, setEvent] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // 1. Primary query: Try to find the event by its 'slug' field.
+  // Query 1: Find event by slug field. This is the primary method.
   const eventQueryBySlug = useMemoFirebase(() => {
     if (!firestore || !slug) return null;
     return query(collection(firestore, 'events'), where('slug', '==', slug as string), limit(1));
   }, [firestore, slug]);
-  const { data: eventsDataBySlug, isLoading: isLoadingBySlug, error: errorBySlug } = useCollection(eventQueryBySlug);
-  
-  // 2. Fallback "query": Get a reference to the document using the slug as an ID.
+  const { data: eventsBySlug, isLoading: isLoadingBySlug, error: errorBySlug } = useCollection(eventQueryBySlug);
+
+  // Fallback: Reference event by treating slug as ID.
+  // This will only be used if the slug query returns no results.
   const eventRefById = useMemoFirebase(() => {
-    // Only attempt this if the slug query is done and has found nothing.
-    if (!firestore || !slug || isLoadingBySlug || (eventsDataBySlug && eventsDataBySlug.length > 0)) {
+    // Wait until the slug query is done and has found nothing.
+    if (!firestore || !slug || isLoadingBySlug || (eventsBySlug && eventsBySlug.length > 0)) {
         return null;
     }
     return doc(firestore, 'events', slug as string);
-  }, [firestore, slug, isLoadingBySlug, eventsDataBySlug]);
-  const { data: eventDataById, isLoading: isLoadingById, error: errorById } = useDoc(eventRefById);
+  }, [firestore, slug, isLoadingBySlug, eventsBySlug]);
+  const { data: eventById, isLoading: isLoadingById, error: errorById } = useDoc(eventRefById);
 
   useEffect(() => {
-    // Both are no longer loading
+    // If slug query is successful, set that event.
+    if (eventsBySlug && eventsBySlug.length > 0) {
+      setEvent(eventsBySlug[0]);
+      setIsLoading(false);
+      return;
+    }
+
+    // If slug query is done and found nothing, check the ID-based fetch.
     if (!isLoadingBySlug && !isLoadingById) {
-      const foundEvent = (eventsDataBySlug && eventsDataBySlug.length > 0) ? eventsDataBySlug[0] : eventDataById;
-      setEvent(foundEvent);
+      setEvent(eventById); // This will be the event data or null if not found
       setIsLoading(false);
     }
-  }, [isLoadingBySlug, isLoadingById, eventsDataBySlug, eventDataById]);
+  }, [eventsBySlug, eventById, isLoadingBySlug, isLoadingById]);
   
   if (isLoading) {
     return (
@@ -76,6 +84,7 @@ export default function CampDetailPage() {
     )
   }
 
+  // After all loading is complete, if event is still null, then it's a true 404.
   if (!event) {
     notFound();
   }
@@ -93,70 +102,67 @@ export default function CampDetailPage() {
     }
   }
 
-
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
-      {event && (
-        <main className="flex-1">
-          <section className="py-12 md:py-20 bg-white dark:bg-primary/5">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="text-center">
-                <p className="font-body text-accent-1 font-bold">{event.tags?.join(', ')}</p>
-                <h1 className="font-display text-primary dark:text-white text-4xl md:text-5xl font-extrabold leading-tight tracking-tighter mt-2">{event.name}</h1>
-                <p className="font-body text-neutral dark:text-gray-300 text-lg md:text-xl max-w-2xl mx-auto mt-4">
-                  {formatDateRange(event.startDate, event.endDate)}
-                </p>
-              </div>
+      <main className="flex-1">
+        <section className="py-12 md:py-20 bg-white dark:bg-primary/5">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center">
+              <p className="font-body text-accent-1 font-bold">{event.tags?.join(', ')}</p>
+              <h1 className="font-display text-primary dark:text-white text-4xl md:text-5xl font-extrabold leading-tight tracking-tighter mt-2">{event.name}</h1>
+              <p className="font-body text-neutral dark:text-gray-300 text-lg md:text-xl max-w-2xl mx-auto mt-4">
+                {formatDateRange(event.startDate, event.endDate)}
+              </p>
             </div>
-          </section>
+          </div>
+        </section>
 
-          <section className="py-16 md:py-24">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-12">
-              <div className="md:col-span-2">
-                <article className="prose prose-lg dark:prose-invert max-w-none">
-                  <Image 
-                    src={event.imageUrl} 
-                    alt={event.name}
-                    width={800}
-                    height={450}
-                    className="rounded-xl shadow-lg mb-8 aspect-video object-cover"
-                    data-ai-hint="event illustration"
-                  />
+        <section className="py-16 md:py-24">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-12">
+            <div className="md:col-span-2">
+              <article className="prose prose-lg dark:prose-invert max-w-none">
+                <Image 
+                  src={event.imageUrl} 
+                  alt={event.name}
+                  width={800}
+                  height={450}
+                  className="rounded-xl shadow-lg mb-8 aspect-video object-cover"
+                  data-ai-hint="event illustration"
+                />
 
-                  <ReactMarkdown>{event.description}</ReactMarkdown>
-                  
-                </article>
-              </div>
-              <div className="md:col-span-1">
-                <div className="sticky top-28 bg-primary/5 dark:bg-background-dark p-6 rounded-xl shadow-sm border dark:border-gray-700">
-                  <h3 className="font-display text-xl font-bold text-primary dark:text-white mb-4">Siap Bergabung?</h3>
-                  <p className="font-body text-sm text-neutral dark:text-gray-400 mb-6">Amankan tempatmu sekarang untuk petualangan skill tak terlupakan!</p>
-                  <Button asChild className="w-full h-12 px-6 bg-accent-1 text-primary text-base font-bold hover:opacity-90">
-                    <Link href="/register">Daftar Sekarang</Link>
-                  </Button>
-                  <div className="border-t my-6 border-gray-200 dark:border-gray-600"></div>
-                  <h4 className="font-display text-lg font-bold text-primary dark:text-white mb-3">Detail Camp</h4>
-                  <div className="space-y-3 text-sm font-body">
-                      <div className="flex justify-between">
-                          <span className="text-neutral dark:text-gray-400">Durasi:</span>
-                          <span className="font-medium text-primary dark:text-white text-right">{event.duration}</span>
-                      </div>
-                      <div className="flex justify-between">
-                          <span className="text-neutral dark:text-gray-400">Biaya:</span>
-                          <span className="font-medium text-primary dark:text-white">Rp {event.price?.toLocaleString('id-ID')}</span>
-                      </div>
-                       <div className="flex justify-between">
-                          <span className="text-neutral dark:text-gray-400">Lokasi:</span>
-                          <span className="font-medium text-primary dark:text-white">{event.location}</span>
-                      </div>
-                  </div>
+                <ReactMarkdown>{event.description}</ReactMarkdown>
+                
+              </article>
+            </div>
+            <div className="md:col-span-1">
+              <div className="sticky top-28 bg-primary/5 dark:bg-background-dark p-6 rounded-xl shadow-sm border dark:border-gray-700">
+                <h3 className="font-display text-xl font-bold text-primary dark:text-white mb-4">Siap Bergabung?</h3>
+                <p className="font-body text-sm text-neutral dark:text-gray-400 mb-6">Amankan tempatmu sekarang untuk petualangan skill tak terlupakan!</p>
+                <Button asChild className="w-full h-12 px-6 bg-accent-1 text-primary text-base font-bold hover:opacity-90">
+                  <Link href="/register">Daftar Sekarang</Link>
+                </Button>
+                <div className="border-t my-6 border-gray-200 dark:border-gray-600"></div>
+                <h4 className="font-display text-lg font-bold text-primary dark:text-white mb-3">Detail Camp</h4>
+                <div className="space-y-3 text-sm font-body">
+                    <div className="flex justify-between">
+                        <span className="text-neutral dark:text-gray-400">Durasi:</span>
+                        <span className="font-medium text-primary dark:text-white text-right">{event.duration}</span>
+                    </div>
+                    <div className="flex justify-between">
+                        <span className="text-neutral dark:text-gray-400">Biaya:</span>
+                        <span className="font-medium text-primary dark:text-white">Rp {event.price?.toLocaleString('id-ID')}</span>
+                    </div>
+                     <div className="flex justify-between">
+                        <span className="text-neutral dark:text-gray-400">Lokasi:</span>
+                        <span className="font-medium text-primary dark:text-white">{event.location}</span>
+                    </div>
                 </div>
               </div>
             </div>
-          </section>
-        </main>
-      )}
+          </div>
+        </section>
+      </main>
       <Footer />
     </div>
   );
