@@ -3,7 +3,7 @@
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
-import { notFound, useParams } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCollection, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
@@ -51,6 +51,7 @@ export default function CampDetailPage() {
   }, [isLoadingSlug, eventsFromSlug, isLoadingId, eventFromId]);
 
   const formatDateRange = (start: string, end: string) => {
+    if (!start || !end) return '';
     const startDate = new Date(start);
     const endDate = new Date(end);
     const startMonth = startDate.toLocaleString('id-ID', { month: 'long' });
@@ -93,14 +94,11 @@ export default function CampDetailPage() {
     );
   }
 
-  if (!finalEvent) {
-    notFound();
-  }
-
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
       <main className="flex-1">
+        {finalEvent ? (
           <>
             <section className="py-12 md:py-20 bg-white dark:bg-primary/5">
               <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -159,6 +157,7 @@ export default function CampDetailPage() {
               </div>
             </section>
           </>
+        ) : null}
       </main>
       <Footer />
     </div>
