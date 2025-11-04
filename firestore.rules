@@ -135,11 +135,11 @@ service cloud.firestore {
     }
 
     /**
-     * @description Allows authenticated users to create their own registration. Admins can manage all registrations.
+     * @description Allows any user to create a registration. Admins can manage all registrations.
      * @path /registrations/{registrationId}
      */
     match /registrations/{registrationId} {
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow create: if true;
       allow read, update, delete: if isCampAdmin() || isSuperAdmin();
       allow list: if isCampAdmin() || isSuperAdmin();
     }

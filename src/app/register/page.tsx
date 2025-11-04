@@ -12,7 +12,8 @@ import { useSearchParams } from 'next/navigation';
 import { useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormState } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import { createRegistration, RegistrationState } from '@/app/register/actions';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -172,29 +173,16 @@ const SoftSkillsForm = () => {
     )
 }
 
-function SubmitButton({ isUserLoading, user }: { isUserLoading: boolean, user: any }) {
+function SubmitButton() {
   const { pending } = useFormStatus();
-
-  const getButtonContent = () => {
-    if (pending) {
-      return 'Memproses...';
-    }
-    if (isUserLoading) {
-      return 'Memuat status pengguna...';
-    }
-    if (!user) {
-      return 'Masuk untuk Mendaftar';
-    }
-    return 'Lanjut ke Pembayaran';
-  };
   
   return (
     <Button
       type="submit"
       className="mt-6 w-full h-12 px-6 bg-accent-1 text-primary text-base font-bold hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
-      disabled={pending || isUserLoading || !user}
+      disabled={pending}
     >
-      {getButtonContent()}
+      {pending ? 'Memproses...' : 'Lanjut ke Pembayaran'}
     </Button>
   );
 }
@@ -293,15 +281,7 @@ const OrderSummary = ({ eventData, isLoading, errors }: { eventData: any, isLoad
                 </div>
                  {errors?.terms && <p className="text-red-500 text-xs mt-1">{errors.terms[0]}</p>}
             </div>
-             {!user && !isUserLoading && (
-                <Alert variant="destructive" className="mt-4">
-                    <AlertTitle>Anda Belum Masuk</AlertTitle>
-                    <AlertDescription>
-                        Anda harus <Link href="/login" className="font-bold underline">masuk</Link> atau <Link href="/register" className="font-bold underline">mendaftar</Link> untuk melanjutkan.
-                    </AlertDescription>
-                </Alert>
-            )}
-            <SubmitButton isUserLoading={isUserLoading} user={user} />
+            <SubmitButton />
         </div>
     )
 }
