@@ -32,7 +32,7 @@ const eventSchema = z.object({
     registrationOpenDate: z.string().min(1, "Tanggal buka pendaftaran harus diisi."),
     registrationCloseDate: z.string().min(1, "Tanggal tutup pendaftaran harus diisi."),
     price: z.coerce.number().min(0, "Harga tidak boleh negatif."),
-    category: z.string().min(1, "Kategori harus dipilih."),
+    categoryId: z.string().min(1, "Kategori harus dipilih."),
     tags: z.string().optional(),
 });
 
@@ -105,7 +105,7 @@ export default function EditEventPage() {
             registrationOpenDate: "",
             registrationCloseDate: "",
             price: 499,
-            category: "",
+            categoryId: "",
             tags: "",
         },
     });
@@ -126,17 +126,20 @@ export default function EditEventPage() {
 
 
     const onSubmit = async (data: z.infer<typeof eventSchema>) => {
-        if (!eventRef) {
+        if (!eventRef || !eventTypes) {
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: "Koneksi Firestore tidak tersedia.",
+                description: "Koneksi Firestore atau data jenis acara tidak tersedia.",
             });
             return;
         }
 
+        const selectedEventType = eventTypes.find(et => et.id === data.categoryId);
+
         const updatedEventData = {
             ...data,
+            categoryName: selectedEventType ? selectedEventType.name : '',
             tags: data.tags?.split(',').map(tag => tag.trim()).filter(tag => tag) || [],
             updatedAt: serverTimestamp(),
         };
@@ -397,7 +400,7 @@ export default function EditEventPage() {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                <FormField
                                     control={form.control}
-                                    name="category"
+                                    name="categoryId"
                                     render={({ field }) => (
                                         <FormItem>
                                             <FormLabel>Jenis / Kategori Acara</FormLabel>
@@ -412,7 +415,7 @@ export default function EditEventPage() {
                                                         <SelectItem value="loading" disabled>Memuat...</SelectItem>
                                                     ) : (
                                                         eventTypes?.map(type => (
-                                                            <SelectItem key={type.id} value={type.name}>{type.name}</SelectItem>
+                                                            <SelectItem key={type.id} value={type.id}>{type.name}</SelectItem>
                                                         ))
                                                     )}
                                                 </SelectContent>

@@ -47,8 +47,8 @@ const EventsGroup = ({ eventType }: { eventType: any }) => {
     
     const eventsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
-        return query(collection(firestore, 'events'), where('category', '==', eventType.name));
-    }, [firestore, eventType.name]);
+        return query(collection(firestore, 'events'), where('categoryId', '==', eventType.id));
+    }, [firestore, eventType.id]);
 
     const { data: events, isLoading } = useCollection(eventsQuery);
 
@@ -142,3 +142,5 @@ export default function EventsPage() {
         </div>
     );
 }
+
+    
