@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -22,7 +23,16 @@ const PaymentPageContent = () => {
         return doc(firestore, 'registrations', id);
     }, [firestore, id]);
 
-    const { data: registration, isLoading } = useDoc(registrationRef);
+    const { data: registration, isLoading: isRegistrationLoading } = useDoc(registrationRef);
+
+    const eventRef = useMemoFirebase(() => {
+        if (!firestore || !registration?.eventId) return null;
+        return doc(firestore, 'events', registration.eventId);
+    }, [firestore, registration?.eventId]);
+
+    const { data: event, isLoading: isEventLoading } = useDoc(eventRef);
+    
+    const isLoading = isRegistrationLoading || isEventLoading;
 
     if (isLoading) {
         return (
@@ -58,6 +68,21 @@ const PaymentPageContent = () => {
         month: 'long',
         year: 'numeric',
     });
+    
+    const formatDateRange = (start: string, end: string) => {
+        if (!start || !end) return '';
+        const startDate = new Date(start);
+        const endDate = new Date(end);
+        const startMonth = startDate.toLocaleString('id-ID', { month: 'long' });
+        const endMonth = endDate.toLocaleString('id-ID', { month: 'long' });
+        
+        if (startMonth === endMonth) {
+            return `${startDate.getDate()} - ${endDate.getDate()} ${endMonth} ${endDate.getFullYear()}`;
+        } else {
+            return `${startDate.getDate()} ${startMonth} - ${endDate.getDate()} ${endMonth} ${endDate.getFullYear()}`;
+        }
+  }
+
 
     return (
         <>
@@ -110,10 +135,16 @@ const PaymentPageContent = () => {
                                     </thead>
                                     <tbody>
                                         <tr className="border-b dark:border-gray-700">
-                                            <td className="p-3">
+                                            <td className="p-3 align-top">
                                                 <p className="font-semibold text-neutral dark:text-gray-300">Biaya Camp: {registration.eventName}</p>
+                                                {event && (
+                                                    <div className="text-xs text-neutral-subtle mt-1">
+                                                        <p>{formatDateRange(event.startDate, event.endDate)}</p>
+                                                        <p>{event.location}</p>
+                                                    </div>
+                                                )}
                                             </td>
-                                            <td className="p-3 text-right text-neutral dark:text-gray-300">Rp {registration.eventPrice.toLocaleString('id-ID')}</td>
+                                            <td className="p-3 text-right text-neutral dark:text-gray-300 align-top">Rp {registration.eventPrice.toLocaleString('id-ID')}</td>
                                         </tr>
                                         <tr className="border-b dark:border-gray-700">
                                             <td className="p-3">
