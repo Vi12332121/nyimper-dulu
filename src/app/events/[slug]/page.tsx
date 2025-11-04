@@ -6,22 +6,49 @@ import { Button } from '@/components/ui/button';
 import { notFound, useParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { useCollection, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, doc, query, where } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import ReactMarkdown from 'react-markdown';
+import { useEffect, useState } from 'react';
 
 export default function CampDetailPage() {
   const params = useParams();
-  const { id } = params;
+  const slug = params.slug as string;
   const firestore = useFirestore();
+  const [finalEvent, setFinalEvent] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const eventRef = useMemoFirebase(() => {
-    if (!firestore || !id) return null;
-    return doc(firestore, 'events', id as string);
-  }, [firestore, id]);
+  // Query by slug
+  const eventsBySlugQuery = useMemoFirebase(() => {
+    if (!firestore || !slug) return null;
+    return query(collection(firestore, 'events'), where('slug', '==', slug));
+  }, [firestore, slug]);
+  const { data: eventsFromSlug, isLoading: isLoadingSlug } = useCollection(eventsBySlugQuery);
 
-  const { data: event, isLoading } = useDoc(eventRef);
+  // Query by ID (as a fallback)
+  const eventByIdRef = useMemoFirebase(() => {
+    if (!firestore || !slug) return null;
+    // Only attempt this if the slug query is done and found nothing
+    if (!isLoadingSlug && eventsFromSlug?.length === 0) {
+      return doc(firestore, 'events', slug);
+    }
+    return null;
+  }, [firestore, slug, isLoadingSlug, eventsFromSlug]);
+  const { data: eventFromId, isLoading: isLoadingId } = useDoc(eventByIdRef);
+
+  useEffect(() => {
+    if (!isLoadingSlug) {
+      if (eventsFromSlug && eventsFromSlug.length > 0) {
+        setFinalEvent(eventsFromSlug[0]);
+        setIsLoading(false);
+      } else if (!isLoadingId) {
+        // Fallback to checking ID result
+        setFinalEvent(eventFromId);
+        setIsLoading(false);
+      }
+    }
+  }, [isLoadingSlug, eventsFromSlug, isLoadingId, eventFromId]);
 
   const formatDateRange = (start: string, end: string) => {
     const startDate = new Date(start);
@@ -36,43 +63,52 @@ export default function CampDetailPage() {
     }
   }
 
+  if (isLoading) {
+    return (
+      <div className="flex flex-col min-h-screen">
+        <Header />
+        <main className="flex-1">
+          <section className="py-12 md:py-20 bg-white dark:bg-primary/5">
+              <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                  <Skeleton className="h-6 w-1/4 mx-auto" />
+                  <Skeleton className="h-12 w-3/4 mx-auto mt-4" />
+                  <Skeleton className="h-8 w-1/2 mx-auto mt-4" />
+              </div>
+          </section>
+          <section className="py-16 md:py-24">
+              <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-12">
+                  <div className="md:col-span-2 space-y-8">
+                       <Skeleton className="w-full aspect-video rounded-xl" />
+                       <Skeleton className="h-8 w-1/3" />
+                       <Skeleton className="h-20 w-full" />
+                  </div>
+                   <div className="md:col-span-1">
+                      <Skeleton className="w-full h-72 rounded-xl" />
+                  </div>
+              </div>
+          </section>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!finalEvent) {
+    notFound();
+  }
+
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
       <main className="flex-1">
-        {isLoading ? (
-          <>
-            <section className="py-12 md:py-20 bg-white dark:bg-primary/5">
-                <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                    <Skeleton className="h-6 w-1/4 mx-auto" />
-                    <Skeleton className="h-12 w-3/4 mx-auto mt-4" />
-                    <Skeleton className="h-8 w-1/2 mx-auto mt-4" />
-                </div>
-            </section>
-            <section className="py-16 md:py-24">
-                <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-12">
-                    <div className="md:col-span-2 space-y-8">
-                         <Skeleton className="w-full aspect-video rounded-xl" />
-                         <Skeleton className="h-8 w-1/3" />
-                         <Skeleton className="h-20 w-full" />
-                    </div>
-                     <div className="md:col-span-1">
-                        <Skeleton className="w-full h-72 rounded-xl" />
-                    </div>
-                </div>
-            </section>
-          </>
-        ) : !event ? (
-          notFound()
-        ) : (
           <>
             <section className="py-12 md:py-20 bg-white dark:bg-primary/5">
               <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center">
-                  <p className="font-body text-accent-1 font-bold">{event.tags?.join(', ')}</p>
-                  <h1 className="font-display text-primary dark:text-white text-4xl md:text-5xl font-extrabold leading-tight tracking-tighter mt-2">{event.name}</h1>
+                  <p className="font-body text-accent-1 font-bold">{finalEvent.tags?.join(', ')}</p>
+                  <h1 className="font-display text-primary dark:text-white text-4xl md:text-5xl font-extrabold leading-tight tracking-tighter mt-2">{finalEvent.name}</h1>
                   <p className="font-body text-neutral dark:text-gray-300 text-lg md:text-xl max-w-2xl mx-auto mt-4">
-                    {formatDateRange(event.startDate, event.endDate)}
+                    {formatDateRange(finalEvent.startDate, finalEvent.endDate)}
                   </p>
                 </div>
               </div>
@@ -83,15 +119,15 @@ export default function CampDetailPage() {
                 <div className="md:col-span-2">
                   <article className="prose prose-lg dark:prose-invert max-w-none">
                     <Image 
-                      src={event.imageUrl} 
-                      alt={event.name}
+                      src={finalEvent.imageUrl} 
+                      alt={finalEvent.name}
                       width={800}
                       height={450}
                       className="rounded-xl shadow-lg mb-8 aspect-video object-cover"
                       data-ai-hint="event illustration"
                     />
 
-                    <ReactMarkdown>{event.description}</ReactMarkdown>
+                    <ReactMarkdown>{finalEvent.description}</ReactMarkdown>
                     
                   </article>
                 </div>
@@ -107,15 +143,15 @@ export default function CampDetailPage() {
                     <div className="space-y-3 text-sm font-body">
                         <div className="flex justify-between">
                             <span className="text-neutral dark:text-gray-400">Durasi:</span>
-                            <span className="font-medium text-primary dark:text-white text-right">{event.duration}</span>
+                            <span className="font-medium text-primary dark:text-white text-right">{finalEvent.duration}</span>
                         </div>
                         <div className="flex justify-between">
                             <span className="text-neutral dark:text-gray-400">Biaya:</span>
-                            <span className="font-medium text-primary dark:text-white">Rp {event.price?.toLocaleString('id-ID')}</span>
+                            <span className="font-medium text-primary dark:text-white">Rp {finalEvent.price?.toLocaleString('id-ID')}</span>
                         </div>
                          <div className="flex justify-between">
                             <span className="text-neutral dark:text-gray-400">Lokasi:</span>
-                            <span className="font-medium text-primary dark:text-white">{event.location}</span>
+                            <span className="font-medium text-primary dark:text-white">{finalEvent.location}</span>
                         </div>
                     </div>
                   </div>
@@ -123,7 +159,6 @@ export default function CampDetailPage() {
               </div>
             </section>
           </>
-        )}
       </main>
       <Footer />
     </div>
