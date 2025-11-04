@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -35,7 +34,7 @@ const EventCard = ({ event }: { event: any }) => (
         <Button
             asChild
             className="flex-shrink-0 w-full sm:w-auto mt-4 sm:mt-0 flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 px-6 bg-accent-1 text-primary text-sm font-bold leading-normal tracking-wide hover:opacity-90 transition-opacity">
-            <Link href={`/events/${event.slug || event.id}`}> 
+            <Link href={`/events/detail/${event.id}`}> 
                 <span className="truncate">Detail &amp; Daftar</span>
             </Link>
         </Button>

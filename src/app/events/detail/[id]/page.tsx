@@ -1,4 +1,3 @@
-
 'use client';
 
 import Header from '@/components/landing/header';
@@ -7,64 +6,23 @@ import { Button } from '@/components/ui/button';
 import { notFound, useParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useCollection, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where, limit, doc } from 'firebase/firestore';
+import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import ReactMarkdown from 'react-markdown';
-import { useEffect, useState } from 'react';
 
 export default function CampDetailPage() {
   const params = useParams();
-  const { slug } = params;
+  const { id } = params;
   const firestore = useFirestore();
 
-  const [event, setEvent] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isNotFound, setIsNotFound] = useState(false);
+  const eventRef = useMemoFirebase(() => {
+    if (!firestore || !id) return null;
+    return doc(firestore, 'events', id as string);
+  }, [firestore, id]);
 
-  // Query 1: Find event by slug field. This is the primary method.
-  const eventQueryBySlug = useMemoFirebase(() => {
-    if (!firestore || !slug) return null;
-    return query(collection(firestore, 'events'), where('slug', '==', slug as string), limit(1));
-  }, [firestore, slug]);
-  const { data: eventsBySlug, isLoading: isLoadingBySlug } = useCollection(eventQueryBySlug);
+  const { data: event, isLoading } = useDoc(eventRef);
 
-  // Fallback: Reference event by treating slug as ID. Only run if the slug query is done and found nothing.
-  const eventRefById = useMemoFirebase(() => {
-    // This query will only run when isLoadingBySlug is false and eventsBySlug is empty.
-    if (firestore && slug && !isLoadingBySlug && (!eventsBySlug || eventsBySlug.length === 0)) {
-        return doc(firestore, 'events', slug as string);
-    }
-    return null;
-  }, [firestore, slug, isLoadingBySlug, eventsBySlug]);
-  const { data: eventById, isLoading: isLoadingById } = useDoc(eventRefById);
-
-  useEffect(() => {
-    // Determine the final loading state
-    const stillLoading = isLoadingBySlug || isLoadingById;
-    setIsLoading(stillLoading);
-
-    if (stillLoading) return; // Wait until all data fetching is complete
-
-    // Prioritize the result from the slug query
-    if (eventsBySlug && eventsBySlug.length > 0) {
-      setEvent(eventsBySlug[0]);
-      setIsNotFound(false);
-      return;
-    }
-
-    // If slug query found nothing, use the result from the ID-based fallback
-    if (eventById) {
-      setEvent(eventById);
-      setIsNotFound(false);
-      return;
-    }
-
-    // If both methods found nothing after loading, then it's truly not found.
-    setIsNotFound(true);
-
-  }, [eventsBySlug, eventById, isLoadingBySlug, isLoadingById]);
-  
   if (isLoading) {
     return (
         <div className="flex flex-col min-h-screen">
@@ -95,15 +53,8 @@ export default function CampDetailPage() {
     )
   }
 
-  // After all loading is complete, if notFound is true, then call notFound().
-  if (isNotFound) {
-    notFound();
-  }
-  
   if (!event) {
-    // This case should ideally not be hit if isLoading and isNotFound are handled correctly,
-    // but it's a safeguard.
-    return null;
+    notFound();
   }
   
   const formatDateRange = (start: string, end: string) => {
