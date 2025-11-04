@@ -45,7 +45,12 @@ const Footer = () => {
                     </div>
                 </div>
                 <div className="mt-8 border-t border-gray-700 pt-8 flex flex-col md:flex-row items-center justify-between">
-                    <p className="text-base text-gray-400">© 2024 futureskillscamp. All rights reserved.</p>
+                     <p className="text-base text-gray-400">
+                        © 2025 futureskillscamp by{' '}
+                        <a href="https://eudeka.id" target="_blank" rel="noopener noreferrer" className="hover:text-white underline">
+                            eudeka.id
+                        </a>
+                    </p>
                     <div className="flex items-center gap-3 mt-4 md:mt-0">
                         <Logo />
                     </div>
