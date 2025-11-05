@@ -2,6 +2,7 @@
 
 import { getFirebaseAdmin } from '@/firebase/server-init';
 import { v4 as uuidv4 } from 'uuid';
+import { firebaseConfig } from '@/firebase/config';
 
 export async function uploadQrisImage(formData: FormData): Promise<{ success: boolean; url?: string; message?: string }> {
   try {
@@ -22,7 +23,8 @@ export async function uploadQrisImage(formData: FormData): Promise<{ success: bo
     }
 
     const { storage } = getFirebaseAdmin();
-    const bucket = storage.bucket();
+    // Explicitly specify the bucket name
+    const bucket = storage.bucket(firebaseConfig.storageBucket);
 
     const fileExtension = file.name.split('.').pop();
     const fileName = `public/qris/${uuidv4()}.${fileExtension}`;
@@ -45,7 +47,7 @@ export async function uploadQrisImage(formData: FormData): Promise<{ success: bo
 
     return { success: true, url: publicUrl };
 
-  } catch (error: any) {
+  } catch (error: any)
     console.error('Gagal mengunggah file QRIS:', error);
     return { success: false, message: error.message || 'Terjadi kesalahan di server saat mengunggah file.' };
   }

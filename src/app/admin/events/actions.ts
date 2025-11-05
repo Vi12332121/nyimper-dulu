@@ -2,6 +2,7 @@
 
 import { getFirebaseAdmin } from '@/firebase/server-init';
 import { v4 as uuidv4 } from 'uuid';
+import { firebaseConfig } from '@/firebase/config';
 
 export async function uploadEventHeaderImage(formData: FormData): Promise<{ success: boolean; url?: string; message?: string }> {
   try {
@@ -21,7 +22,8 @@ export async function uploadEventHeaderImage(formData: FormData): Promise<{ succ
     }
 
     const { storage } = getFirebaseAdmin();
-    const bucket = storage.bucket();
+    // Explicitly specify the bucket name
+    const bucket = storage.bucket(firebaseConfig.storageBucket);
 
     const fileExtension = file.name.split('.').pop();
     const fileName = `Header/${uuidv4()}.${fileExtension}`;
