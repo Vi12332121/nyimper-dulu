@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -17,6 +17,8 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import WysiwygEditor from '@/components/admin/wysiwyg-editor';
+import { uploadEventHeaderImage } from '@/app/admin/events/actions';
+import Image from 'next/image';
 
 const eventSchema = z.object({
     name: z.string().min(3, "Nama acara minimal 3 karakter."),
@@ -40,7 +42,6 @@ function formatDateForInput(dateStr: string | undefined): string {
     if (!dateStr) return '';
     try {
         const date = new Date(dateStr);
-        // Adjust for potential timezone offsets when creating the date from a string
         const userTimezoneOffset = date.getTimezoneOffset() * 60000;
         const adjustedDate = new Date(date.getTime() + userTimezoneOffset);
         
@@ -56,7 +57,6 @@ function formatDateForInput(dateStr: string | undefined): string {
 function formatDateTimeForInput(dateTime: any | undefined): string {
     if (!dateTime) return '';
     try {
-        // Handle both Firestore Timestamp and string dates
         const date = dateTime.toDate ? dateTime.toDate() : new Date(dateTime);
         if (isNaN(date.getTime())) return '';
 
@@ -78,6 +78,9 @@ export default function EditEventPage() {
     const { id } = params;
     const { toast } = useToast();
     const firestore = useFirestore();
+    const [isUploading, setIsUploading] = useState(false);
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const eventRef = useMemoFirebase(() => {
         if (!firestore || !id) return null;
@@ -110,7 +113,6 @@ export default function EditEventPage() {
         },
     });
     
-    // Using useEffect to populate form when data is loaded
     useEffect(() => {
         if (eventData) {
             form.reset({
@@ -122,8 +124,23 @@ export default function EditEventPage() {
                 registrationOpenDate: formatDateTimeForInput(eventData.registrationOpenDate),
                 registrationCloseDate: formatDateTimeForInput(eventData.registrationCloseDate),
             });
+            if (eventData.imageUrl) {
+                setPreviewUrl(eventData.imageUrl);
+            }
         }
     }, [eventData, form]);
+
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setPreviewUrl(reader.result as string);
+                form.setValue('imageUrl', reader.result as string, { shouldValidate: true });
+            };
+            reader.readAsDataURL(file);
+        }
+    };
 
 
     const onSubmit = async (data: z.infer<typeof eventSchema>) => {
@@ -136,10 +153,35 @@ export default function EditEventPage() {
             return;
         }
 
+        setIsUploading(true);
+        let finalImageUrl = data.imageUrl;
+        const file = fileInputRef.current?.files?.[0];
+
+        // If there's a new file selected (previewUrl will be a data URL)
+        if (file && previewUrl && previewUrl.startsWith('data:')) {
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                const result = await uploadEventHeaderImage(formData);
+
+                if (result.success && result.url) {
+                    finalImageUrl = result.url;
+                } else {
+                    throw new Error(result.message || 'Gagal mengunggah file.');
+                }
+            } catch (error: any) {
+                toast({ variant: "destructive", title: "Gagal Mengunggah", description: error.message });
+                setIsUploading(false);
+                return;
+            }
+        }
+
+
         const selectedEventType = eventTypes.find(et => et.id === data.categoryId);
 
         const updatedEventData = {
             ...data,
+            imageUrl: finalImageUrl,
             categoryName: selectedEventType ? selectedEventType.name : '',
             tags: data.tags?.split(',').map(tag => tag.trim()).filter(tag => tag) || [],
             updatedAt: serverTimestamp(),
@@ -159,6 +201,8 @@ export default function EditEventPage() {
                 requestResourceData: updatedEventData,
               });
               errorEmitter.emit('permission-error', permissionError);
+        } finally {
+            setIsUploading(false);
         }
     };
 
@@ -257,17 +301,38 @@ export default function EditEventPage() {
                                     control={form.control}
                                     name="imageUrl"
                                     render={({ field }) => (
-                                        <FormItem className="md:col-span-2">
-                                            <FormLabel>URL Gambar Header</FormLabel>
+                                    <FormItem className="md:col-span-2">
+                                        <FormLabel>Gambar Header</FormLabel>
+                                        <div className="flex items-center gap-4">
+                                            {previewUrl && (
+                                                <Image
+                                                    src={previewUrl}
+                                                    alt="Pratinjau Gambar Header"
+                                                    width={120}
+                                                    height={68}
+                                                    className="rounded-md border p-1 object-cover aspect-video"
+                                                />
+                                            )}
+                                            <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}>
+                                                <span className="material-symbols-outlined mr-2 text-sm">upload</span>
+                                                Ganti Gambar
+                                            </Button>
                                             <FormControl>
-                                                <Input placeholder="https://contoh.com/gambar.jpg" {...field} />
+                                                <Input
+                                                    type="file"
+                                                    className="hidden"
+                                                    ref={fileInputRef}
+                                                    onChange={handleFileChange}
+                                                    accept="image/png, image/jpeg, image/webp"
+                                                />
                                             </FormControl>
-                                            <FormDescription>
-                                                Tempel URL ke gambar header.
-                                            </FormDescription>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
+                                        </div>
+                                         <FormDescription>
+                                           Unggah gambar header untuk acara Anda.
+                                        </FormDescription>
+                                        <FormMessage />
+                                    </FormItem>
+                                     )}
                                 />
                                 <FormField
                                     control={form.control}
@@ -445,9 +510,9 @@ export default function EditEventPage() {
                             <Button variant="outline" className="text-accent-2 border-accent-2/50 hover:bg-accent-2/10 hover:text-accent-2" type="button" onClick={() => router.back()}>
                                 <span>Batal</span>
                             </Button>
-                            <Button className="bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity" type="submit" disabled={form.formState.isSubmitting}>
+                            <Button className="bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity" type="submit" disabled={form.formState.isSubmitting || isUploading}>
                                 <span className="material-symbols-outlined fill text-lg">save</span>
-                                <span className="truncate">Simpan Perubahan</span>
+                                <span className="truncate">{isUploading ? 'Mengunggah...' : 'Simpan Perubahan'}</span>
                             </Button>
                         </div>
                     </form>

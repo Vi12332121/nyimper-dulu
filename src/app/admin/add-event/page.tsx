@@ -1,7 +1,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -16,6 +16,8 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import WysiwygEditor from '@/components/admin/wysiwyg-editor';
+import { uploadEventHeaderImage } from '@/app/admin/events/actions';
+import Image from 'next/image';
 
 const eventSchema = z.object({
     name: z.string().min(3, "Nama acara minimal 3 karakter."),
@@ -41,6 +43,10 @@ export default function AddEventPage() {
     const { toast } = useToast();
     const firestore = useFirestore();
     const { user, isUserLoading } = useUser();
+    const [isUploading, setIsUploading] = useState(false);
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
     const eventsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'events') : null, [firestore]);
     const eventTypesQuery = useMemoFirebase(() => firestore ? collection(firestore, 'event-types') : null, [firestore]);
     const { data: eventTypes, isLoading: isLoadingEventTypes } = useCollection(eventTypesQuery);
@@ -66,6 +72,19 @@ export default function AddEventPage() {
         },
     });
 
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setPreviewUrl(reader.result as string);
+                form.setValue('imageUrl', reader.result as string, { shouldValidate: true });
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+
     const onSubmit = async (data: z.infer<typeof eventSchema>) => {
         if (!user) {
             toast({
@@ -84,11 +103,34 @@ export default function AddEventPage() {
             });
             return;
         }
+
+        setIsUploading(true);
+        let finalImageUrl = data.imageUrl;
+
+        const file = fileInputRef.current?.files?.[0];
+        if (file && previewUrl) { // Only upload if there's a new file selected
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                const result = await uploadEventHeaderImage(formData);
+
+                if (result.success && result.url) {
+                    finalImageUrl = result.url;
+                } else {
+                    throw new Error(result.message || 'Gagal mengunggah file.');
+                }
+            } catch (error: any) {
+                toast({ variant: "destructive", title: "Gagal Mengunggah", description: error.message });
+                setIsUploading(false);
+                return;
+            }
+        }
         
         const selectedEventType = eventTypes.find(et => et.id === data.categoryId);
 
         const eventData = {
             ...data,
+            imageUrl: finalImageUrl,
             categoryName: selectedEventType ? selectedEventType.name : '',
             tags: data.tags?.split(',').map(tag => tag.trim()).filter(tag => tag) || [],
             status: 'Akan Datang',
@@ -110,6 +152,8 @@ export default function AddEventPage() {
                 requestResourceData: eventData,
               });
               errorEmitter.emit('permission-error', permissionError);
+        } finally {
+            setIsUploading(false);
         }
     };
     
@@ -187,21 +231,42 @@ export default function AddEventPage() {
                                         </FormItem>
                                     )}
                                 />
-                                <FormField
+                               <FormField
                                     control={form.control}
                                     name="imageUrl"
                                     render={({ field }) => (
-                                        <FormItem className="md:col-span-2">
-                                            <FormLabel>URL Gambar Header</FormLabel>
+                                    <FormItem className="md:col-span-2">
+                                        <FormLabel>Gambar Header</FormLabel>
+                                        <div className="flex items-center gap-4">
+                                            {previewUrl && (
+                                                <Image
+                                                    src={previewUrl}
+                                                    alt="Pratinjau Gambar Header"
+                                                    width={120}
+                                                    height={68}
+                                                    className="rounded-md border p-1 object-cover aspect-video"
+                                                />
+                                            )}
+                                            <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}>
+                                                <span className="material-symbols-outlined mr-2 text-sm">upload</span>
+                                                Unggah File
+                                            </Button>
                                             <FormControl>
-                                                <Input placeholder="https://contoh.com/gambar.jpg" {...field} />
+                                                <Input
+                                                    type="file"
+                                                    className="hidden"
+                                                    ref={fileInputRef}
+                                                    onChange={handleFileChange}
+                                                    accept="image/png, image/jpeg, image/webp"
+                                                />
                                             </FormControl>
-                                            <FormDescription>
-                                                Tempel URL ke gambar header. Unggah gambar ke layanan hosting dan tempel tautannya di sini.
-                                            </FormDescription>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
+                                        </div>
+                                         <FormDescription>
+                                           Unggah gambar header untuk acara Anda.
+                                        </FormDescription>
+                                        <FormMessage />
+                                    </FormItem>
+                                     )}
                                 />
                                 <FormField
                                     control={form.control}
@@ -379,9 +444,9 @@ export default function AddEventPage() {
                             <Button variant="outline" className="text-accent-2 border-accent-2/50 hover:bg-accent-2/10 hover:text-accent-2" type="button" onClick={() => router.back()}>
                                 <span>Batal</span>
                             </Button>
-                            <Button className="bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity" type="submit" disabled={form.formState.isSubmitting || isUserLoading || !user}>
+                            <Button className="bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity" type="submit" disabled={form.formState.isSubmitting || isUserLoading || !user || isUploading}>
                                 <span className="material-symbols-outlined fill text-lg">add_circle</span>
-                                <span className="truncate">Buat Acara</span>
+                                <span className="truncate">{isUploading ? 'Mengunggah...' : 'Buat Acara'}</span>
                             </Button>
                         </div>
                     </form>
@@ -390,5 +455,3 @@ export default function AddEventPage() {
         </div>
     );
 }
-
-    
