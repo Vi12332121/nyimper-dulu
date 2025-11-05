@@ -4,7 +4,6 @@ import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { firebaseConfig } from './config';
 import * as admin from 'firebase-admin';
-import 'dotenv/config';
 
 // This is a singleton pattern to ensure we only initialize the app once.
 let firebaseAdminApp: FirebaseApp | null = null;
@@ -28,11 +27,21 @@ function initializeFirebaseAdmin() {
             const serviceAccount = JSON.parse(serviceAccountKey);
             appOptions.credential = admin.credential.cert(serviceAccount);
         } catch (e) {
-            console.error("Failed to parse FIREBASE_SERVICE_ACCOUNT_KEY. Ensure it's a valid JSON string.", e);
-            // If parsing fails, we proceed without credentials, relying on ADC.
+            console.error("====================================================================");
+            console.error("!!! FIREBASE ADMIN SDK INITIALIZATION ERROR !!!");
+            console.error("Failed to parse FIREBASE_SERVICE_ACCOUNT_KEY.");
+            console.error("Ensure it's the complete, valid JSON string from your service account file.");
+            console.error("Original Error:", e);
+            console.error("====================================================================");
+            // Proceed without credentials, which will likely cause auth-dependent operations to fail.
         }
     } else {
-        console.warn("FIREBASE_SERVICE_ACCOUNT_KEY is not set. Using Application Default Credentials (ADC) for Admin SDK. File uploads may fail if not in a managed Google Cloud environment or if gcloud auth is not configured locally.");
+        console.warn("====================================================================");
+        console.warn("!!! FIREBASE ADMIN SDK WARNING !!!");
+        console.warn("FIREBASE_SERVICE_ACCOUNT_KEY is not set in your .env file.");
+        console.warn("Using Application Default Credentials (ADC).");
+        console.warn("File uploads and other admin operations may fail if not in a managed Google Cloud environment or if gcloud auth is not configured locally.");
+        console.warn("====================================================================");
         // No explicit credential, Firebase Admin SDK will try to use ADC.
     }
     
