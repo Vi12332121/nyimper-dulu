@@ -138,7 +138,7 @@ const Header = () => {
                                     <span className="sr-only">Buka menu</span>
                                 </Button>
                             </SheetTrigger>
-                            <SheetContent side="left">
+                            <SheetContent side="left" className="bg-background-light dark:bg-background-dark">
                                 <div className="flex flex-col h-full">
                                     <div className="p-4 border-b">
                                        <Link href="/">
