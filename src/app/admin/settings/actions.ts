@@ -1,5 +1,6 @@
 'use server';
 
+import 'dotenv/config';
 import { getFirebaseAdmin } from '@/firebase/server-init';
 import { v4 as uuidv4 } from 'uuid';
 
