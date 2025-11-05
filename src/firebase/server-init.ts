@@ -22,6 +22,9 @@ function initializeFirebaseAdmin() {
             }, 'admin');
         } else {
             console.warn("FIREBASE_SERVICE_ACCOUNT_KEY is not set. Using default credentials for Admin SDK. Uploads might fail.");
+             // For server-side rendering in environments without the service key,
+            // we can still initialize to access services that don't require auth (like public reads)
+            // or if ADC (Application Default Credentials) are configured.
             firebaseAdminApp = initializeApp({
                 projectId: firebaseConfig.projectId,
                 storageBucket: firebaseConfig.storageBucket,
@@ -34,7 +37,7 @@ function initializeFirebaseAdmin() {
 }
 
 
-export function getFirebaseAdmin() {
+export function initializeFirebase() {
   const app = initializeFirebaseAdmin();
   return {
     app,
@@ -42,3 +45,6 @@ export function getFirebaseAdmin() {
     storage: getStorage(app),
   };
 }
+
+// Legacy export for compatibility with existing code
+export const getFirebaseAdmin = initializeFirebase;
