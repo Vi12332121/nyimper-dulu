@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { useFirestore, useMemoFirebase, useCollection } from '@/firebase';
+import { useFirestore, useMemoFirebase, useCollection, useUser } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
@@ -40,6 +40,7 @@ export default function AddEventPage() {
     const router = useRouter();
     const { toast } = useToast();
     const firestore = useFirestore();
+    const { user, isUserLoading } = useUser();
     const eventsCollection = useMemoFirebase(() => firestore ? collection(firestore, 'events') : null, [firestore]);
     const eventTypesQuery = useMemoFirebase(() => firestore ? collection(firestore, 'event-types') : null, [firestore]);
     const { data: eventTypes, isLoading: isLoadingEventTypes } = useCollection(eventTypesQuery);
@@ -66,6 +67,15 @@ export default function AddEventPage() {
     });
 
     const onSubmit = async (data: z.infer<typeof eventSchema>) => {
+        if (!user) {
+            toast({
+                variant: "destructive",
+                title: "Otentikasi Diperlukan",
+                description: "Anda harus masuk untuk membuat acara.",
+            });
+            return;
+        }
+
         if (!eventsCollection || !eventTypes) {
             toast({
                 variant: "destructive",
@@ -369,7 +379,7 @@ export default function AddEventPage() {
                             <Button variant="outline" className="text-accent-2 border-accent-2/50 hover:bg-accent-2/10 hover:text-accent-2" type="button" onClick={() => router.back()}>
                                 <span>Batal</span>
                             </Button>
-                            <Button className="bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity" type="submit" disabled={form.formState.isSubmitting}>
+                            <Button className="bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity" type="submit" disabled={form.formState.isSubmitting || isUserLoading || !user}>
                                 <span className="material-symbols-outlined fill text-lg">add_circle</span>
                                 <span className="truncate">Buat Acara</span>
                             </Button>
@@ -380,3 +390,5 @@ export default function AddEventPage() {
         </div>
     );
 }
+
+    
