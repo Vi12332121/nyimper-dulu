@@ -4,7 +4,6 @@ import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { firebaseConfig } from './config';
 import * as admin from 'firebase-admin';
-import 'dotenv/config';
 
 // This is a singleton pattern to ensure we only initialize the app once.
 let firebaseAdminApp: FirebaseApp | null = null;
