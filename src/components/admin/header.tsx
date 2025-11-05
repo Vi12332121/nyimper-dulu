@@ -4,8 +4,8 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { usePathname } from 'next/navigation';
-import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
-import AdminSidebar from './sidebar';
+import { Sheet, SheetContent, SheetTrigger, SheetClose } from '../ui/sheet';
+import AdminSidebar, { NavLink } from './sidebar';
 
 const breadcrumbPaths: { [key: string]: { name: string, parent?: string, parentName?: string } } = {
     '/admin': { name: 'Dasbor' },
@@ -105,7 +105,7 @@ export default function AdminHeader() {
                             </Button>
                         </SheetTrigger>
                         <SheetContent side="left" className="p-0 w-64 bg-primary text-white">
-                            <AdminSidebar />
+                             <AdminSidebar />
                         </SheetContent>
                     </Sheet>
                 </div>
