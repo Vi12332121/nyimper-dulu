@@ -85,7 +85,7 @@ export default function AdminHeader() {
     };
 
     return (
-        <header className="flex justify-between items-center gap-4 px-8 py-4 bg-white dark:bg-background-dark border-b border-gray-200 dark:border-gray-700">
+        <header className="sticky top-0 z-10 flex justify-between items-center gap-4 px-8 py-4 bg-white dark:bg-background-dark border-b border-gray-200 dark:border-gray-700">
             <div className="flex items-center gap-4">
                 {pathname === '/admin' ? <h1 className="text-primary dark:text-white text-3xl font-extrabold leading-tight tracking-[-0.033em] font-display">Dasbor</h1> : renderBreadcrumbs()}
             </div>
