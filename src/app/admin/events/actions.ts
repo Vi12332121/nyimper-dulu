@@ -22,7 +22,6 @@ export async function uploadEventHeaderImage(formData: FormData): Promise<{ succ
     }
 
     const { storage } = getFirebaseAdmin();
-    // Explicitly specify the bucket name
     const bucket = storage.bucket(firebaseConfig.storageBucket);
 
     const fileExtension = file.name.split('.').pop();
