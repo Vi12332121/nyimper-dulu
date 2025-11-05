@@ -1,15 +1,21 @@
 
+'use client';
+
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export const metadata: Metadata = {
-  title: 'Cerita Camp - Kisah Sukses Alumni FutureSkillsCamp',
-  description: 'Baca kisah inspiratif dan pengalaman tak terlupakan dari para alumni FutureSkillsCamp. Lihat bagaimana mereka mengubah masa depan.',
-};
+// Since this is a client component, we handle metadata in the parent or via useEffect
+// export const metadata: Metadata = {
+//   title: 'Cerita Camp - Kisah Sukses Alumni FutureSkillsCamp',
+//   description: 'Baca kisah inspiratif dan pengalaman tak terlupakan dari para alumni FutureSkillsCamp. Lihat bagaimana mereka mengubah masa depan.',
+// };
 
 const testimonials = [
   {
@@ -35,52 +41,50 @@ const testimonials = [
   },
 ];
 
-const galleryImages = [
-  {
-    src: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBTjT9ujT76khIuOifGlyH6jqWTDelL9DyfBtyFe9ppQsS64yQ85BrDAUsSjORDunRX_17BJvJawxRVtv3RoI62XNr0-PUD2Tyn2kvh0CEE0VurbeVoF44NUXLilH4kEPKlsV6l_474ktQpHdW52YqnPYWIsFozL6QAblxCTb7hNFwaJ8Al2CBoEAuJlPwe4XzjJc0Dz93AWoyi-KSAcgWS9T8YnI-YBS-djbIcAfH86JyuT-Y8djy5GL1hPKO3n4ivnZwVFeyULcoG',
-    alt: 'Siswa berkolaborasi di sekitar meja dengan laptop dan prototipe.',
-    hint: 'students collaborating',
-    className: '',
-  },
-  {
-    src: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDM-FLSJgdyCJgGlz5cnZM6FTVNsS0L7p-ZJu8Ef7aslibXBUrYML1TpSwIWmwctrT1WYwNjevNRuZ_vwMvxataSMvliH92CpuZcJmEnq78sMjlHK-uLISxl_JA_2J-yPxlR7aYmfHhJwmJTfYUZrIuiYWdU6Ba_s6FmUu9-n1Ql1tkaIscohXIB1defqZxFaFSPNLgax8DPvCSo5NMJNqmKwVSqCHYUoFi700O02dmPC9eQSzk5FdHNmszmvc8NKdpIFRZZ8aFilcG',
-    alt: 'Seorang siswa mempresentasikan proyek mereka kepada panel juri.',
-    hint: 'student presenting',
-    className: '',
-  },
-  {
-    src: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAhxotp2JzccBLFUhVdju8K0x1BPL6G3xMF0ylnYV3ju_NSPWVb98f3EYwfN2ZRgU2AAQ0zGV8ZAWDGfYtwdix8g7GMkvqPYCCTzILx5V7zr28VXHQcpZpaZzpXx7LFn5_rBmfW8O2V_hrnBg6Rg7AyDRytRTuxeXr5bVzeLqJAFhkUhkRzvBLrGeSv07bQgz0acxagYeWcYx10_BE_CX6qjMdJ77_5NdFcGoNk-rCvbgJdsUDxRjFVpbvfzlu8yhUjWR6swmLWgs-A',
-    alt: 'Close-up proyek robotika yang sedang beraksi.',
-    hint: 'robotics project',
-    className: '',
-  },
-  {
-    src: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDTx--kIxDu0iFHp1wszhU1RH7ZNAM8I4xkpFMguk_8H9OCCw99z3CUlUyHQyl9fWcpPOxHTP6YYD1gb4DUXCtJyYGNwtpZ53rAF_U5upnskeMQWoh8aAv2pl26pdYJCEA-4v30PhKeZBrtNYwyJ2Q2xhnPYAxCbSOXSuxWibo0f9BlEHcha8wHNv5fgQxHknX8h4osP2znVB6ep-yuEblqrFylT-1IZ6hQSdCkVsIYZvP2pAkSyf1sPi3pRp-sq_gXdSQWetOKTMPP',
-    alt: 'Sekelompok siswa tersenyum berpose untuk foto dengan sertifikat mereka.',
-    hint: 'students with certificates',
-    className: '',
-  },
-  {
-    src: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB9M1wSmiJVAHreoT3ec9eg6PG5rgCpKcZCnHV0n-BIK4Mx5SVSVvwGl7xr5MzljxPosHlP76nL1KrdM60-yin9ExzD9EkvvywBNlcxtv8b-47Ut-m5A24UREyHPA0Zmvfnb9JJstt11pVREkZjLw37k8RhDTfc1Vu-cuf0kwMvm_V5Cl4nJ-2WI9BW4BvoujvHrZgItQuP7citAzr9lYR8K8n2Dr35rfMYbUOlNFmtuZ7H4OwTMXBgR3aGiRqtx6f7SxulhGyhg5Bg',
-    alt: 'Tampilan lebar ruang kelas yang ramai selama lokakarya.',
-    hint: 'classroom workshop',
-    className: 'col-span-2',
-  },
-  {
-    src: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDn8ARYDFfQJcoAh_fVkzxjvD-behHOjcZdUYvcevJsVhnyUI1D0Vxk170y2KCNIzMecvXQKKOdjcwkVMnh8UbCpNNPvGCgnkV0gTgfCcU2dSyLR9NBg8vpRfGGVYmqh54TCPndropY65Dv4uTZW9ECOZi8fie9kIUK3ThsjRDgXK2EeOrO9PTE_9oou5k9X7vAgxd6ASaTpZswGYq-CZ_xx3owU7oEO_t2V7lcgXm_3pz3abvdJ7HPzxml4ui3v-LY7yUlBRfSD6mz',
-    alt: 'Seorang mentor membimbing seorang siswa secara langsung.',
-    hint: 'mentor guiding student',
-    className: '',
-  },
-  {
-    src: 'https://lh3.googleusercontent.com/aida-public/AB6AXuD98otKEMghCw5Z6m0bW3tkREIpwsrND7COOhPepoXtAOP9ZP7SFMGF9dx11EP6MEwpfNVpgKmy9_oUCjzy_qi68HfDeRZOuAt-m0gCIE_uQUaMh8xzv8krIE9yURu_NtetlMtdIR1uctyOi34G-JaOUP0BDcLjwUtLo8DD3_OmvKlDu3YfPRG9CndTSRZ-wZb4mwiRvLnHUDhanK0PzL1L84p2-gCWMmBGcns1SsZffflffEP1RSYgI3hHl6bHT_YxC4cKaHz0RAlh',
-    alt: 'Siswa terlibat dalam pengalaman realitas virtual.',
-    hint: 'virtual reality experience',
-    className: '',
-  },
-];
+const GalleryItem = ({ item }: { item: any }) => {
+    if (item.mediaType === 'image') {
+        return (
+            <div className="aspect-w-1 aspect-h-1 rounded-xl overflow-hidden group">
+                <Image src={item.embedUrl} alt={item.title} layout="fill" className="object-cover transition-transform duration-300 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                    <h3 className="text-white font-bold text-lg">{item.title}</h3>
+                </div>
+            </div>
+        );
+    }
+
+    if (item.mediaType === 'video' || item.mediaType === 'instagram') {
+        let embedSrc = item.embedUrl;
+        if (item.mediaType === 'instagram' && !embedSrc.includes('/embed')) {
+            embedSrc = `${embedSrc}embed`;
+        }
+        
+        return (
+            <div className="aspect-w-1 aspect-h-1 rounded-xl overflow-hidden">
+                <iframe 
+                    src={embedSrc}
+                    className="w-full h-full"
+                    allowFullScreen 
+                    scrolling="no" 
+                    allowTransparency 
+                    frameBorder="0">
+                </iframe>
+            </div>
+        );
+    }
+    
+    return null;
+}
 
 export default function CampStoriesPage() {
+  const firestore = useFirestore();
+  const storiesQuery = useMemoFirebase(() => {
+      if (!firestore) return null;
+      return query(collection(firestore, 'camp-stories'), orderBy('createdAt', 'desc'));
+  }, [firestore]);
+
+  const { data: stories, isLoading } = useCollection(storiesQuery);
+
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
@@ -128,19 +132,19 @@ export default function CampStoriesPage() {
           </div>
           <h2 className="font-display text-primary dark:text-white text-3xl font-bold leading-tight tracking-[-0.015em] px-4 pb-4 pt-16 text-center">Galeri Momen Camp</h2>
           <p className="text-center max-w-2xl mx-auto px-4 pb-12 text-neutral-subtle">Melihat lebih dekat keseruan, kolaborasi, dan inovasi yang terjadi di setiap camp.</p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 px-4 w-full">
-             {galleryImages.map((image, index) => (
-                <div key={index} className={`aspect-square rounded-xl overflow-hidden ${image.className}`}>
-                    <Image
-                        src={image.src}
-                        alt={image.alt}
-                        width={400}
-                        height={400}
-                        className="w-full h-full object-cover"
-                        data-ai-hint={image.hint}
-                    />
-                </div>
-             ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 px-4 w-full">
+             {isLoading ? (
+                Array.from({ length: 6 }).map((_, index) => (
+                    <div key={index} className="aspect-w-1 aspect-h-1">
+                        <Skeleton className="w-full h-full rounded-xl" />
+                    </div>
+                ))
+             ) : (
+                stories?.map((story) => <GalleryItem key={story.id} item={story} />)
+             )}
+             {!isLoading && (!stories || stories.length === 0) && (
+                <p className="col-span-full text-center text-neutral-subtle py-10">Belum ada item galeri yang ditambahkan.</p>
+             )}
           </div>
           <div className="w-full bg-primary text-white rounded-xl mt-20 p-8 md:p-12 text-center flex flex-col items-center">
             <h2 className="font-display text-3xl font-bold">Punya Cerita Sendiri?</h2>

@@ -23,6 +23,7 @@ const mainNavItems = [
     { name: 'Acara & Camp', icon: 'event', href: '/admin/events', matchPaths: ['/admin/add-event', '/admin/edit-event/[id]'] },
     { name: 'Pendaftaran', icon: 'confirmation_number', href: '/admin/registrations',  matchPaths: ['/admin/registrations/[id]'] },
     { name: 'Blog', icon: 'article', href: '/admin/blog', matchPaths: ['/admin/blog/add', '/admin/blog/edit/[id]'] },
+    { name: 'Cerita Camp', icon: 'photo_camera', href: '/admin/camp-stories', matchPaths: ['/admin/camp-stories/add', '/admin/camp-stories/edit/[id]'] },
 ];
 
 const managementNavItems = [
@@ -186,3 +187,5 @@ export default function AdminSidebar() {
         </aside>
     );
 }
+
+    
