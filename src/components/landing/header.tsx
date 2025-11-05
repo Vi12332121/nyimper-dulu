@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from "next/link";
@@ -16,6 +17,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter, usePathname } from "next/navigation";
+import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 
 const UserProfile = () => {
     const { user } = useUser();
@@ -129,9 +131,57 @@ const Header = () => {
                         )}
                     </div>
                     <div className="md:hidden">
-                        <button className="text-neutral dark:text-white">
-                            <span className="material-symbols-outlined">menu</span>
-                        </button>
+                        <Sheet>
+                            <SheetTrigger asChild>
+                                <Button variant="ghost" size="icon">
+                                    <span className="material-symbols-outlined">menu</span>
+                                    <span className="sr-only">Buka menu</span>
+                                </Button>
+                            </SheetTrigger>
+                            <SheetContent side="left">
+                                <div className="flex flex-col h-full">
+                                    <div className="p-4 border-b">
+                                       <Link href="/">
+                                            <Logo />
+                                        </Link>
+                                    </div>
+                                    <nav className="flex flex-col gap-4 p-4">
+                                        {navLinks.map(link => (
+                                            <SheetClose asChild key={link.href}>
+                                                <Link
+                                                    href={link.href}
+                                                    className="font-medium text-lg text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white"
+                                                >
+                                                    {link.label}
+                                                </Link>
+                                            </SheetClose>
+                                        ))}
+                                    </nav>
+                                    <div className="mt-auto p-4 border-t space-y-4">
+                                         {isUserLoading ? (
+                                            <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse" />
+                                        ) : user ? (
+                                            <UserProfile />
+                                        ) : (
+                                            <>
+                                                <SheetClose asChild>
+                                                    <Button asChild variant="outline" className="w-full text-sm font-bold">
+                                                        <Link href="/login">Masuk</Link>
+                                                    </Button>
+                                                </SheetClose>
+                                                <SheetClose asChild>
+                                                    <Button asChild className="w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-5 bg-primary text-white text-sm font-bold leading-normal tracking-wide hover:bg-opacity-90 transition-colors">
+                                                        <Link href="/register">
+                                                            <span className="truncate">Daftar Camp</span>
+                                                        </Link>
+                                                    </Button>
+                                                </SheetClose>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+                            </SheetContent>
+                        </Sheet>
                     </div>
                 </div>
             </div>
