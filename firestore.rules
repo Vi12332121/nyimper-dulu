@@ -123,12 +123,11 @@ service cloud.firestore {
     }
     
     /**
-     * @description Allows public read for published posts, but admins can read/list all.
+     * @description Allows public read access for all posts. Write access requires authentication.
      * @path /blog/{postId}
      */
     match /blog/{postId} {
-      allow get: if resource.data.status == 'published' || isSignedIn();
-      allow list: if isSignedIn();
+      allow read: if true;
       allow write: if isSignedIn();
     }
 
