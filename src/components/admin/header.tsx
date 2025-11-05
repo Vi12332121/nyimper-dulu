@@ -4,6 +4,8 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { usePathname } from 'next/navigation';
+import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
+import AdminSidebar from './sidebar';
 
 const breadcrumbPaths: { [key: string]: { name: string, parent?: string, parentName?: string } } = {
     '/admin': { name: 'Dasbor' },
@@ -92,16 +94,29 @@ export default function AdminHeader() {
     };
 
     return (
-        <header className="sticky top-0 z-10 flex justify-between items-center gap-4 px-8 py-4 bg-white dark:bg-background-dark border-b border-gray-200 dark:border-gray-700">
+        <header className="sticky top-0 z-10 flex justify-between items-center gap-4 px-4 sm:px-8 py-4 bg-white dark:bg-background-dark border-b border-gray-200 dark:border-gray-700">
             <div className="flex items-center gap-4">
-                {pathname === '/admin' ? <h1 className="text-primary dark:text-white text-3xl font-extrabold leading-tight tracking-[-0.033em] font-display">Dasbor</h1> : renderBreadcrumbs()}
+                <div className="md:hidden">
+                    <Sheet>
+                        <SheetTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                                <span className="material-symbols-outlined">menu</span>
+                                <span className="sr-only">Buka menu</span>
+                            </Button>
+                        </SheetTrigger>
+                        <SheetContent side="left" className="p-0 w-64 bg-primary text-white">
+                            <AdminSidebar />
+                        </SheetContent>
+                    </Sheet>
+                </div>
+                {pathname === '/admin' ? <h1 className="text-primary dark:text-white text-2xl sm:text-3xl font-extrabold leading-tight tracking-[-0.033em] font-display">Dasbor</h1> : renderBreadcrumbs()}
             </div>
             <div className="flex items-center gap-4">
                 <button className="p-2 text-gray-500 dark:text-gray-400 hover:text-neutral dark:hover:text-white">
                     <span className="material-symbols-outlined">notifications</span>
                 </button>
                  {pathname === '/admin/users' && (
-                    <Button asChild className="bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity">
+                    <Button asChild className="bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity hidden sm:flex">
                         <Link href="/admin/add-user">
                             <span className="material-symbols-outlined fill text-lg">add_circle</span>
                             <span className="truncate">Tambah Pengguna</span>
