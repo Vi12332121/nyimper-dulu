@@ -27,6 +27,7 @@ import {
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import Link from 'next/link';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 
 const eventTypeSchema = z.object({
   name: z.string().min(3, "Nama jenis acara minimal 3 karakter."),
@@ -222,7 +223,7 @@ const EventTypesTable = () => {
                         <th className="px-6 py-3 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Nama</th>
                         <th className="px-6 py-3 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Periode</th>
                         <th className="px-6 py-3 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Status</th>
-                        <th className="px-6 py-3 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Aksi</th>
+                        <th className="px-6 py-3 text-right text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Aksi</th>
                     </tr>
                 </thead>
                  <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
@@ -240,29 +241,37 @@ const EventTypesTable = () => {
                                     {type.isPublished ? 'Published' : 'Draft'}
                                 </span>
                             </td>
-                            <td className="px-6 py-4">
-                               <div className="flex items-center gap-2">
-                                    <Button variant="outline" size="sm" asChild>
-                                        <Link href={`/admin/event-types/edit/${type.id}`}>Ubah</Link>
-                                    </Button>
-                                    <AlertDialog>
-                                    <AlertDialogTrigger asChild>
-                                        <Button variant="destructive" size="sm">Hapus</Button>
-                                    </AlertDialogTrigger>
-                                    <AlertDialogContent>
-                                        <AlertDialogHeader>
-                                        <AlertDialogTitle>Anda yakin?</AlertDialogTitle>
-                                        <AlertDialogDescription>
-                                            Tindakan ini tidak dapat dibatalkan. Ini akan menghapus jenis acara secara permanen.
-                                        </AlertDialogDescription>
-                                        </AlertDialogHeader>
-                                        <AlertDialogFooter>
-                                        <AlertDialogCancel>Batal</AlertDialogCancel>
-                                        <AlertDialogAction onClick={() => handleDelete(type.id)}>Hapus</AlertDialogAction>
-                                        </AlertDialogFooter>
-                                    </AlertDialogContent>
-                                    </AlertDialog>
-                               </div>
+                            <td className="px-6 py-4 text-right">
+                               <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                                            <span className="material-symbols-outlined text-lg">more_vert</span>
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                        <DropdownMenuItem asChild>
+                                            <Link href={`/admin/event-types/edit/${type.id}`}>Ubah</Link>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuSeparator />
+                                        <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                 <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-accent-2 focus:bg-accent-2/10 focus:text-accent-2">Hapus</DropdownMenuItem>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                <AlertDialogTitle>Anda yakin?</AlertDialogTitle>
+                                                <AlertDialogDescription>
+                                                    Tindakan ini tidak dapat dibatalkan. Ini akan menghapus jenis acara secara permanen.
+                                                </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                <AlertDialogCancel>Batal</AlertDialogCancel>
+                                                <AlertDialogAction onClick={() => handleDelete(type.id)}>Hapus</AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
                             </td>
                         </tr>
                     ))}
@@ -294,5 +303,3 @@ export default function AdminEventTypesPage() {
         </div>
     );
 }
-
-    

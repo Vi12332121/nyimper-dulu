@@ -7,6 +7,8 @@ import { collection, query } from 'firebase/firestore';
 import { Skeleton } from '../ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import Link from 'next/link';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu';
+import { Button } from '../ui/button';
 
 const roleClasses: { [key: string]: string } = {
   "super-admin": "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200",
@@ -49,7 +51,7 @@ export default function UsersTable() {
                                 <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-48" /></td>
                                 <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-32" /></td>
                                 <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-24" /></td>
-                                <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-20" /></td>
+                                <td className="h-[72px] px-6 py-4"><Skeleton className="h-8 w-8" /></td>
                             </tr>
                         ))}
                     </tbody>
@@ -74,7 +76,7 @@ export default function UsersTable() {
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Nama</th>
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Peran</th>
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Tanggal Bergabung</th>
-                        <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Aksi</th>
+                        <th className="px-6 py-4 text-right text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Aksi</th>
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
@@ -106,8 +108,19 @@ export default function UsersTable() {
                                 <td className="h-[72px] px-6 py-4 text-gray-500 dark:text-gray-400 text-sm">
                                     {user.createdAt ? new Date(user.createdAt.seconds * 1000).toLocaleDateString('id-ID') : 'N/A'}
                                 </td>
-                                <td className="h-[72px] px-6 py-4 text-sm font-medium">
-                                    <Link className="text-primary dark:text-accent-1/90 hover:underline" href="#">Ubah Peran</Link>
+                                <td className="h-[72px] px-6 py-4 text-sm font-medium text-right">
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                                                <span className="material-symbols-outlined text-lg">more_vert</span>
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end">
+                                            <DropdownMenuItem>
+                                                Ubah Peran
+                                            </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
                                 </td>
                             </tr>
                         )

@@ -22,6 +22,7 @@ import { Button } from '../ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { errorEmitter } from '@/firebase/error-emitter';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '../ui/dropdown-menu';
 
 const statusClasses: { [key: string]: string } = {
     "Akan Datang": "bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200",
@@ -95,7 +96,7 @@ export default function EventsTable() {
                                 <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-24" /></td>
                                 <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-16" /></td>
                                 <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-24" /></td>
-                                <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-20" /></td>
+                                <td className="h-[72px] px-6 py-4 text-right"><Skeleton className="h-8 w-8 ml-auto" /></td>
                             </tr>
                         ))}
                     </tbody>
@@ -123,7 +124,7 @@ export default function EventsTable() {
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Status</th>
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Kapasitas</th>
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Lokasi</th>
-                        <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Aksi</th>
+                        <th className="px-6 py-4 text-right text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Aksi</th>
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
@@ -144,27 +145,37 @@ export default function EventsTable() {
                             </td>
                             <td className="h-[72px] px-6 py-4 text-gray-500 dark:text-gray-400 text-sm">0 / {event.maxCapacity}</td>
                             <td className="h-[72px] px-6 py-4 text-gray-500 dark:text-gray-400 text-sm">{event.location}</td>
-                            <td className="h-[72px] px-6 py-4 text-sm font-medium">
-                                <div className="flex items-center gap-4">
-                                    <Link className="text-primary dark:text-accent-1/90 hover:underline" href={`/admin/edit-event/${event.id}`}>Ubah</Link>
-                                    <AlertDialog>
-                                        <AlertDialogTrigger asChild>
-                                            <Button variant="link" className="text-accent-2 p-0 h-auto hover:underline">Hapus</Button>
-                                        </AlertDialogTrigger>
-                                        <AlertDialogContent>
-                                            <AlertDialogHeader>
-                                                <AlertDialogTitle>Anda yakin ingin menghapus acara ini?</AlertDialogTitle>
-                                                <AlertDialogDescription>
-                                                    Tindakan ini tidak dapat dibatalkan. Ini akan menghapus acara secara permanen dari server.
-                                                </AlertDialogDescription>
-                                            </AlertDialogHeader>
-                                            <AlertDialogFooter>
-                                                <AlertDialogCancel>Batal</AlertDialogCancel>
-                                                <AlertDialogAction onClick={() => handleDelete(event.id)}>Hapus</AlertDialogAction>
-                                            </AlertDialogFooter>
-                                        </AlertDialogContent>
-                                    </AlertDialog>
-                                </div>
+                            <td className="h-[72px] px-6 py-4 text-sm font-medium text-right">
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                                            <span className="material-symbols-outlined text-lg">more_vert</span>
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                        <DropdownMenuItem asChild>
+                                            <Link href={`/admin/edit-event/${event.id}`}>Ubah</Link>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuSeparator />
+                                        <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                 <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-accent-2 focus:bg-accent-2/10 focus:text-accent-2">Hapus</DropdownMenuItem>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                    <AlertDialogTitle>Anda yakin ingin menghapus acara ini?</AlertDialogTitle>
+                                                    <AlertDialogDescription>
+                                                        Tindakan ini tidak dapat dibatalkan. Ini akan menghapus acara secara permanen dari server.
+                                                    </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                    <AlertDialogCancel>Batal</AlertDialogCancel>
+                                                    <AlertDialogAction onClick={() => handleDelete(event.id)}>Hapus</AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
                             </td>
                         </tr>
                     ))}

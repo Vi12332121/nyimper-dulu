@@ -21,6 +21,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { errorEmitter } from '@/firebase/error-emitter';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 
 const statusClasses: { [key: string]: string } = {
     "draft": "bg-gray-200 text-gray-700 dark:bg-gray-600 dark:text-gray-200",
@@ -87,7 +88,7 @@ const BlogPostsTable = () => {
                                 <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-32" /></td>
                                 <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-24" /></td>
                                 <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-24" /></td>
-                                <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-20" /></td>
+                                <td className="h-[72px] px-6 py-4"><Skeleton className="h-8 w-8" /></td>
                             </tr>
                         ))}
                     </tbody>
@@ -124,7 +125,7 @@ const BlogPostsTable = () => {
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Penulis</th>
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Status</th>
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Tanggal Publikasi</th>
-                        <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Aksi</th>
+                        <th className="px-6 py-4 text-right text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Aksi</th>
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
@@ -140,27 +141,37 @@ const BlogPostsTable = () => {
                             <td className="px-6 py-4 text-gray-500 dark:text-gray-400 text-sm">
                                 {post.publishedAt ? new Date(post.publishedAt.seconds * 1000).toLocaleDateString('id-ID') : 'N/A'}
                             </td>
-                            <td className="px-6 py-4 text-sm font-medium">
-                                <div className="flex items-center gap-4">
-                                    <Link className="text-primary dark:text-accent-1/90 hover:underline" href={`/admin/blog/edit/${post.id}`}>Ubah</Link>
-                                    <AlertDialog>
-                                        <AlertDialogTrigger asChild>
-                                            <Button variant="link" className="text-accent-2 p-0 h-auto hover:underline">Hapus</Button>
-                                        </AlertDialogTrigger>
-                                        <AlertDialogContent>
-                                            <AlertDialogHeader>
-                                                <AlertDialogTitle>Anda yakin ingin menghapus postingan ini?</AlertDialogTitle>
-                                                <AlertDialogDescription>
-                                                    Tindakan ini tidak dapat dibatalkan. Ini akan menghapus postingan secara permanen.
-                                                </AlertDialogDescription>
-                                            </AlertDialogHeader>
-                                            <AlertDialogFooter>
-                                                <AlertDialogCancel>Batal</AlertDialogCancel>
-                                                <AlertDialogAction onClick={() => handleDelete(post.id)}>Hapus</AlertDialogAction>
-                                            </AlertDialogFooter>
-                                        </AlertDialogContent>
-                                    </AlertDialog>
-                                </div>
+                            <td className="px-6 py-4 text-sm font-medium text-right">
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                                            <span className="material-symbols-outlined text-lg">more_vert</span>
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                        <DropdownMenuItem asChild>
+                                            <Link href={`/admin/blog/edit/${post.id}`}>Ubah</Link>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuSeparator />
+                                        <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                 <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-accent-2 focus:bg-accent-2/10 focus:text-accent-2">Hapus</DropdownMenuItem>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                    <AlertDialogTitle>Anda yakin ingin menghapus postingan ini?</AlertDialogTitle>
+                                                    <AlertDialogDescription>
+                                                        Tindakan ini tidak dapat dibatalkan. Ini akan menghapus postingan secara permanen.
+                                                    </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                    <AlertDialogCancel>Batal</AlertDialogCancel>
+                                                    <AlertDialogAction onClick={() => handleDelete(post.id)}>Hapus</AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
                             </td>
                         </tr>
                     ))}
