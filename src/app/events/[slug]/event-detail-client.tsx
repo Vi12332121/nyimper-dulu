@@ -47,7 +47,7 @@ export default function EventDetailClient({ initialEvent, slug }: { initialEvent
     return (
       <div className="flex flex-col min-h-screen">
         <Header />
-        <main className="flex-1">
+        <main className="flex-1 pt-20">
           <section className="py-12 md:py-20 bg-white dark:bg-primary/5">
               <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
                   <Skeleton className="h-6 w-1/4 mx-auto" />
@@ -76,7 +76,7 @@ export default function EventDetailClient({ initialEvent, slug }: { initialEvent
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
-      <main className="flex-1">
+      <main className="flex-1 pt-20">
         {displayEvent ? (
             <>
             <section className="py-12 md:py-20 bg-white dark:bg-primary/5">

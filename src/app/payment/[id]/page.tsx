@@ -260,7 +260,7 @@ export default function PaymentPage() {
     return (
         <div className="flex flex-col min-h-screen">
             <Header />
-            <main className="flex-1 py-16 md:py-24">
+            <main className="flex-1 py-16 md:py-24 pt-36 md:pt-44">
                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <PaymentPageContent />
                 </div>

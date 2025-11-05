@@ -83,7 +83,7 @@ export default function AboutUsPage() {
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
-      <main className="flex flex-col items-center w-full">
+      <main className="flex flex-col items-center w-full pt-20">
         <div className="layout-content-container flex flex-col max-w-5xl flex-1 px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
           
           <section className="w-full @container">

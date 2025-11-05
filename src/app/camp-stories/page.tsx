@@ -84,7 +84,7 @@ export default function CampStoriesPage() {
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
-      <main className="flex flex-col items-center w-full">
+      <main className="flex flex-col items-center w-full pt-20">
         <div className="layout-content-container flex flex-col max-w-5xl flex-1 px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
           <div className="w-full @container">
             <div className="flex flex-col gap-6 px-4 py-10 @[864px]:items-center">

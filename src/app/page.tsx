@@ -19,7 +19,7 @@ export default function Home() {
     <div className="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
       <div className="layout-container flex h-full grow flex-col">
         <Header />
-        <main className="flex-1">
+        <main className="flex-1 pt-20">
           <Hero />
           <Partners />
           <SkillsHighlight />
