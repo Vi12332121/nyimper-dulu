@@ -1,5 +1,5 @@
 
-import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase-admin/app';
+import { initializeApp, getApps, getApp, type FirebaseApp, type AppOptions } from 'firebase-admin/app';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { firebaseConfig } from './config';
@@ -10,12 +10,24 @@ let firebaseAdminApp: FirebaseApp | null = null;
 
 function initializeFirebaseAdmin() {
     if (!getApps().some(app => app.name === 'admin')) {
-        // The service account is automatically available in the App Hosting environment.
-        // We don't need to check for the environment variable.
-        firebaseAdminApp = initializeApp({
+        let appOptions: AppOptions = {
             projectId: firebaseConfig.projectId,
             storageBucket: firebaseConfig.storageBucket,
-        }, 'admin');
+        };
+
+        // Try to get service account from environment variables
+        if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
+            try {
+                const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY);
+                appOptions.credential = admin.credential.cert(serviceAccount);
+            } catch (e) {
+                console.error("Failed to parse FIREBASE_SERVICE_ACCOUNT_KEY. Initializing with default credentials.", e);
+            }
+        } else {
+            console.warn("FIREBASE_SERVICE_ACCOUNT_KEY is not set. Using default credentials for Admin SDK. Certain operations like file uploads might fail if not in a managed environment.");
+        }
+        
+        firebaseAdminApp = initializeApp(appOptions, 'admin');
     } else {
         firebaseAdminApp = getApp('admin');
     }
