@@ -17,7 +17,7 @@ export default function AdminLayout({
 }) {
     return (
         <div className="flex h-full min-h-screen font-body text-neutral dark:text-gray-200">
-            <div className="hidden md:flex md:w-64 md:flex-col md:fixed">
+            <div className="hidden md:flex md:w-64 md:flex-col md:fixed h-full">
                 <AdminSidebar />
             </div>
             <main className="flex-1 flex flex-col md:pl-64">
