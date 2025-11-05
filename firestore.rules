@@ -121,6 +121,16 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isSignedIn();
     }
+    
+    /**
+     * @description Allows public read for published blog posts. Only signed-in users can write.
+     * @path /blog/{postId}
+     */
+    match /blog/{postId} {
+      allow get: if resource.data.status == 'published';
+      allow list: if resource.data.status == 'published';
+      allow write: if isSignedIn();
+    }
 
     /**
      * @description Allows public read access to event types. Authenticated users can manage event types.

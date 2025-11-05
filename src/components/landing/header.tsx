@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from "next/link";
@@ -86,6 +85,7 @@ const Header = () => {
         { href: "/events", label: "Program Camp" },
         { href: "/about", label: "Tentang Kami" },
         { href: "/camp-stories", label: "Cerita Camp" },
+        { href: "/blog", label: "Blog" },
         { href: "/faq", label: "FAQ" },
         { href: "/contact", label: "Kontak" },
     ];
@@ -140,4 +140,3 @@ const Header = () => {
 };
 
 export default Header;
-

@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -15,6 +14,9 @@ const breadcrumbPaths: { [key: string]: { name: string, parent?: string, parentN
     '/admin/registrations': { name: 'Pendaftaran', parent: '/admin', parentName: 'Dasbor' },
     '/admin/registrations/[id]': { name: 'Liam Johnson', parent: '/admin/registrations', parentName: 'Pendaftaran' },
     '/admin/users': { name: 'Pengguna', parent: '/admin', parentName: 'Dasbor' },
+    '/admin/blog': { name: 'Blog', parent: '/admin', parentName: 'Dasbor' },
+    '/admin/blog/add': { name: 'Buat Postingan Baru', parent: '/admin/blog', parentName: 'Blog' },
+    '/admin/blog/edit/[id]': { name: 'Ubah Postingan', parent: '/admin/blog', parentName: 'Blog' },
     '/admin/settings': { name: 'Pengaturan', parent: '/admin', parentName: 'Dasbor' },
 };
 
@@ -26,7 +28,7 @@ export default function AdminHeader() {
         const crumbs: {path: string, name: string}[] = [];
         let currentPathKey = pathname;
         
-        if (pathname.startsWith('/admin/registrations/') && pathname !== '/admin/registrations') {
+        if (pathname.startsWith('/admin/registrations/')) {
              currentPathKey = '/admin/registrations/[id]';
         }
 
@@ -36,6 +38,10 @@ export default function AdminHeader() {
         
         if (pathname.startsWith('/admin/event-types/edit/')) {
             currentPathKey = '/admin/event-types/edit/[id]';
+        }
+        
+         if (pathname.startsWith('/admin/blog/edit/')) {
+            currentPathKey = '/admin/blog/edit/[id]';
         }
 
         let currentConfig = breadcrumbPaths[currentPathKey];
