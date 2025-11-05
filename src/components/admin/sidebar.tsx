@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from '../ui/button';
+import { SheetClose } from '../ui/sheet';
 
 const mainNavItems = [
     { name: 'Dasbor', icon: 'dashboard', href: '/admin' },
@@ -118,7 +119,7 @@ const UserProfile = () => {
     )
 }
 
-export const NavLink = ({ item }: { item: { name: string; icon: string; href: string; matchPaths?: string[] } }) => {
+export const NavLink = ({ item, isMobile = false }: { item: { name: string; icon: string; href: string; matchPaths?: string[] }, isMobile?: boolean }) => {
     const pathname = usePathname();
     const isLinkActive = (item: {href: string, matchPaths?: string[]}) => {
         if (pathname === item.href) return true;
@@ -136,21 +137,23 @@ export const NavLink = ({ item }: { item: { name: string; icon: string; href: st
     }
     const isActive = isLinkActive(item);
 
-    return (
+    const linkContent = (
         <Link href={item.href} className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-colors ${isActive ? 'bg-accent-1 text-primary' : 'text-white/70 hover:bg-white/10'}`}>
             <span className={`material-symbols-outlined ${isActive ? 'fill' : ''}`}>{item.icon}</span>
             <p className="text-sm font-medium leading-normal">{item.name}</p>
         </Link>
     );
+
+    return isMobile ? <SheetClose asChild>{linkContent}</SheetClose> : linkContent;
 };
 
 
-export default function AdminSidebar() {
+export default function AdminSidebar({ isMobile = false }) {
     return (
         <aside className="w-full flex-col bg-primary text-white font-display h-full">
             <div className="flex h-full flex-col justify-between p-4 overflow-y-auto">
                 <div className="flex flex-col gap-8">
-                    <Link href="/" className="flex items-center gap-3 px-3 py-2">
+                     <Link href="/" className="flex items-center gap-3 px-3 py-2">
                         <Image
                             src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMMcfSyVvZdL_jIzAw7sUZ646To7YtYmuQgmSoB66x9vTKzlK3aB6xZH6zbejsbs530zb3HpoeZLR1LDy31tc9SZlpdu_-M2l5gdrq7xMF7psBpu1iwkxEgZWCcMaRfGDW-Jfxc1T9iWEFKEGaGi2__EwCDqIo9MOG7rOe7rVxrmVvBqEgZbGKWkwIEpj6lCE5lcfCZhDL7SqKaM5rdT3ds7xcdVTOYzj1G4Kn59PY_C0-RE8ILRTV3zdgKekw6MJSy7smyAdJCj-q"
                             alt="Logo Future Skills Camp"
@@ -163,7 +166,7 @@ export default function AdminSidebar() {
                     
                     <div className="flex flex-col gap-2">
                         {mainNavItems.map((item) => (
-                            <NavLink key={item.name} item={item} />
+                            <NavLink key={item.name} item={item} isMobile={isMobile} />
                         ))}
                     </div>
                     
@@ -172,13 +175,13 @@ export default function AdminSidebar() {
                     <div className="flex flex-col gap-2">
                          <p className="px-3 text-xs font-semibold uppercase text-white/50">Manajemen</p>
                         {managementNavItems.map((item) => (
-                            <NavLink key={item.name} item={item} />
+                            <NavLink key={item.name} item={item} isMobile={isMobile} />
                         ))}
                     </div>
                 </div>
                 <div className="flex flex-col gap-2">
                     {bottomNavItems.map((item) => (
-                        <NavLink key={item.name} item={item} />
+                        <NavLink key={item.name} item={item} isMobile={isMobile} />
                     ))}
                     <div className="border-t border-white/20 my-2"></div>
                     <UserProfile />

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { usePathname } from 'next/navigation';
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from '../ui/sheet';
-import AdminSidebar, { NavLink } from './sidebar';
+import AdminSidebar from './sidebar';
 
 const breadcrumbPaths: { [key: string]: { name: string, parent?: string, parentName?: string } } = {
     '/admin': { name: 'Dasbor' },
@@ -45,6 +45,10 @@ export default function AdminHeader() {
         
          if (pathname.startsWith('/admin/blog/edit/')) {
             currentPathKey = '/admin/blog/edit/[id]';
+        }
+
+        if (pathname.startsWith('/admin/camp-stories/edit/')) {
+            currentPathKey = '/admin/camp-stories/edit/[id]';
         }
 
         let currentConfig = breadcrumbPaths[currentPathKey];
@@ -105,7 +109,7 @@ export default function AdminHeader() {
                             </Button>
                         </SheetTrigger>
                         <SheetContent side="left" className="p-0 w-64 bg-primary text-white">
-                             <AdminSidebar />
+                             <AdminSidebar isMobile={true} />
                         </SheetContent>
                     </Sheet>
                 </div>
