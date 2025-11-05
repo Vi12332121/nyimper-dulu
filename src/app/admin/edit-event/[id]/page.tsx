@@ -201,6 +201,11 @@ export default function EditEventPage() {
                 requestResourceData: updatedEventData,
               });
               errorEmitter.emit('permission-error', permissionError);
+              toast({
+                variant: "destructive",
+                title: "Gagal Memperbarui Acara",
+                description: permissionError.message,
+              });
         } finally {
             setIsUploading(false);
         }

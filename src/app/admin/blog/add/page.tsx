@@ -125,6 +125,11 @@ export default function AddBlogPostPage() {
                 requestResourceData: postData,
               });
               errorEmitter.emit('permission-error', permissionError);
+              toast({
+                variant: "destructive",
+                title: "Gagal Membuat Postingan",
+                description: permissionError.message,
+              });
         } finally {
             setIsUploading(false);
         }

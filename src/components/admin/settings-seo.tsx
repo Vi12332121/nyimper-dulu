@@ -63,6 +63,11 @@ export default function SeoSettings() {
                 requestResourceData: data,
               });
               errorEmitter.emit('permission-error', permissionError);
+              toast({
+                variant: "destructive",
+                title: "Gagal Memperbarui Pengaturan SEO",
+                description: permissionError.message,
+              });
         }
     };
     

@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -99,14 +100,6 @@ export default function AdminHeader() {
                 <button className="p-2 text-gray-500 dark:text-gray-400 hover:text-neutral dark:hover:text-white">
                     <span className="material-symbols-outlined">notifications</span>
                 </button>
-                {pathname === '/admin/events' && (
-                    <Button asChild className="bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity">
-                        <Link href="/admin/add-event">
-                            <span className="material-symbols-outlined fill text-lg">add_circle</span>
-                            <span className="truncate">Tambah Acara/Camp Baru</span>
-                        </Link>
-                    </Button>
-                )}
                  {pathname === '/admin/users' && (
                     <Button asChild className="bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity">
                         <Link href="/admin/add-user">

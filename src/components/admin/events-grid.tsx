@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -63,6 +64,11 @@ export default function EventsGrid() {
                 operation: 'delete',
               });
               errorEmitter.emit('permission-error', permissionError);
+              toast({
+                variant: "destructive",
+                title: "Gagal Menghapus Acara",
+                description: permissionError.message,
+              });
           });
     };
 

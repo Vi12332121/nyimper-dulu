@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -58,6 +59,11 @@ const BlogPostsTable = () => {
                 operation: 'delete',
               });
               errorEmitter.emit('permission-error', permissionError);
+              toast({
+                variant: "destructive",
+                title: "Gagal Menghapus Postingan",
+                description: permissionError.message,
+              });
           });
     };
 

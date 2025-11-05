@@ -152,6 +152,11 @@ export default function AddEventPage() {
                 requestResourceData: eventData,
               });
               errorEmitter.emit('permission-error', permissionError);
+              toast({
+                variant: "destructive",
+                title: "Gagal Membuat Acara",
+                description: permissionError.message,
+              });
         } finally {
             setIsUploading(false);
         }

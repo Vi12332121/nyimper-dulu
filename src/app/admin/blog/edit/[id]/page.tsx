@@ -123,6 +123,11 @@ export default function EditBlogPostPage() {
                 requestResourceData: updatedPostData,
               });
               errorEmitter.emit('permission-error', permissionError);
+              toast({
+                variant: "destructive",
+                title: "Gagal Memperbarui Postingan",
+                description: permissionError.message,
+              });
         } finally {
             setIsUploading(false);
         }

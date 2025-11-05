@@ -108,6 +108,11 @@ export default function PaymentSettings() {
                 requestResourceData: finalData,
               });
               errorEmitter.emit('permission-error', permissionError);
+              toast({
+                variant: "destructive",
+                title: "Gagal Memperbarui Pengaturan",
+                description: permissionError.message,
+              });
         } finally {
             setIsUploading(false);
         }

@@ -90,6 +90,11 @@ export default function EditEventTypePage() {
                 requestResourceData: updatedData,
               });
               errorEmitter.emit('permission-error', permissionError);
+              toast({
+                variant: "destructive",
+                title: "Gagal Memperbarui Jenis Acara",
+                description: permissionError.message,
+              });
         }
     };
 

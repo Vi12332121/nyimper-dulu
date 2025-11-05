@@ -86,6 +86,11 @@ const AddEventTypeForm = () => {
                 requestResourceData: eventTypeData,
               });
               errorEmitter.emit('permission-error', permissionError);
+              toast({
+                variant: "destructive",
+                title: "Gagal Membuat Jenis Acara",
+                description: permissionError.message,
+              });
           });
     }
     
@@ -198,6 +203,11 @@ const EventTypesTable = () => {
                 operation: 'delete',
               });
               errorEmitter.emit('permission-error', permissionError);
+              toast({
+                variant: "destructive",
+                title: "Gagal Menghapus Jenis Acara",
+                description: permissionError.message,
+              });
           });
     };
     

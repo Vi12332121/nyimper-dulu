@@ -63,6 +63,11 @@ export default function EventsTable() {
                 operation: 'delete',
               });
               errorEmitter.emit('permission-error', permissionError);
+              toast({
+                variant: "destructive",
+                title: "Gagal Menghapus Acara",
+                description: permissionError.message,
+              });
           });
     };
 

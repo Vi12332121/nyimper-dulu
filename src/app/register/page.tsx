@@ -227,7 +227,7 @@ const OrderSummary = ({ eventData, isLoading, form }: { eventData: any, isLoadin
     const [isFeeLoading, setIsFeeLoading] = useState(true);
     const firestore = useFirestore();
 
-    const settingsRef = useMemoFirebase(() => firestore ? doc(firestore, 'settings', 'registration') : null, [firestore]);
+    const settingsRef = useMemoFirebase(() => firestore ? doc(firestore, 'settings', 'general') : null, [firestore]);
     const { data: settingsData } = useDoc(settingsRef);
 
     useEffect(() => {
@@ -371,7 +371,7 @@ const RegistrationContent = () => {
 
   const { data: eventData, isLoading } = useDoc(eventRef);
   
-  const settingsRef = useMemoFirebase(() => firestore ? doc(firestore, 'settings', 'registration') : null, [firestore]);
+  const settingsRef = useMemoFirebase(() => firestore ? doc(firestore, 'settings', 'general') : null, [firestore]);
   const { data: settingsData } = useDoc(settingsRef);
 
   useEffect(() => {
@@ -431,8 +431,8 @@ const RegistrationContent = () => {
         errorEmitter.emit('permission-error', permissionError);
         toast({
             variant: "destructive",
-            title: "Gagal!",
-            description: "Gagal membuat pendaftaran. Anda mungkin tidak memiliki izin."
+            title: "Gagal Membuat Pendaftaran",
+            description: permissionError.message,
         })
     }
   };
