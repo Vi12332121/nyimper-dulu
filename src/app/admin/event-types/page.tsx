@@ -5,7 +5,7 @@ import React, { useRef } from 'react';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { useCollection, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import { collection, addDoc, deleteDoc, doc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
@@ -41,6 +41,7 @@ type FormValues = z.infer<typeof eventTypeSchema>;
 const AddEventTypeForm = () => {
     const { toast } = useToast();
     const firestore = useFirestore();
+    const { isUserLoading } = useUser();
     const eventTypesCollection = useMemoFirebase(() => firestore ? collection(firestore, 'event-types') : null, [firestore]);
 
     const form = useForm<FormValues>({
@@ -166,7 +167,7 @@ const AddEventTypeForm = () => {
                         </FormItem>
                     )}
                 />
-                <Button type="submit" disabled={form.formState.isSubmitting} className="bg-accent-1 text-primary hover:bg-accent-1/90">
+                <Button type="submit" disabled={form.formState.isSubmitting || isUserLoading} className="bg-accent-1 text-primary hover:bg-accent-1/90">
                     {form.formState.isSubmitting ? 'Menyimpan...' : 'Tambah Jenis Acara'}
                 </Button>
             </form>
@@ -283,3 +284,5 @@ export default function AdminEventTypesPage() {
         </div>
     );
 }
+
+    

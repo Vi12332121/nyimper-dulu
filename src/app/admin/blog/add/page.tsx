@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useRef, useState } from 'react';
@@ -204,7 +205,7 @@ export default function AddBlogPostPage() {
                                             </FormItem>
                                         )}
                                     />
-                                    <Button className="w-full bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity" type="submit" disabled={form.formState.isSubmitting || isUserLoading || !user || isUploading}>
+                                    <Button className="w-full bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity" type="submit" disabled={form.formState.isSubmitting || isUserLoading || isUploading}>
                                         <span className="material-symbols-outlined fill text-lg">save</span>
                                         <span className="truncate">{isUploading ? 'Mengunggah...' : (form.getValues('status') === 'published' ? 'Publikasikan' : 'Simpan Draft')}</span>
                                     </Button>
@@ -268,3 +269,5 @@ export default function AddBlogPostPage() {
         </div>
     );
 }
+
+    

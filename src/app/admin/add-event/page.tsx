@@ -444,7 +444,7 @@ export default function AddEventPage() {
                             <Button variant="outline" className="text-accent-2 border-accent-2/50 hover:bg-accent-2/10 hover:text-accent-2" type="button" onClick={() => router.back()}>
                                 <span>Batal</span>
                             </Button>
-                            <Button className="bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity" type="submit" disabled={form.formState.isSubmitting || isUserLoading || !user || isUploading}>
+                            <Button className="bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity" type="submit" disabled={form.formState.isSubmitting || isUserLoading || isUploading}>
                                 <span className="material-symbols-outlined fill text-lg">add_circle</span>
                                 <span className="truncate">{isUploading ? 'Mengunggah...' : 'Buat Acara'}</span>
                             </Button>
@@ -455,3 +455,5 @@ export default function AddEventPage() {
         </div>
     );
 }
+
+    
