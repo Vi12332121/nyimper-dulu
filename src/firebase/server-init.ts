@@ -9,33 +9,35 @@ import * as admin from 'firebase-admin';
 let firebaseAdminApp: FirebaseApp | null = null;
 
 function initializeFirebaseAdmin() {
-    if (!getApps().some(app => app.name === 'admin')) {
-        let appOptions: AppOptions = {
-            projectId: firebaseConfig.projectId,
-            storageBucket: firebaseConfig.storageBucket,
-        };
-
-        // Try to get service account from environment variables
-        if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
-            try {
-                const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY);
-                appOptions.credential = admin.credential.cert(serviceAccount);
-            } catch (e) {
-                console.error("Failed to parse FIREBASE_SERVICE_ACCOUNT_KEY. Initializing with default credentials.", e);
-            }
-        } else {
-            console.warn("FIREBASE_SERVICE_ACCOUNT_KEY is not set. Using default credentials for Admin SDK. Certain operations like file uploads might fail if not in a managed environment.");
-        }
-        
-        firebaseAdminApp = initializeApp(appOptions, 'admin');
-    } else {
-        firebaseAdminApp = getApp('admin');
+    if (getApps().some(app => app.name === 'admin')) {
+        return getApp('admin');
     }
+
+    const serviceAccountKey = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
+
+    let appOptions: AppOptions = {
+        projectId: firebaseConfig.projectId,
+        storageBucket: firebaseConfig.storageBucket,
+    };
+
+    if (serviceAccountKey) {
+        try {
+            const serviceAccount = JSON.parse(serviceAccountKey);
+            appOptions.credential = admin.credential.cert(serviceAccount);
+        } catch (e) {
+            console.error("Failed to parse FIREBASE_SERVICE_ACCOUNT_KEY. Ensure it's a valid JSON string.", e);
+            // Fallback to default credentials if parsing fails
+        }
+    } else {
+        console.warn("FIREBASE_SERVICE_ACCOUNT_KEY is not set. Using default credentials for Admin SDK. File uploads may fail if not in a managed cloud environment.");
+    }
+    
+    firebaseAdminApp = initializeApp(appOptions, 'admin');
     return firebaseAdminApp;
 }
 
 
-export function initializeFirebase() {
+export function getFirebaseAdmin() {
   const app = initializeFirebaseAdmin();
   return {
     app,
@@ -43,6 +45,3 @@ export function initializeFirebase() {
     storage: getStorage(app),
   };
 }
-
-// Legacy export for compatibility with existing code
-export const getFirebaseAdmin = initializeFirebase;
