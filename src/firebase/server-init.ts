@@ -9,6 +9,7 @@ import * as admin from 'firebase-admin';
 let firebaseAdminApp: FirebaseApp | null = null;
 
 function initializeFirebaseAdmin() {
+    // If the app is already initialized, return it.
     if (getApps().some(app => app.name === 'admin')) {
         return getApp('admin');
     }
@@ -22,16 +23,20 @@ function initializeFirebaseAdmin() {
 
     if (serviceAccountKey) {
         try {
+            // The service account key is a stringified JSON. It needs to be parsed.
             const serviceAccount = JSON.parse(serviceAccountKey);
             appOptions.credential = admin.credential.cert(serviceAccount);
         } catch (e) {
             console.error("Failed to parse FIREBASE_SERVICE_ACCOUNT_KEY. Ensure it's a valid JSON string.", e);
-            // Fallback to default credentials if parsing fails
+            // If parsing fails, we proceed without credentials, relying on ADC.
+            // This will likely fail in local development if ADC isn't set up, but will work in a managed environment.
         }
     } else {
-        console.warn("FIREBASE_SERVICE_ACCOUNT_KEY is not set. Using default credentials for Admin SDK. File uploads may fail if not in a managed cloud environment.");
+        console.warn("FIREBASE_SERVICE_ACCOUNT_KEY is not set. Using Application Default Credentials (ADC) for Admin SDK. File uploads may fail if not in a managed Google Cloud environment or if gcloud auth is not configured locally.");
+        // No explicit credential, Firebase Admin SDK will try to use ADC.
     }
     
+    // Initialize the app with the options and a unique name.
     firebaseAdminApp = initializeApp(appOptions, 'admin');
     return firebaseAdminApp;
 }
