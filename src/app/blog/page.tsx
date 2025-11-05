@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -7,7 +8,7 @@ import Footer from '@/components/landing/footer';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where, orderBy } from 'firebase/firestore';
+import { collection, query, orderBy } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const BlogCard = ({ post }: { post: any }) => (
@@ -76,15 +77,15 @@ export default function BlogPage() {
         if (!firestore) return null;
         return query(
             collection(firestore, 'blog'), 
-            where('status', '==', 'published'),
             orderBy('publishedAt', 'desc')
         );
     }, [firestore]);
 
     const { data: posts, isLoading } = useCollection(blogQuery);
     
-    const featuredPost = posts?.[0];
-    const otherPosts = posts?.slice(1);
+    const publishedPosts = posts?.filter(post => post.status === 'published');
+    const featuredPost = publishedPosts?.[0];
+    const otherPosts = publishedPosts?.slice(1);
 
     return (
         <div className="flex flex-col min-h-screen">
@@ -172,7 +173,7 @@ export default function BlogPage() {
                             )}
                         </div>
 
-                         {!isLoading && (!posts || posts.length === 0) && (
+                         {!isLoading && (!publishedPosts || publishedPosts.length === 0) && (
                             <div className="text-center py-10 col-span-full">
                                 <p className="text-gray-500">Belum ada postingan blog.</p>
                                 <p className="text-gray-400 text-sm">Silakan cek kembali nanti.</p>
