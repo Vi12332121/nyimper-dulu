@@ -76,7 +76,7 @@ service cloud.firestore {
      */
     match /users/{userId} {
       allow get: if isOwner(userId) || isPurchasingAdmin() || isSuperAdmin();
-      allow list: if isSignedIn(); // TEMPORARY: Allow any signed in user to list users for development.
+      allow list: if isPurchasingAdmin() || isSuperAdmin();
       allow create: if isSignedIn() && request.resource.data.firebaseUid == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.firebaseUid == resource.data.firebaseUid;
       allow delete: if isExistingOwner(userId);
