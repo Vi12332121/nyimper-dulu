@@ -18,7 +18,7 @@ function initializeFirebaseAdmin() {
 
     let appOptions: AppOptions = {
         projectId: firebaseConfig.projectId,
-        storageBucket: firebaseConfig.storageBucket,
+        storageBucket: firebaseConfig.storageBucket, // Explicitly set the storage bucket
     };
 
     if (serviceAccountKey) {
@@ -29,7 +29,6 @@ function initializeFirebaseAdmin() {
         } catch (e) {
             console.error("Failed to parse FIREBASE_SERVICE_ACCOUNT_KEY. Ensure it's a valid JSON string.", e);
             // If parsing fails, we proceed without credentials, relying on ADC.
-            // This will likely fail in local development if ADC isn't set up, but will work in a managed environment.
         }
     } else {
         console.warn("FIREBASE_SERVICE_ACCOUNT_KEY is not set. Using Application Default Credentials (ADC) for Admin SDK. File uploads may fail if not in a managed Google Cloud environment or if gcloud auth is not configured locally.");
