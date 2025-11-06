@@ -161,7 +161,7 @@ service cloud.firestore {
       allow create: if true;
       allow get: if (isOwner(resource.data.userId) && resource.data.userId != null) || isCampAdmin() || isSuperAdmin();
       allow read, update, delete: if isCampAdmin() || isSuperAdmin();
-      allow list: if isCampAdmin() || isSuperAdmin();
+      allow list: if isSignedIn();
     }
 
     /**
@@ -174,5 +174,3 @@ service cloud.firestore {
     }
   }
 }
-
-    
