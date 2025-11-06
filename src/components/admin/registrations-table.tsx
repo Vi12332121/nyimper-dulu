@@ -13,6 +13,7 @@ import Link from "next/link";
 
 const statusClasses: { [key: string]: string } = {
     'pending-payment': "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
+    'pending-confirmation': "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300",
     'confirmed': "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
     'waitlisted': "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300",
     'cancelled': "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300",
@@ -20,6 +21,7 @@ const statusClasses: { [key: string]: string } = {
 
 const paymentStatusClasses: { [key: string]: string } = {
     unpaid: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300",
+    processing: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
     paid: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
     refunded: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300",
 };
@@ -143,7 +145,7 @@ export default function RegistrationsTable() {
                                 <div className="flex justify-between items-center text-sm border-t pt-3 dark:border-gray-700">
                                     <div className="flex flex-col gap-1">
                                         <span className={`capitalize inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(reg.status)}`}>
-                                            {reg.status.replace('-', ' ')}
+                                            {reg.status.replace(/-/g, ' ')}
                                         </span>
                                         <span className={`capitalize inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getPaymentStatusColor(reg.paymentStatus)}`}>
                                             {reg.paymentStatus}
@@ -186,7 +188,7 @@ export default function RegistrationsTable() {
                                     <td className="px-6 py-4">{reg.createdAt ? new Date(reg.createdAt.seconds * 1000).toLocaleDateString('id-ID') : 'N/A'}</td>
                                     <td className="px-6 py-4">
                                         <span className={`capitalize inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(reg.status)}`}>
-                                            {reg.status.replace('-', ' ')}
+                                            {reg.status.replace(/-/g, ' ')}
                                         </span>
                                     </td>
                                     <td className="px-6 py-4">

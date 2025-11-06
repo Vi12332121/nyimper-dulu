@@ -7,9 +7,11 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import Link from "next/link";
 
 const statusClasses: { [key: string]: string } = {
     'pending-payment': "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
+    'pending-confirmation': "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300",
     'confirmed': "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
     'waitlisted': "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300",
     'cancelled': "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300",
@@ -17,6 +19,7 @@ const statusClasses: { [key: string]: string } = {
 
 const paymentStatusClasses: { [key: string]: string } = {
     unpaid: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300",
+    processing: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
     paid: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
     refunded: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300",
 };
@@ -116,9 +119,21 @@ const PaymentHistorySection = ({ registrant }: { registrant: any }) => {
                         {registrant.paymentStatus}
                     </span>
                 </div>
-            <Button variant="outline" className="w-full mt-4 gap-2 font-bold">
-                <span className="material-symbols-outlined text-sm">receipt_long</span>
-                <span>Lihat Faktur</span>
+            
+            {registrant.paymentProofUrl && (
+                 <Button variant="outline" className="w-full mt-4 gap-2 font-bold" asChild>
+                    <Link href={registrant.paymentProofUrl} target="_blank" rel="noopener noreferrer">
+                        <span className="material-symbols-outlined text-sm">visibility</span>
+                        <span>Lihat Bukti Pembayaran</span>
+                    </Link>
+                </Button>
+            )}
+
+            <Button variant="outline" className="w-full mt-2 gap-2 font-bold" asChild>
+                 <Link href={`/payment/${registrant.id}`} target="_blank">
+                    <span className="material-symbols-outlined text-sm">receipt_long</span>
+                    <span>Lihat Faktur</span>
+                </Link>
             </Button>
             {registrant.paymentStatus === 'paid' && (
                 <Button variant="destructive" className="w-full mt-2 gap-2 text-sm font-bold bg-accent-2/10 text-accent-2 border-accent-2/20 hover:bg-accent-2/20">
@@ -157,4 +172,3 @@ export default function RegistrantDetailDialog({ registrant }: { registrant: any
         </DialogContent>
     );
 }
-
