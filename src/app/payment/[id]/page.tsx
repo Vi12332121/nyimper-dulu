@@ -1,26 +1,114 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
 import { useParams, useRouter } from 'next/navigation';
 import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { doc, updateDoc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
+import { uploadPaymentProof } from '@/app/payment/actions';
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 
-// This is a client component, we can't use `generateMetadata`
-// We'll set the title dynamically using useEffect
-/*
-export const metadata: Metadata = {
-  title: 'Pembayaran - FutureSkillsCamp',
-  description: 'Selesaikan pembayaran Anda untuk mengonfirmasi tempat Anda di camp.',
+const PaymentProofForm = ({ registrationId }: { registrationId: string }) => {
+    const { toast } = useToast();
+    const router = useRouter();
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+    const [isUploading, setIsUploading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            if (file.size > 2 * 1024 * 1024) { // 2MB limit
+                setError('Ukuran file maksimal adalah 2MB.');
+                setPreviewUrl(null);
+                return;
+            }
+            setError(null);
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setPreviewUrl(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const file = fileInputRef.current?.files?.[0];
+
+        if (!file) {
+            setError('Silakan pilih file bukti pembayaran.');
+            return;
+        }
+
+        setIsUploading(true);
+        setError(null);
+
+        try {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('registrationId', registrationId);
+
+            const result = await uploadPaymentProof(formData);
+
+            if (result.success) {
+                toast({
+                    title: 'Unggah Berhasil!',
+                    description: 'Bukti pembayaran Anda telah dikirim dan akan segera kami verifikasi.',
+                });
+                // Optionally redirect or show a success message
+                 setTimeout(() => router.push('/'), 3000);
+            } else {
+                throw new Error(result.message || 'Gagal mengunggah file.');
+            }
+        } catch (err: any) {
+            setError(err.message || 'Terjadi kesalahan. Silakan coba lagi.');
+            toast({
+                variant: 'destructive',
+                title: 'Gagal Mengunggah',
+                description: err.message,
+            });
+        } finally {
+            setIsUploading(false);
+        }
+    };
+
+    return (
+        <form onSubmit={handleSubmit} className="space-y-4">
+            {previewUrl && (
+                 <div className="flex justify-center">
+                    <Image src={previewUrl} alt="Pratinjau Bukti Pembayaran" width={180} height={320} className="rounded-md border object-contain" />
+                </div>
+            )}
+             <Button type="button" variant="outline" className="w-full" onClick={() => fileInputRef.current?.click()}>
+                <span className="material-symbols-outlined mr-2 text-sm">upload</span>
+                {previewUrl ? 'Ganti File' : 'Pilih File'}
+            </Button>
+            <input
+                type="file"
+                ref={fileInputRef}
+                className="hidden"
+                onChange={handleFileChange}
+                accept="image/png, image/jpeg, image/webp"
+                disabled={isUploading}
+            />
+            {error && <p className="text-sm text-red-600">{error}</p>}
+            <Button type="submit" className="w-full mt-2 h-12 bg-primary text-white font-bold hover:opacity-90" disabled={isUploading || !previewUrl}>
+                {isUploading ? 'Mengunggah...' : 'Kirim Bukti Pembayaran'}
+            </Button>
+        </form>
+    );
 };
-*/
+
 
 const PaymentPageContent = () => {
     const params = useParams();
@@ -127,7 +215,7 @@ const PaymentPageContent = () => {
                                     <p className="text-sm text-neutral-subtle">Diterbitkan pada: {formattedDate}</p>
                                 </div>
                                 <div className="text-right">
-                                     <p className="text-sm font-bold text-yellow-600 dark:text-yellow-400 bg-yellow-100 dark:bg-yellow-900/50 px-3 py-1 rounded-full">Belum Dibayar</p>
+                                     <p className="text-sm font-bold text-yellow-600 dark:text-yellow-400 bg-yellow-100 dark:bg-yellow-900/50 px-3 py-1 rounded-full">{registration.status === 'pending-confirmation' ? 'Menunggu Konfirmasi' : 'Belum Dibayar'}</p>
                                 </div>
                             </div>
                         </CardHeader>
@@ -216,33 +304,49 @@ const PaymentPageContent = () => {
 
                            {selectedPaymentMethod === 'bank-transfer' && (
                                 <div className="mt-4 p-4 border rounded-lg bg-primary/5">
-                                    <h3 className="font-bold mb-4 text-center">Transfer Manual</h3>
-                                    {paymentSettings?.qrisImageUrl && (
-                                        <div className="flex justify-center mb-4">
-                                            <Image 
-                                                src={paymentSettings.qrisImageUrl} 
-                                                alt="QRIS Code" 
-                                                width={180} 
-                                                height={180} 
-                                                className="rounded-md"
-                                                data-ai-hint="qr code"
-                                            />
-                                        </div>
-                                    )}
-                                    <div className="text-sm space-y-3 text-center">
-                                        {paymentSettings?.qrisImageUrl && <p>atau transfer ke rekening berikut:</p>}
-                                        {paymentSettings?.bankName && (
-                                            <div>
-                                                <p className="font-semibold text-primary dark:text-white">{paymentSettings.bankName}</p>
-                                                <p className="font-mono text-lg font-bold">{paymentSettings.accountNumber}</p>
-                                                <p>a.n. {paymentSettings.accountHolder}</p>
+                                    {registration.status === 'pending-confirmation' ? (
+                                        <Alert variant="default" className="bg-green-50 border-green-200 text-green-800">
+                                            <AlertTitle className="font-bold">Bukti Terkirim!</AlertTitle>
+                                            <AlertDescription>
+                                                Terima kasih! Bukti pembayaran Anda sedang kami verifikasi. Anda akan menerima email konfirmasi setelah pembayaran divalidasi.
+                                            </AlertDescription>
+                                        </Alert>
+                                    ) : (
+                                        <>
+                                            <h3 className="font-bold mb-4 text-center">Transfer Manual & Konfirmasi</h3>
+                                            {paymentSettings?.qrisImageUrl && (
+                                                <div className="flex justify-center mb-4">
+                                                    <Image 
+                                                        src={paymentSettings.qrisImageUrl} 
+                                                        alt="QRIS Code" 
+                                                        width={180} 
+                                                        height={180} 
+                                                        className="rounded-md"
+                                                        data-ai-hint="qr code"
+                                                    />
+                                                </div>
+                                            )}
+                                            <div className="text-sm space-y-3 text-center mb-6">
+                                                {paymentSettings?.qrisImageUrl && <p>atau transfer ke rekening berikut:</p>}
+                                                {paymentSettings?.bankName && (
+                                                    <div>
+                                                        <p className="font-semibold text-primary dark:text-white">{paymentSettings.bankName}</p>
+                                                        <p className="font-mono text-lg font-bold">{paymentSettings.accountNumber}</p>
+                                                        <p>a.n. {paymentSettings.accountHolder}</p>
+                                                    </div>
+                                                )}
+                                                {!paymentSettings?.bankName && !paymentSettings?.qrisImageUrl && (
+                                                    <p>Metode pembayaran bank transfer belum dikonfigurasi. Silakan hubungi admin.</p>
+                                                )}
                                             </div>
-                                        )}
-                                        {!paymentSettings?.bankName && !paymentSettings?.qrisImageUrl && (
-                                            <p>Metode pembayaran bank transfer belum dikonfigurasi. Silakan hubungi admin.</p>
-                                        )}
-                                    </div>
-                                    <Button className="w-full mt-6 h-12 bg-primary text-white font-bold hover:opacity-90">Konfirmasi Pembayaran</Button>
+                                            {paymentSettings?.bankName && (
+                                                <>
+                                                    <p className="text-xs text-neutral-subtle text-center mb-4">Setelah melakukan pembayaran, unggah bukti transfer Anda di bawah ini.</p>
+                                                    <PaymentProofForm registrationId={id} />
+                                                </>
+                                            )}
+                                        </>
+                                    )}
                                 </div>
                            )}
 
