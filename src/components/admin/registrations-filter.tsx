@@ -1,11 +1,12 @@
 
+
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function RegistrationsFilter() {
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <div className="relative">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div className="relative lg:col-span-2">
                 <span className="material-symbols-outlined text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 text-sm">search</span>
                 <Input className="pl-9" placeholder="Cari pendaftar..." type="text" />
             </div>
@@ -32,19 +33,6 @@ export default function RegistrationsFilter() {
                         <SelectItem value="pending">Tertunda</SelectItem>
                         <SelectItem value="approved">Disetujui</SelectItem>
                         <SelectItem value="denied">Ditolak</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
-            <div>
-                <Select>
-                    <SelectTrigger>
-                        <SelectValue placeholder="Status Pembayaran Apapun" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="any">Status Pembayaran Apapun</SelectItem>
-                        <SelectItem value="paid">Lunas</SelectItem>
-                        <SelectItem value="unpaid">Belum Lunas</SelectItem>
-                        <SelectItem value="refunded">Dikembalikan</SelectItem>
                     </SelectContent>
                 </Select>
             </div>

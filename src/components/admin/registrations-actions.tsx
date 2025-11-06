@@ -1,4 +1,5 @@
 
+
 import { Button } from "@/components/ui/button";
 
 export default function RegistrationsActions() {
@@ -6,9 +7,9 @@ export default function RegistrationsActions() {
         <div className="flex flex-col sm:flex-row justify-between items-center mt-6 gap-4">
             <div className="text-sm text-gray-500 dark:text-gray-400">
                 <span className="font-semibold">Aksi Massal:</span>
-                <Button variant="link" className="ml-2 text-primary p-0 h-auto">Setujui yang Dipilih</Button>
-                <Button variant="link" className="ml-2 text-accent-2 p-0 h-auto">Tolak yang Dipilih</Button>
-                <Button variant="link" className="ml-2 text-primary p-0 h-auto">Ekspor yang Dipilih</Button>
+                <Button variant="link" className="ml-2 text-primary p-0 h-auto">Setujui</Button>
+                <Button variant="link" className="ml-2 text-accent-2 p-0 h-auto">Tolak</Button>
+                <Button variant="link" className="ml-2 text-primary p-0 h-auto">Ekspor</Button>
             </div>
             <div className="flex items-center space-x-1">
                 <Button variant="ghost" size="sm">Sebelumnya</Button>

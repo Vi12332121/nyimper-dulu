@@ -56,10 +56,10 @@ const statusClasses: { [key: string]: string } = {
 
 export default function RegistrationsTable() {
     return (
-        <table className="w-full text-sm text-left text-neutral dark:text-gray-300">
+        <table className="w-full text-sm text-left text-neutral dark:text-gray-300 min-w-[1000px]">
             <thead className="text-xs text-gray-500 dark:text-gray-400 uppercase bg-gray-50 dark:bg-gray-700">
                 <tr>
-                    <th scope="col" className="px-6 py-3">
+                    <th scope="col" className="p-4">
                         <Checkbox id="check-all" />
                     </th>
                     <th scope="col" className="px-6 py-3">Nama Pendaftar</th>
@@ -67,13 +67,13 @@ export default function RegistrationsTable() {
                     <th scope="col" className="px-6 py-3">Tanggal Pendaftaran</th>
                     <th scope="col" className="px-6 py-3">Status</th>
                     <th scope="col" className="px-6 py-3">Pembayaran</th>
-                    <th scope="col" className="px-6 py-3">Aksi</th>
+                    <th scope="col" className="px-6 py-3 text-right">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 {registrations.map((reg, index) => (
                     <tr key={index} className="bg-white dark:bg-gray-800 border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                        <td className="px-6 py-4">
+                        <td className="w-4 p-4">
                             <Checkbox id={`check-${index}`} />
                         </td>
                         <td className="px-6 py-4 font-medium text-neutral dark:text-white whitespace-nowrap">{reg.name}</td>
@@ -89,8 +89,8 @@ export default function RegistrationsTable() {
                                 {reg.payment}
                             </span>
                         </td>
-                        <td className="px-6 py-4">
-                            <div className="flex items-center gap-2">
+                        <td className="px-6 py-4 text-right">
+                            <div className="flex items-center justify-end gap-2">
                                 {reg.status === 'Tertunda' && (
                                     <>
                                         <button className="p-1.5 rounded-md text-primary bg-accent-1/20 hover:bg-accent-1/40 transition-colors">
