@@ -42,13 +42,13 @@
   .btn-fill-animation::before {
       content: '';
       @apply absolute inset-0 bg-white transition-transform duration-300 ease-in-out;
-      transform-origin: center;
-      transform: scale(0);
+      transform-origin: bottom;
+      transform: scaleY(0);
       border-radius: inherit; /* Use the button's border-radius */
   }
 
   .btn-fill-animation:hover::before {
-      transform: scale(1);
+      transform: scaleY(1);
   }
 
   .btn-fill-animation:hover span {
