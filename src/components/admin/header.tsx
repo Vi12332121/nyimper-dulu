@@ -17,6 +17,7 @@ const breadcrumbPaths: { [key: string]: { name: string, parent?: string, parentN
     '/admin/registrations': { name: 'Pendaftaran', parent: '/admin', parentName: 'Dasbor' },
     '/admin/registrations/[id]': { name: 'Liam Johnson', parent: '/admin/registrations', parentName: 'Pendaftaran' },
     '/admin/users': { name: 'Pengguna', parent: '/admin', parentName: 'Dasbor' },
+    '/admin/users/add': { name: 'Tambah Pengguna', parent: '/admin/users', parentName: 'Pengguna' },
     '/admin/blog': { name: 'Blog', parent: '/admin', parentName: 'Dasbor' },
     '/admin/blog/add': { name: 'Buat Postingan Baru', parent: '/admin/blog', parentName: 'Blog' },
     '/admin/blog/edit/[id]': { name: 'Ubah Postingan', parent: '/admin/blog', parentName: 'Blog' },
@@ -31,27 +32,16 @@ export default function AdminHeader() {
     const pathname = usePathname();
     
     const renderBreadcrumbs = () => {
-        const crumbs: {path: string, name: string}[] = [];
+        let crumbs: {path: string, name: string}[] = [];
         let currentPathKey = pathname;
         
-        if (pathname.startsWith('/admin/registrations/')) {
-             currentPathKey = '/admin/registrations/[id]';
-        }
-
-        if (pathname.startsWith('/admin/edit-event/')) {
-            currentPathKey = '/admin/edit-event/[id]';
-        }
-        
-        if (pathname.startsWith('/admin/event-types/edit/')) {
-            currentPathKey = '/admin/event-types/edit/[id]';
-        }
-        
-         if (pathname.startsWith('/admin/blog/edit/')) {
-            currentPathKey = '/admin/blog/edit/[id]';
-        }
-
-        if (pathname.startsWith('/admin/camp-stories/edit/')) {
-            currentPathKey = '/admin/camp-stories/edit/[id]';
+        // Generic logic for dynamic routes
+        const dynamicSegments = ['/admin/registrations/', '/admin/edit-event/', '/admin/event-types/edit/', '/admin/blog/edit/', '/admin/camp-stories/edit/'];
+        for (const segment of dynamicSegments) {
+            if (pathname.startsWith(segment)) {
+                currentPathKey = `${segment.slice(0, -1)}/[id]`;
+                break;
+            }
         }
 
         let currentConfig = breadcrumbPaths[currentPathKey];
@@ -122,14 +112,6 @@ export default function AdminHeader() {
                 <button className="p-2 text-gray-500 dark:text-gray-400 hover:text-neutral dark:hover:text-white">
                     <span className="material-symbols-outlined">notifications</span>
                 </button>
-                 {pathname === '/admin/users' && (
-                    <Button asChild className="bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity hidden sm:flex">
-                        <Link href="/admin/add-user">
-                            <span className="material-symbols-outlined fill text-lg">add_circle</span>
-                            <span className="truncate">Tambah Pengguna</span>
-                        </Link>
-                    </Button>
-                )}
             </div>
         </header>
     );

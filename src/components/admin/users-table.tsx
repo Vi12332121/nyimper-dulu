@@ -3,12 +3,14 @@
 
 import React from 'react';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query } from 'firebase/firestore';
+import { collection, query, doc } from 'firebase/firestore';
 import { Skeleton } from '../ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
-import Link from 'next/link';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '../ui/dropdown-menu';
 import { Button } from '../ui/button';
+import { useToast } from '@/hooks/use-toast';
+import { deleteUser } from '@/app/admin/users/actions';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../ui/alert-dialog';
 
 const roleClasses: { [key: string]: string } = {
   "super-admin": "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200",
@@ -23,15 +25,31 @@ const getRoleColor = (role: string) => {
 
 export default function UsersTable() {
     const firestore = useFirestore();
+    const { toast } = useToast();
 
     const usersQuery = useMemoFirebase(() => {
         if (!firestore) return null;
-        // Query the top-level 'users' collection directly
         return query(collection(firestore, 'users'));
     }, [firestore]);
     
 
     const { data: users, isLoading, error } = useCollection(usersQuery);
+
+    const handleDeleteUser = async (userId: string) => {
+        const result = await deleteUser(userId);
+        if (result.success) {
+            toast({
+                title: "Sukses!",
+                description: "Pengguna berhasil dihapus.",
+            });
+        } else {
+            toast({
+                variant: "destructive",
+                title: "Gagal",
+                description: result.message,
+            });
+        }
+    };
 
     if (isLoading) {
         return (
@@ -65,7 +83,18 @@ export default function UsersTable() {
     }
 
     if (!users || users.length === 0) {
-        return <div className="text-center py-10 text-gray-500">Tidak ada pengguna yang ditemukan.</div>
+        return (
+             <div className="text-center py-16 border-2 border-dashed rounded-lg">
+                <h3 className="text-xl font-bold text-primary dark:text-white">Belum Ada Pengguna</h3>
+                <p className="text-gray-500 mt-2 mb-4">Mulai dengan menambahkan pengguna pertama Anda.</p>
+                 <Button asChild className="bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity">
+                    <Link href="/admin/users/add">
+                        <span className="material-symbols-outlined fill text-lg">add_circle</span>
+                        <span className="truncate">Tambah Pengguna</span>
+                    </Link>
+                </Button>
+            </div>
+        )
     }
 
     return (
@@ -119,6 +148,22 @@ export default function UsersTable() {
                                             <DropdownMenuItem>
                                                 Ubah Peran
                                             </DropdownMenuItem>
+                                            <DropdownMenuSeparator />
+                                            <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                    <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-accent-2 focus:bg-accent-2/10 focus:text-accent-2">Hapus</DropdownMenuItem>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent>
+                                                    <AlertDialogHeader>
+                                                        <AlertDialogTitle>Anda yakin ingin menghapus pengguna ini?</AlertDialogTitle>
+                                                        <AlertDialogDescription>Tindakan ini tidak dapat dibatalkan. Ini akan menghapus pengguna secara permanen.</AlertDialogDescription>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                        <AlertDialogCancel>Batal</AlertDialogCancel>
+                                                        <AlertDialogAction onClick={() => handleDeleteUser(user.id)}>Hapus</AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 </td>
