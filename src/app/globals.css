@@ -54,6 +54,19 @@
   .btn-fill-animation:hover span {
       @apply text-black;
   }
+
+  .nav-link-underline::after {
+    content: '';
+    @apply absolute bottom-[-4px] left-0 w-full h-[2px] bg-accent-1;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.3s ease-out;
+  }
+
+  .nav-link-underline:hover::after,
+  .nav-link-underline.active-nav-link::after {
+    transform: scaleX(1);
+  }
 }
 
 body {

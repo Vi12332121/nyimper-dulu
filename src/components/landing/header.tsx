@@ -106,7 +106,11 @@ const Header = () => {
                             return (
                                 <Link 
                                     key={link.href} 
-                                    className={`font-body text-sm transition-colors ${isActive ? 'font-bold text-primary dark:text-accent-1' : 'font-medium text-neutral dark:text-gray-300 hover:text-primary dark:hover:text-white'}`} 
+                                    className={cn(
+                                        "relative font-body text-sm font-medium text-neutral dark:text-gray-300 transition-colors hover:text-primary dark:hover:text-white",
+                                        "nav-link-underline",
+                                        isActive && "active-nav-link text-primary dark:text-accent-1 font-bold"
+                                    )}
                                     href={link.href}>
                                     {link.label}
                                 </Link>
