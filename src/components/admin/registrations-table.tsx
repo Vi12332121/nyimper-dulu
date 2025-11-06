@@ -7,6 +7,9 @@ import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy } from "firebase/firestore";
 import { Skeleton } from "../ui/skeleton";
 import { Button } from "../ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "../ui/alert-dialog";
+import Link from "next/link";
 
 const statusClasses: { [key: string]: string } = {
     'pending-payment': "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
@@ -47,10 +50,7 @@ export default function RegistrationsTable() {
                                     <Skeleton className="h-5 w-5 rounded" />
                                     <Skeleton className="h-5 w-32" />
                                 </div>
-                                <div className="flex items-center gap-2">
-                                    <Skeleton className="h-7 w-7 rounded-md" />
-                                    <Skeleton className="h-7 w-7 rounded-md" />
-                                </div>
+                                <Skeleton className="h-8 w-8 rounded-md" />
                             </div>
                             <Skeleton className="h-4 w-40" />
                             <div className="flex justify-between items-center text-sm border-t pt-3 dark:border-gray-700">
@@ -86,7 +86,7 @@ export default function RegistrationsTable() {
                                     <td className="px-6 py-4"><Skeleton className="h-5 w-28" /></td>
                                     <td className="px-6 py-4"><Skeleton className="h-6 w-24 rounded-full" /></td>
                                     <td className="px-6 py-4"><Skeleton className="h-6 w-24 rounded-full" /></td>
-                                    <td className="px-6 py-4 text-right"><Skeleton className="h-7 w-20" /></td>
+                                    <td className="px-6 py-4 text-right"><Skeleton className="h-8 w-8 ml-auto" /></td>
                                 </tr>
                             ))}
                         </tbody>
@@ -119,25 +119,25 @@ export default function RegistrationsTable() {
                                 <div className="flex justify-between items-start">
                                     <div className="flex items-center gap-3">
                                         <Checkbox id={`check-mobile-${index}`} />
-                                        <h3 className="font-bold text-neutral dark:text-white">{reg.studentName}</h3>
-                                    </div>
-                                    <div className="flex items-center justify-end gap-2">
-                                        {reg.status === 'pending-payment' && (
-                                            <>
-                                                <Button variant="ghost" size="icon" className="p-1.5 h-auto w-auto rounded-md text-primary bg-accent-1/20 hover:bg-accent-1/40 transition-colors">
-                                                    <span className="material-symbols-outlined text-sm fill">done</span>
-                                                </Button>
-                                                <Button variant="ghost" size="icon" className="p-1.5 h-auto w-auto rounded-md text-accent-2 bg-accent-2/20 hover:bg-accent-2/40 transition-colors">
-                                                    <span className="material-symbols-outlined text-sm fill">close</span>
-                                                </Button>
-                                            </>
-                                        )}
                                         <DialogTrigger asChild>
-                                             <Button variant="ghost" size="icon" className="p-1.5 h-auto w-auto rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-                                                <span className="material-symbols-outlined text-sm">visibility</span>
-                                            </Button>
+                                            <h3 className="font-bold text-neutral dark:text-white cursor-pointer">{reg.studentName}</h3>
                                         </DialogTrigger>
                                     </div>
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                                                <span className="material-symbols-outlined text-lg">more_vert</span>
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end">
+                                            <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                                                <DialogTrigger className="w-full text-left">Lihat Detail</DialogTrigger>
+                                            </DropdownMenuItem>
+                                             <DropdownMenuItem>Ubah Status</DropdownMenuItem>
+                                            <DropdownMenuSeparator/>
+                                             <DropdownMenuItem className="text-accent-2 focus:text-accent-2">Batalkan</DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
                                 </div>
                                 <p className="text-sm text-gray-500 dark:text-gray-400">{reg.eventName}</p>
                                 <div className="flex justify-between items-center text-sm border-t pt-3 dark:border-gray-700">
@@ -195,28 +195,21 @@ export default function RegistrationsTable() {
                                         </span>
                                     </td>
                                     <td className="px-6 py-4 text-right">
-                                        <div className="flex items-center justify-end gap-2">
-                                            {reg.status === 'pending-payment' && (
-                                                <>
-                                                    <Button variant="ghost" size="icon" className="p-1.5 h-auto w-auto rounded-md text-primary bg-accent-1/20 hover:bg-accent-1/40 transition-colors">
-                                                        <span className="material-symbols-outlined text-sm fill">done</span>
-                                                    </Button>
-                                                    <Button variant="ghost" size="icon" className="p-1.5 h-auto w-auto rounded-md text-accent-2 bg-accent-2/20 hover:bg-accent-2/40 transition-colors">
-                                                        <span className="material-symbols-outlined text-sm fill">close</span>
-                                                    </Button>
-                                                </>
-                                            )}
-                                             <DialogTrigger asChild>
-                                                <Button variant="ghost" size="icon" className="p-1.5 h-auto w-auto rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-                                                    <span className="material-symbols-outlined text-sm">visibility</span>
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                                    <span className="material-symbols-outlined text-lg">more_vert</span>
                                                 </Button>
-                                            </DialogTrigger>
-                                            {reg.status === 'confirmed' && (
-                                                <Button variant="ghost" size="icon" className="p-1.5 h-auto w-auto rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-                                                    <span className="material-symbols-outlined text-sm">mail</span>
-                                                </Button>
-                                            )}
-                                        </div>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end">
+                                                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                                                    <DialogTrigger className="w-full text-left">Lihat Detail</DialogTrigger>
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem>Ubah Status</DropdownMenuItem>
+                                                <DropdownMenuSeparator/>
+                                                <DropdownMenuItem className="text-accent-2 focus:text-accent-2">Batalkan</DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
                                     </td>
                                 </tr>
                                 <RegistrantDetailDialog registrant={reg} />
