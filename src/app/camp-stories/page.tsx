@@ -10,6 +10,7 @@ import type { Metadata } from 'next';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
 // Since this is a client component, we handle metadata in the parent or via useEffect
 // export const metadata: Metadata = {
@@ -97,9 +98,9 @@ export default function CampStoriesPage() {
                   <h1 className="font-display text-primary dark:text-white text-4xl font-black leading-tight tracking-[-0.033em] @[480px]:text-5xl">Cerita Camp</h1>
                   <h2 className="text-base font-normal leading-relaxed max-w-2xl">Kisah inspiratif dan pengalaman tak terlupakan dari para alumni kami. Lihat bagaimana mereka mengubah masa depan.</h2>
                 </div>
-                <Button asChild className="flex self-center @[864px]:self-start min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-accent-1 text-primary text-base font-bold leading-normal tracking-[0.015em]">
+                <Button asChild className={cn("btn-fill-bottom-animation", "flex self-center @[864px]:self-start min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-accent-1 text-primary text-base font-bold leading-normal tracking-[0.015em]")}>
                   <Link href="/register">
-                    <span className="truncate">Ikut Program</span>
+                    <span className="btn-text">Ikut Program</span>
                   </Link>
                 </Button>
               </div>
@@ -159,5 +160,3 @@ export default function CampStoriesPage() {
     </div>
   );
 }
-
-    
