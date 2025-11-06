@@ -8,6 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
+import Image from "next/image";
 
 const statusClasses: { [key: string]: string } = {
     'pending-payment': "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
@@ -121,15 +122,22 @@ const PaymentHistorySection = ({ registrant }: { registrant: any }) => {
                 </div>
             
             {registrant.paymentProofUrl && (
-                 <Button variant="outline" className="w-full mt-4 gap-2 font-bold" asChild>
-                    <Link href={registrant.paymentProofUrl} target="_blank" rel="noopener noreferrer">
-                        <span className="material-symbols-outlined text-sm">visibility</span>
-                        <span>Lihat Bukti Pembayaran</span>
+                <div className="mt-4 space-y-2">
+                    <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Bukti Pembayaran:</p>
+                    <Link href={registrant.paymentProofUrl} target="_blank" rel="noopener noreferrer" className="block border rounded-lg overflow-hidden hover:opacity-90 transition-opacity">
+                        <Image 
+                            src={registrant.paymentProofUrl}
+                            alt="Bukti pembayaran"
+                            width={300}
+                            height={400}
+                            className="w-full h-auto object-contain"
+                            data-ai-hint="payment proof"
+                        />
                     </Link>
-                </Button>
+                </div>
             )}
 
-            <Button variant="outline" className="w-full mt-2 gap-2 font-bold" asChild>
+            <Button variant="outline" className="w-full mt-4 gap-2 font-bold" asChild>
                  <Link href={`/payment/${registrant.id}`} target="_blank">
                     <span className="material-symbols-outlined text-sm">receipt_long</span>
                     <span>Lihat Faktur</span>
