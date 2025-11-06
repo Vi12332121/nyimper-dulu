@@ -17,7 +17,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter, usePathname } from "next/navigation";
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 const UserProfile = () => {
@@ -147,6 +147,9 @@ const Header = () => {
                                 </Button>
                             </SheetTrigger>
                             <SheetContent side="left" className="bg-background-light dark:bg-background-dark">
+                                <SheetHeader>
+                                    <SheetTitle className="sr-only">Menu Utama</SheetTitle>
+                                </SheetHeader>
                                 <div className="flex flex-col h-full">
                                     <div className="p-4 border-b">
                                        <Link href="/">
