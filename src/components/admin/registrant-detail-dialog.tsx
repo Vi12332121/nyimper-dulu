@@ -6,10 +6,12 @@ import {
     DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 
-const RegistrantInformation = () => {
+
+const RegistrantInformationSection = () => {
     return (
-        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+        <>
             <h3 className="text-primary dark:text-white text-lg font-bold font-display mb-4">Informasi Pendaftar</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 text-sm">
                 <div><p className="text-gray-500 dark:text-gray-400">Nama Lengkap</p><p className="font-medium text-neutral dark:text-white">Liam Johnson</p></div>
@@ -26,13 +28,13 @@ const RegistrantInformation = () => {
                     </div>
                 </div>
             </div>
-        </div>
+        </>
     );
 };
 
-const EventDetails = () => {
+const EventDetailsSection = () => {
     return (
-        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+        <>
             <h3 className="text-primary dark:text-white text-lg font-bold font-display mb-4">Detail Acara & Camp</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 text-sm">
                 <div><p className="text-gray-500 dark:text-gray-400">Nama Acara/Camp</p><p className="font-medium text-neutral dark:text-white">Summer Coding Camp</p></div>
@@ -45,13 +47,13 @@ const EventDetails = () => {
                     </ul>
                 </div>
             </div>
-        </div>
+        </>
     );
 };
 
-const RegistrationStatus = () => {
+const RegistrationStatusSection = () => {
     return (
-        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+        <>
             <h3 className="text-primary dark:text-white text-lg font-bold font-display mb-4">Status Pendaftaran</h3>
             <div className="flex flex-col gap-4 text-sm">
                 <div className="flex justify-between items-center">
@@ -77,13 +79,13 @@ const RegistrationStatus = () => {
                         </Button>
                     </div>
             </div>
-        </div>
+        </>
     );
 };
 
-const PaymentHistory = () => {
+const PaymentHistorySection = () => {
     return (
-        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+        <>
             <h3 className="text-primary dark:text-white text-lg font-bold font-display mb-4">Riwayat Pembayaran</h3>
             <div className="overflow-x-auto text-sm">
                 <table className="w-full text-left">
@@ -115,7 +117,7 @@ const PaymentHistory = () => {
                 <span className="material-symbols-outlined text-sm">credit_card</span>
                 <span>Proses Pengembalian Dana</span>
             </Button>
-        </div>
+        </>
     );
 };
 
@@ -127,17 +129,20 @@ export default function RegistrantDetailDialog({ registrant }: { registrant: any
                 <DialogTitle className="font-display text-2xl">Detail Pendaftaran</DialogTitle>
                 <DialogDescription>ID Pendaftaran: #{registrant.id}</DialogDescription>
             </DialogHeader>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 py-4 max-h-[70vh] overflow-y-auto">
-                <div className="lg:col-span-2 flex flex-col gap-8">
-                    <RegistrantInformation />
-                    <EventDetails />
-                </div>
-                <div className="lg:col-span-1 flex flex-col gap-8">
-                    <RegistrationStatus />
-                    <PaymentHistory />
+            <div className="py-4 max-h-[70vh] overflow-y-auto pr-6">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div className="lg:col-span-2 flex flex-col gap-6">
+                        <RegistrantInformationSection />
+                        <Separator />
+                        <EventDetailsSection />
+                    </div>
+                    <div className="lg:col-span-1 flex flex-col gap-6">
+                        <RegistrationStatusSection />
+                        <Separator />
+                        <PaymentHistorySection />
+                    </div>
                 </div>
             </div>
         </DialogContent>
     );
 }
-
