@@ -21,7 +21,6 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
-import type { Metadata } from 'next';
 
 // This is a client component, we can't export metadata directly.
 // We'll set the title dynamically using useEffect.
@@ -33,7 +32,7 @@ export const metadata: Metadata = {
 */
 
 const registrationSchema = z.object({
-  eventId: z.string().min(1),
+  eventId: z.string().min(1, "Acara harus dipilih."),
   eventName: z.string().min(1),
   eventPrice: z.coerce.number(),
   userId: z.string().optional().nullable(),
@@ -302,7 +301,12 @@ const OrderSummary = ({ eventData, isLoading, form }: { eventData: any, isLoadin
                     </div>
                 </>
             ) : (
-                <p className="text-neutral dark:text-gray-400 text-center">Silakan pilih acara terlebih dahulu.</p>
+                 <div className="text-center py-8">
+                    <p className="text-neutral dark:text-gray-400">Silakan pilih acara terlebih dahulu.</p>
+                     <Button asChild variant="link" className="mt-2">
+                        <Link href="/events">Lihat Acara</Link>
+                    </Button>
+                </div>
             )}
             
             <FormField
@@ -375,6 +379,7 @@ const RegistrationContent = () => {
   const { data: settingsData } = useDoc(settingsRef);
 
   useEffect(() => {
+    document.title = 'Daftar Camp - FutureSkillsCamp';
     if (user) {
         form.setValue('userId', user.uid);
     }
@@ -478,19 +483,13 @@ const RegistrationContent = () => {
 
 
 export default function RegistrationPage() {
-   React.useEffect(() => {
-    document.title = 'Daftar Camp - FutureSkillsCamp';
-  }, []);
-
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
-      <Suspense fallback={<div>Memuat...</div>}>
+      <Suspense fallback={<div className="flex-1 flex items-center justify-center">Memuat...</div>}>
         <RegistrationContent />
       </Suspense>
       <Footer />
     </div>
   );
 }
-
-    

@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
-import type { Metadata } from 'next';
 
 // This is a client component, we can't use `generateMetadata`
 // We'll set the title dynamically using useEffect
@@ -49,7 +48,7 @@ const PaymentPageContent = () => {
     
     const isLoading = isRegistrationLoading || isEventLoading || isPaymentSettingsLoading;
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (registration) {
             document.title = `Pembayaran untuk ${registration.eventName} - FutureSkillsCamp`;
         } else {
@@ -167,19 +166,19 @@ const PaymentPageContent = () => {
                                                     </div>
                                                 )}
                                             </td>
-                                            <td className="p-3 text-right text-neutral dark:text-gray-300 align-top">Rp {registration.eventPrice.toLocaleString('id-ID')}</td>
+                                            <td className="p-3 text-right text-neutral dark:text-gray-300 align-top">Rp {registration.eventPrice?.toLocaleString('id-ID')}</td>
                                         </tr>
                                         <tr className="border-b dark:border-gray-700">
                                             <td className="p-3">
                                                 <p className="font-semibold text-neutral dark:text-gray-300">Biaya Pendaftaran</p>
                                             </td>
-                                            <td className="p-3 text-right text-neutral dark:text-gray-300">Rp {registration.registrationFee.toLocaleString('id-ID')}</td>
+                                            <td className="p-3 text-right text-neutral dark:text-gray-300">Rp {registration.registrationFee?.toLocaleString('id-ID')}</td>
                                         </tr>
                                     </tbody>
                                     <tfoot>
                                         <tr>
                                             <td className="p-3 text-right font-bold text-primary dark:text-white">Total</td>
-                                            <td className="p-3 text-right font-bold text-2xl text-primary dark:text-white">Rp {registration.totalAmount.toLocaleString('id-ID')}</td>
+                                            <td className="p-3 text-right font-bold text-2xl text-primary dark:text-white">Rp {registration.totalAmount?.toLocaleString('id-ID')}</td>
                                         </tr>
                                     </tfoot>
                                 </table>
@@ -269,5 +268,3 @@ export default function PaymentPage() {
         </div>
     )
 }
-
-    

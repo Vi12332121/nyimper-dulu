@@ -16,6 +16,7 @@ const breadcrumbPaths: { [key: string]: { name: string, parent?: string, parentN
     '/admin/event-types/edit/[id]': { name: 'Ubah Jenis Acara', parent: '/admin/event-types', parentName: 'Jenis Acara' },
     '/admin/registrations': { name: 'Pendaftaran', parent: '/admin', parentName: 'Dasbor' },
     '/admin/registrations/[id]': { name: 'Liam Johnson', parent: '/admin/registrations', parentName: 'Pendaftaran' },
+    '/admin/payment/[id]': { name: 'Pembayaran', parent: '/admin/registrations', parentName: 'Pendaftaran' },
     '/admin/users': { name: 'Pengguna', parent: '/admin', parentName: 'Dasbor' },
     '/admin/users/add': { name: 'Tambah Pengguna', parent: '/admin/users', parentName: 'Pengguna' },
     '/admin/blog': { name: 'Blog', parent: '/admin', parentName: 'Dasbor' },
@@ -36,7 +37,7 @@ export default function AdminHeader() {
         let currentPathKey = pathname;
         
         // Generic logic for dynamic routes
-        const dynamicSegments = ['/admin/registrations/', '/admin/edit-event/', '/admin/event-types/edit/', '/admin/blog/edit/', '/admin/camp-stories/edit/'];
+        const dynamicSegments = ['/admin/registrations/', '/admin/edit-event/', '/admin/event-types/edit/', '/admin/blog/edit/', '/admin/camp-stories/edit/', '/admin/payment/'];
         for (const segment of dynamicSegments) {
             if (pathname.startsWith(segment)) {
                 currentPathKey = `${segment.slice(0, -1)}/[id]`;
