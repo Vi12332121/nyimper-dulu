@@ -1,7 +1,11 @@
 
+'use client';
 
 import { Checkbox } from "@/components/ui/checkbox";
 import Link from "next/link";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import RegistrantDetailDialog from "./registrant-detail-dialog";
+
 
 const registrations = [
     {
@@ -61,41 +65,46 @@ export default function RegistrationsTable() {
             <div className="md:hidden">
                 <div className="grid grid-cols-1 gap-4">
                     {registrations.map((reg, index) => (
-                        <div key={index} className="bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg p-4 space-y-3">
-                            <div className="flex justify-between items-start">
-                                <div className="flex items-center gap-3">
-                                    <Checkbox id={`check-mobile-${index}`} />
-                                    <h3 className="font-bold text-neutral dark:text-white">{reg.name}</h3>
+                         <Dialog key={index}>
+                            <div className="bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg p-4 space-y-3">
+                                <div className="flex justify-between items-start">
+                                    <div className="flex items-center gap-3">
+                                        <Checkbox id={`check-mobile-${index}`} />
+                                        <h3 className="font-bold text-neutral dark:text-white">{reg.name}</h3>
+                                    </div>
+                                    <div className="flex items-center justify-end gap-2">
+                                        {reg.status === 'Tertunda' && (
+                                            <>
+                                                <button className="p-1.5 rounded-md text-primary bg-accent-1/20 hover:bg-accent-1/40 transition-colors">
+                                                    <span className="material-symbols-outlined text-sm fill">done</span>
+                                                </button>
+                                                <button className="p-1.5 rounded-md text-accent-2 bg-accent-2/20 hover:bg-accent-2/40 transition-colors">
+                                                    <span className="material-symbols-outlined text-sm fill">close</span>
+                                                </button>
+                                            </>
+                                        )}
+                                        <DialogTrigger asChild>
+                                             <button className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                                                <span className="material-symbols-outlined text-sm">visibility</span>
+                                            </button>
+                                        </DialogTrigger>
+                                    </div>
                                 </div>
-                                <div className="flex items-center justify-end gap-2">
-                                     {reg.status === 'Tertunda' && (
-                                        <>
-                                            <button className="p-1.5 rounded-md text-primary bg-accent-1/20 hover:bg-accent-1/40 transition-colors">
-                                                <span className="material-symbols-outlined text-sm fill">done</span>
-                                            </button>
-                                            <button className="p-1.5 rounded-md text-accent-2 bg-accent-2/20 hover:bg-accent-2/40 transition-colors">
-                                                <span className="material-symbols-outlined text-sm fill">close</span>
-                                            </button>
-                                        </>
-                                    )}
-                                    <Link href={`/admin/registrations/${reg.id}`} className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-                                        <span className="material-symbols-outlined text-sm">visibility</span>
-                                    </Link>
+                                <p className="text-sm text-gray-500 dark:text-gray-400">{reg.event}</p>
+                                <div className="flex justify-between items-center text-sm border-t pt-3 dark:border-gray-700">
+                                    <div className="flex flex-col gap-1">
+                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClasses[reg.statusColor]}`}>
+                                            {reg.status}
+                                        </span>
+                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClasses[reg.paymentColor]}`}>
+                                            {reg.payment}
+                                        </span>
+                                    </div>
+                                    <p className="text-gray-500 dark:text-gray-400">{reg.date}</p>
                                 </div>
                             </div>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">{reg.event}</p>
-                            <div className="flex justify-between items-center text-sm border-t pt-3 dark:border-gray-700">
-                                <div className="flex flex-col gap-1">
-                                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClasses[reg.statusColor]}`}>
-                                        {reg.status}
-                                    </span>
-                                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClasses[reg.paymentColor]}`}>
-                                        {reg.payment}
-                                    </span>
-                                </div>
-                                <p className="text-gray-500 dark:text-gray-400">{reg.date}</p>
-                            </div>
-                        </div>
+                             <RegistrantDetailDialog registrant={reg} />
+                        </Dialog>
                     ))}
                 </div>
             </div>
@@ -118,46 +127,51 @@ export default function RegistrationsTable() {
                     </thead>
                     <tbody>
                         {registrations.map((reg, index) => (
-                            <tr key={index} className="bg-white dark:bg-gray-800 border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                                <td className="w-4 p-4">
-                                    <Checkbox id={`check-desktop-${index}`} />
-                                </td>
-                                <td className="px-6 py-4 font-medium text-neutral dark:text-white whitespace-nowrap">{reg.name}</td>
-                                <td className="px-6 py-4">{reg.event}</td>
-                                <td className="px-6 py-4">{reg.date}</td>
-                                <td className="px-6 py-4">
-                                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClasses[reg.statusColor]}`}>
-                                        {reg.status}
-                                    </span>
-                                </td>
-                                <td className="px-6 py-4">
-                                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClasses[reg.paymentColor]}`}>
-                                        {reg.payment}
-                                    </span>
-                                </td>
-                                <td className="px-6 py-4 text-right">
-                                    <div className="flex items-center justify-end gap-2">
-                                        {reg.status === 'Tertunda' && (
-                                            <>
-                                                <button className="p-1.5 rounded-md text-primary bg-accent-1/20 hover:bg-accent-1/40 transition-colors">
-                                                    <span className="material-symbols-outlined text-sm fill">done</span>
+                             <Dialog key={index}>
+                                <tr className="bg-white dark:bg-gray-800 border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                                    <td className="w-4 p-4">
+                                        <Checkbox id={`check-desktop-${index}`} />
+                                    </td>
+                                    <td className="px-6 py-4 font-medium text-neutral dark:text-white whitespace-nowrap">{reg.name}</td>
+                                    <td className="px-6 py-4">{reg.event}</td>
+                                    <td className="px-6 py-4">{reg.date}</td>
+                                    <td className="px-6 py-4">
+                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClasses[reg.statusColor]}`}>
+                                            {reg.status}
+                                        </span>
+                                    </td>
+                                    <td className="px-6 py-4">
+                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClasses[reg.paymentColor]}`}>
+                                            {reg.payment}
+                                        </span>
+                                    </td>
+                                    <td className="px-6 py-4 text-right">
+                                        <div className="flex items-center justify-end gap-2">
+                                            {reg.status === 'Tertunda' && (
+                                                <>
+                                                    <button className="p-1.5 rounded-md text-primary bg-accent-1/20 hover:bg-accent-1/40 transition-colors">
+                                                        <span className="material-symbols-outlined text-sm fill">done</span>
+                                                    </button>
+                                                    <button className="p-1.5 rounded-md text-accent-2 bg-accent-2/20 hover:bg-accent-2/40 transition-colors">
+                                                        <span className="material-symbols-outlined text-sm fill">close</span>
+                                                    </button>
+                                                </>
+                                            )}
+                                             <DialogTrigger asChild>
+                                                <button className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                                                    <span className="material-symbols-outlined text-sm">visibility</span>
                                                 </button>
-                                                <button className="p-1.5 rounded-md text-accent-2 bg-accent-2/20 hover:bg-accent-2/40 transition-colors">
-                                                    <span className="material-symbols-outlined text-sm fill">close</span>
+                                            </DialogTrigger>
+                                            {reg.status === 'Disetujui' && (
+                                                <button className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                                                    <span className="material-symbols-outlined text-sm">mail</span>
                                                 </button>
-                                            </>
-                                        )}
-                                        <Link href={`/admin/registrations/${reg.id}`} className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-                                            <span className="material-symbols-outlined text-sm">visibility</span>
-                                        </Link>
-                                        {reg.status === 'Disetujui' && (
-                                            <button className="p-1.5 rounded-md text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-                                                <span className="material-symbols-outlined text-sm">mail</span>
-                                            </button>
-                                        )}
-                                    </div>
-                                </td>
-                            </tr>
+                                            )}
+                                        </div>
+                                    </td>
+                                </tr>
+                                <RegistrantDetailDialog registrant={reg} />
+                            </Dialog>
                         ))}
                     </tbody>
                 </table>
@@ -165,3 +179,4 @@ export default function RegistrationsTable() {
         </div>
     );
 }
+
