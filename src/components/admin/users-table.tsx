@@ -11,6 +11,7 @@ import { Button } from '../ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { deleteUser } from '@/app/admin/users/actions';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../ui/alert-dialog';
+import Link from 'next/link';
 
 const roleClasses: { [key: string]: string } = {
   "super-admin": "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200",
