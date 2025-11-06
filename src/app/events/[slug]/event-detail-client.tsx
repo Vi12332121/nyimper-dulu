@@ -109,12 +109,6 @@ export default function EventDetailClient({ initialEvent, slug }: { initialEvent
                 </div>
                 <div className="md:col-span-1">
                     <div className="sticky top-28 bg-primary/5 dark:bg-background-dark p-6 rounded-xl shadow-sm border dark:border-gray-700">
-                    <h3 className="font-display text-xl font-bold text-primary dark:text-white mb-4">Siap Bergabung?</h3>
-                    <p className="font-body text-sm text-neutral dark:text-gray-400 mb-6">Amankan tempatmu sekarang untuk petualangan skill tak terlupakan!</p>
-                    <Button asChild className="w-full h-12 px-6 bg-accent-1 text-primary text-base font-bold hover:opacity-90">
-                        <Link href={`/register?eventId=${displayEvent.id}`}>Daftar Sekarang</Link>
-                    </Button>
-                    <div className="border-t my-6 border-gray-200 dark:border-gray-600"></div>
                     <h4 className="font-display text-lg font-bold text-primary dark:text-white mb-3">Detail Camp</h4>
                     <div className="space-y-3 text-sm font-body">
                         <div className="flex justify-between">
@@ -130,6 +124,12 @@ export default function EventDetailClient({ initialEvent, slug }: { initialEvent
                             <span className="font-medium text-primary dark:text-white">{displayEvent.location}</span>
                         </div>
                     </div>
+                    <div className="border-t my-6 border-gray-200 dark:border-gray-600"></div>
+                    <h3 className="font-display text-xl font-bold text-primary dark:text-white mb-4">Siap Bergabung?</h3>
+                    <p className="font-body text-sm text-neutral dark:text-gray-400 mb-6">Amankan tempatmu sekarang untuk petualangan skill tak terlupakan!</p>
+                    <Button asChild className="w-full h-12 px-6 bg-accent-1 text-primary text-base font-bold hover:opacity-90">
+                        <Link href={`/register?eventId=${displayEvent.id}`}>Daftar Sekarang</Link>
+                    </Button>
                     </div>
                 </div>
                 </div>
