@@ -90,6 +90,11 @@
               "purchasing-admin"
             ]
           }
+        },
+        "userType": {
+          "type": "string",
+          "description": "The type of user.",
+          "enum": ["customer", "admin"]
         }
       },
       "required": [
@@ -97,7 +102,8 @@
         "firebaseUid",
         "firstName",
         "lastName",
-        "email"
+        "email",
+        "userType"
       ]
     },
     "Skill": {
@@ -483,13 +489,13 @@
   "firestore": {
     "structure": [
       {
-        "path": "/users/{userId}/profile",
+        "path": "/users/{userId}",
         "definition": {
           "entityName": "UserProfile",
           "schema": {
             "$ref": "#/backend/entities/UserProfile"
           },
-          "description": "Stores user profile information.  The `userId` path param must match the `firebaseUid` stored in the document.",
+          "description": "Stores user profile information. The `userId` path param must match the `firebaseUid` stored in the document.",
           "params": [
             {
               "name": "userId",
@@ -610,8 +616,7 @@
             "description": "Stores SEO configuration."
         }
       }
-    ],
-    "reasoning": "The Firestore data structure is designed to support the FutureSkills Camp application, emphasizing security, scalability, and maintainability. It leverages path-based ownership for user profiles and a flat collection for skills to optimize list operations and avoid complex authorization rules.\n\nUserProfile (Private Data): User profiles are stored in a path-based structure under `/users/{userId}/profile`. This enforces that only the authenticated user can access their profile data.  The `firebaseUid` within the document ensures that the document is owned by the user.\n\nSkills (Homogeneous Security Posture): Skills are stored in a flat collection `/skills`. This simplifies list operations and ensures that all skills share the same security posture. No role based access control is needed for this entity.\n\nInstructors (Collaborative Data): Instructors are stored in a flat collection `/instructors`. No role based access control is needed for this entity.\n\nAuthorization Independence: The structure ensures authorization independence by avoiding hierarchical `get()` calls in security rules. Path-based ownership for user profiles and flat collections for skills allow for simple and robust security rules based solely on `request.auth.uid` and document data.\n\nQAPs: The structure supports the required QAPs (Rules are not Filters) by using structural segregation. Skills are stored in a flat collection with a homogeneous security posture, enabling secure list operations without the need for complex filtering in rules."
+    ]
   }
 }
 

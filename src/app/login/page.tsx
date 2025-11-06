@@ -9,23 +9,11 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useAuth } from '@/firebase';
-import { GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, AuthError } from 'firebase/auth';
+import { useAuth, useFirestore, useMemoFirebase } from '@/firebase';
+import { GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, AuthError, User } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
-import type { Metadata } from 'next';
-
-// This is a client component, so we can't export metadata directly.
-// We can set it in the parent layout or use a custom hook if needed.
-// For now, we'll assume the layout's metadata is sufficient, 
-// or for a simple title change, we'd use useEffect.
-/*
-export const metadata: Metadata = {
-  title: 'Masuk - FutureSkillsCamp',
-  description: 'Masuk ke akun FutureSkillsCamp Anda untuk mengelola pendaftaran dan melihat progres.',
-};
-*/
-
+import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 
 const GoogleIcon = () => (
     <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -36,29 +24,52 @@ const GoogleIcon = () => (
     </svg>
 );
 
-
 export default function LoginPage() {
   React.useEffect(() => {
     document.title = 'Masuk - FutureSkillsCamp';
   }, []);
 
   const auth = useAuth();
+  const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
 
+  const createUserProfileIfNotExists = async (user: User) => {
+    if (!firestore) return;
+    const userRef = doc(firestore, 'users', user.uid);
+    const userDoc = await getDoc(userRef);
+    if (!userDoc.exists()) {
+      const [firstName, ...lastName] = user.displayName?.split(' ') || ['', ''];
+      const profileData = {
+        firebaseUid: user.uid,
+        email: user.email,
+        firstName: firstName,
+        lastName: lastName.join(' '),
+        userType: 'customer',
+        createdAt: serverTimestamp(),
+      };
+      await setDoc(userRef, profileData);
+    }
+  };
+
+  const handleSignInSuccess = async (user: User) => {
+    await createUserProfileIfNotExists(user);
+    router.push('/admin');
+    toast({
+      title: "Berhasil masuk!",
+      description: "Anda telah berhasil masuk.",
+    });
+  };
+
   const handleEmailSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
-      router.push('/admin');
-      toast({
-        title: "Berhasil masuk!",
-        description: "Anda telah berhasil masuk.",
-      });
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      await handleSignInSuccess(userCredential.user);
     } catch (err: unknown) {
         const error = err as AuthError;
         console.error("Gagal masuk dengan email: ", error);
@@ -78,12 +89,8 @@ export default function LoginPage() {
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
-      router.push('/admin');
-      toast({
-        title: "Berhasil masuk!",
-        description: "Anda telah berhasil masuk.",
-      });
+      const result = await signInWithPopup(auth, provider);
+      await handleSignInSuccess(result.user);
     } catch (error) {
       console.error("Gagal masuk dengan Google: ", error);
       toast({

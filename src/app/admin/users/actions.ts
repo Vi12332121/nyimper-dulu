@@ -71,6 +71,7 @@ export async function addUser(formData: z.infer<typeof addUserSchema>): Promise<
       lastName,
       email,
       roles,
+      userType: 'admin', // Add userType as admin
       createdAt: new Date(),
     };
     // The user ID in firestore will be the same as the auth UID
@@ -123,3 +124,5 @@ export async function deleteUser(userId: string): Promise<{ success: boolean, me
         return { success: false, message: message };
     }
 }
+
+    

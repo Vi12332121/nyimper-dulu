@@ -20,9 +20,19 @@ const roleClasses: { [key: string]: string } = {
   "purchasing-admin": "bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200",
 };
 
+const userTypeClasses: { [key: string]: string } = {
+    "admin": "bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200",
+    "customer": "bg-pink-100 dark:bg-pink-900 text-pink-800 dark:text-pink-200",
+};
+
 const getRoleColor = (role: string) => {
     return roleClasses[role] || "bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200";
 };
+
+const getUserTypeColor = (type: string) => {
+    return userTypeClasses[type] || "bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200";
+};
+
 
 export default function UsersTable() {
     const firestore = useFirestore();
@@ -60,6 +70,7 @@ export default function UsersTable() {
                         <tr className="bg-gray-50 dark:bg-gray-900/50">
                             <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Nama</th>
                             <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Peran</th>
+                            <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Tipe Pengguna</th>
                             <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Tanggal Bergabung</th>
                             <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Aksi</th>
                         </tr>
@@ -69,6 +80,7 @@ export default function UsersTable() {
                             <tr key={i}>
                                 <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-48" /></td>
                                 <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-32" /></td>
+                                <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-28" /></td>
                                 <td className="h-[72px] px-6 py-4"><Skeleton className="h-6 w-24" /></td>
                                 <td className="h-[72px] px-6 py-4"><Skeleton className="h-8 w-8" /></td>
                             </tr>
@@ -105,6 +117,7 @@ export default function UsersTable() {
                     <tr className="bg-gray-50 dark:bg-gray-900/50">
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Nama</th>
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Peran</th>
+                        <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Tipe Pengguna</th>
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Tanggal Bergabung</th>
                         <th className="px-6 py-4 text-right text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Aksi</th>
                     </tr>
@@ -134,6 +147,13 @@ export default function UsersTable() {
                                             </span>
                                         )) || <span className="text-gray-500 dark:text-gray-400 text-xs">No role</span>}
                                     </div>
+                                </td>
+                                <td className="h-[72px] px-6 py-4">
+                                    {profile.userType && (
+                                        <span className={`capitalize inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${getUserTypeColor(profile.userType)}`}>
+                                            {profile.userType}
+                                        </span>
+                                    )}
                                 </td>
                                 <td className="h-[72px] px-6 py-4 text-gray-500 dark:text-gray-400 text-sm">
                                     {user.createdAt ? new Date(user.createdAt.seconds * 1000).toLocaleDateString('id-ID') : 'N/A'}
@@ -176,3 +196,5 @@ export default function UsersTable() {
         </div>
     );
 }
+
+    
