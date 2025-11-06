@@ -41,6 +41,22 @@ export default function EventDetailClient({ initialEvent, slug }: { initialEvent
         return `${startDate.getDate()} ${startMonth} - ${endDate.getDate()} ${endMonth} ${endDate.getFullYear()}`;
     }
   }
+
+  const whatYouWillLearn = [
+    "Prinsip dasar Machine Learning.",
+    "Membangun model prediksi sederhana.",
+    "Etika dan dampak sosial dari AI.",
+    "Pengenalan Computer Vision dan Natural Language Processing (NLP)."
+  ];
+
+  const dailySchedule = [
+    { time: "09:00 - 10:30", activity: "Sesi Pagi: Konsep Fundamental" },
+    { time: "10:30 - 11:00", activity: "Istirahat & Snack" },
+    { time: "11:00 - 12:30", activity: "Proyek Langsung I" },
+    { time: "12:30 - 13:30", activity: "Makan Siang & Permainan Tim" },
+    { time: "13:30 - 15:00", activity: "Proyek Langsung II" },
+    { time: "15:00 - 15:30", activity: "Presentasi & Demo" },
+  ];
   
   // A loading state can still be useful for when the client hydrates and `useDoc` starts its first fetch.
   if (isLoading && !displayEvent) {
@@ -93,23 +109,53 @@ export default function EventDetailClient({ initialEvent, slug }: { initialEvent
 
             <section className="py-16 md:py-24">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-12">
-                <div className="md:col-span-2">
+                <div className="md:col-span-2 space-y-12">
                     <Image 
-                    src={displayEvent.imageUrl} 
-                    alt={displayEvent.name}
-                    width={800}
-                    height={450}
-                    className="rounded-xl shadow-lg mb-8 object-cover w-full h-auto"
-                    data-ai-hint="event illustration"
+                      src={displayEvent.imageUrl} 
+                      alt={displayEvent.name}
+                      width={800}
+                      height={450}
+                      className="rounded-xl shadow-lg object-cover w-full h-auto"
+                      data-ai-hint="event illustration"
                     />
-                    <article 
-                    className="prose prose-lg dark:prose-invert max-w-none"
-                    dangerouslySetInnerHTML={{ __html: displayEvent.description }}
-                    />
+                    
+                    <div>
+                      <h2 className="font-display text-2xl font-bold text-primary dark:text-white mb-4">Tentang Camp Ini</h2>
+                      <p className="text-neutral-subtle leading-relaxed">
+                        Selami dunia Kecerdasan Buatan yang menarik. Di bootcamp ini, Anda akan belajar dasar-dasar machine learning, neural networks, dan bagaimana AI membentuk dunia kita. Sempurna untuk pemula yang ingin tahu!
+                      </p>
+                    </div>
+
+                    <div>
+                      <h2 className="font-display text-2xl font-bold text-primary dark:text-white mb-4">Apa yang akan kamu pelajari?</h2>
+                      <ul className="space-y-3">
+                        {whatYouWillLearn.map((item, index) => (
+                          <li key={index} className="flex items-start gap-3">
+                            <span className="material-symbols-outlined text-accent-1 mt-1">check_circle</span>
+                            <span className="text-neutral-subtle">{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                     <div>
+                      <h2 className="font-display text-2xl font-bold text-primary dark:text-white mb-4">Jadwal Harian (Contoh)</h2>
+                       <p className="text-neutral-subtle leading-relaxed mb-6">
+                        Setiap hari di camp akan penuh dengan kegiatan yang menarik dan interaktif, menggabungkan pembelajaran intensif dengan istirahat yang menyenangkan.
+                      </p>
+                      <div className="border rounded-lg overflow-hidden">
+                        {dailySchedule.map((item, index) => (
+                           <div key={index} className={`flex items-center gap-4 p-3 ${index % 2 === 0 ? 'bg-primary/5' : 'bg-white'} dark:bg-background-dark`}>
+                              <p className="font-mono text-sm text-accent-2 font-semibold w-28">{item.time}</p>
+                              <p className="text-neutral-subtle">{item.activity}</p>
+                           </div>
+                        ))}
+                      </div>
+                    </div>
                 </div>
                 <div className="md:col-span-1">
                     <div className="sticky top-28 bg-primary/5 dark:bg-background-dark p-6 rounded-xl shadow-sm border dark:border-gray-700">
-                    <h4 className="font-display text-lg font-bold text-primary dark:text-white mb-4">Detail Camp</h4>
+                     <h4 className="font-display text-lg font-bold text-primary dark:text-white mb-4">Detail Camp</h4>
                     <ul className="space-y-4 text-sm font-body">
                         <li className="flex items-start gap-3">
                             <span className="material-symbols-outlined text-xl text-accent-1">schedule</span>
