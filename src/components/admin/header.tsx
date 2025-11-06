@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -20,6 +19,9 @@ const breadcrumbPaths: { [key: string]: { name: string, parent?: string, parentN
     '/admin/blog': { name: 'Blog', parent: '/admin', parentName: 'Dasbor' },
     '/admin/blog/add': { name: 'Buat Postingan Baru', parent: '/admin/blog', parentName: 'Blog' },
     '/admin/blog/edit/[id]': { name: 'Ubah Postingan', parent: '/admin/blog', parentName: 'Blog' },
+    '/admin/camp-stories': { name: 'Cerita Camp', parent: '/admin', parentName: 'Dasbor' },
+    '/admin/camp-stories/add': { name: 'Tambah Cerita Camp', parent: '/admin/camp-stories', parentName: 'Cerita Camp' },
+    '/admin/camp-stories/edit/[id]': { name: 'Ubah Cerita Camp', parent: '/admin/camp-stories', parentName: 'Cerita Camp' },
     '/admin/settings': { name: 'Pengaturan', parent: '/admin', parentName: 'Dasbor' },
 };
 

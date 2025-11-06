@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -151,7 +150,7 @@ export const NavLink = ({ item, isMobile = false }: { item: { name: string; icon
 export default function AdminSidebar({ isMobile = false }) {
     return (
         <aside className="w-full flex-col bg-primary text-white font-display h-full flex p-4">
-            <div className="flex flex-col gap-8 min-h-0 flex-1 overflow-y-auto">
+            <div className="flex flex-col gap-8 min-h-0 flex-1 overflow-y-auto no-scrollbar">
                  <Link href="/" className="flex items-center gap-3 px-3 py-2">
                     <Image
                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMMcfSyVvZdL_jIzAw7sUZ646To7YtYmuQgmSoB66x9vTKzlK3aB6xZH6zbejsbs530zb3HpoeZLR1LDy31tc9SZlpdu_-M2l5gdrq7xMF7psBpu1iwkxEgZWCcMaRfGDW-Jfxc1T9iWEFKEGaGi2__EwCDqIo9MOG7rOe7rVxrmVvBqEgZbGKWkwIEpj6lCE5lcfCZhDL7SqKaM5rdT3ds7xcdVTOYzj1G4Kn59PY_C0-RE8ILRTV3zdgKekw6MJSy7smyAdJCj-q"
