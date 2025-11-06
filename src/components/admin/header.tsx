@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -100,7 +101,7 @@ export default function AdminHeader() {
     };
 
     return (
-        <header className="sticky top-0 z-10 flex justify-between items-center gap-4 px-4 sm:px-8 py-4 bg-white dark:bg-background-dark border-b border-gray-200 dark:border-gray-700">
+        <header className="sticky top-0 z-30 flex justify-between items-center gap-4 px-4 sm:px-8 py-4 bg-white dark:bg-background-dark border-b border-gray-200 dark:border-gray-700">
             <div className="flex items-center gap-4">
                 <div className="md:hidden">
                     <Sheet>
