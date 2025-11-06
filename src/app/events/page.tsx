@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
+import Image from 'next/image';
 
 const Tag = ({ name }: { name: string }) => {
     // This is a placeholder, as the new data structure doesn't have a clear "Tech" vs "Soft Skills" distinction in the same way.
@@ -24,21 +25,34 @@ const Tag = ({ name }: { name: string }) => {
 };
 
 const EventCard = ({ event }: { event: any }) => (
-    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 bg-white dark:bg-background-dark rounded-xl shadow-sm border border-transparent hover:border-accent-1 transition-all">
-        <div>
-            <h3 className="font-display text-xl font-bold text-primary dark:text-white">{event.name}</h3>
-            <p className="font-body text-neutral dark:text-gray-400 mt-1">{new Date(event.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-            <div className="mt-2 flex items-center flex-wrap gap-2">
-                {event.tags?.map((tag: string) => <Tag key={tag} name={tag} />)}
+    <div className="flex flex-col bg-white dark:bg-background-dark rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden transition-all hover:shadow-lg hover:-translate-y-1">
+        <Link href={`/events/${event.slug || event.id}`} className="block">
+            <Image
+                src={event.imageUrl}
+                alt={event.name}
+                width={400}
+                height={200}
+                className="w-full h-48 object-cover"
+                data-ai-hint="event image"
+            />
+        </Link>
+        <div className="p-6 flex flex-col flex-grow">
+            <div>
+                <h3 className="font-display text-xl font-bold text-primary dark:text-white">{event.name}</h3>
+                <p className="font-body text-neutral dark:text-gray-400 mt-1 text-sm">{new Date(event.startDate).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                <div className="mt-3 flex items-center flex-wrap gap-2">
+                    {event.tags?.map((tag: string) => <Tag key={tag} name={tag} />)}
+                </div>
             </div>
+            <div className="flex-grow"></div>
+            <Button
+                asChild
+                className="w-full mt-6 flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 px-6 bg-accent-1 text-primary text-sm font-bold leading-normal tracking-wide hover:opacity-90 transition-opacity">
+                <Link href={`/events/${event.slug || event.id}`}> 
+                    <span className="truncate">Detail & Daftar</span>
+                </Link>
+            </Button>
         </div>
-        <Button
-            asChild
-            className="flex-shrink-0 w-full sm:w-auto mt-4 sm:mt-0 flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 px-6 bg-accent-1 text-primary text-sm font-bold leading-normal tracking-wide hover:opacity-90 transition-opacity">
-            <Link href={`/events/${event.slug || event.id}`}> 
-                <span className="truncate">Detail & Daftar</span>
-            </Link>
-        </Button>
     </div>
 );
 
@@ -53,28 +67,29 @@ const EventsGroup = ({ eventType }: { eventType: any }) => {
     const { data: events, isLoading } = useCollection(eventsQuery);
     
     return (
-        <div key={eventType.id} className="flex flex-col md:flex-row items-start gap-8 md:gap-12">
-            <div className="w-full md:w-1/4">
+        <div key={eventType.id} className="space-y-8">
+            <div>
                 <h2 className="font-display text-3xl md:text-4xl font-bold text-primary dark:text-white">{eventType.name}</h2>
-                <p className="mt-2 text-neutral dark:text-gray-400">{eventType.description}</p>
+                <p className="mt-2 text-neutral dark:text-gray-400 max-w-2xl">{eventType.description}</p>
             </div>
-            <div className="w-full md:w-3/4 space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                 {isLoading ? (
                     <>
-                        <Skeleton className="h-28 w-full" />
-                        <Skeleton className="h-28 w-full" />
+                        <Skeleton className="h-96 w-full rounded-xl" />
+                        <Skeleton className="h-96 w-full rounded-xl" />
+                        <Skeleton className="h-96 w-full rounded-xl" />
                     </>
                 ) : (
                     events?.map((event) => (
                         <EventCard key={event.id} event={event} />
                     ))
                 )}
-                 {!isLoading && (!events || events.length === 0) && (
-                    <div className="text-center py-10 border-2 border-dashed rounded-lg">
-                        <p className="text-gray-500">Belum ada acara untuk kategori ini.</p>
-                    </div>
-                )}
             </div>
+            {!isLoading && (!events || events.length === 0) && (
+                <div className="text-center py-10 border-2 border-dashed rounded-lg col-span-full">
+                    <p className="text-gray-500">Belum ada acara untuk kategori ini.</p>
+                </div>
+            )}
         </div>
     );
 }
@@ -102,22 +117,15 @@ export default function EventsPage() {
                         <div className="space-y-16">
                             {isLoadingEventTypes ? (
                                 <>
-                                 <div className="flex flex-col md:flex-row items-start gap-8 md:gap-12">
-                                     <div className="w-full md:w-1/4">
-                                         <Skeleton className="h-12 w-3/4" />
+                                 <div className="space-y-8">
+                                     <div>
+                                         <Skeleton className="h-12 w-1/3" />
                                          <Skeleton className="h-4 w-1/2 mt-4" />
                                      </div>
-                                     <div className="w-full md:w-3/4 space-y-6">
-                                         <Skeleton className="h-28 w-full" />
-                                     </div>
-                                 </div>
-                                  <div className="flex flex-col md:flex-row items-start gap-8 md:gap-12">
-                                     <div className="w-full md:w-1/4">
-                                         <Skeleton className="h-12 w-3/4" />
-                                         <Skeleton className="h-4 w-1/2 mt-4" />
-                                     </div>
-                                     <div className="w-full md:w-3/4 space-y-6">
-                                         <Skeleton className="h-28 w-full" />
+                                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                                         <Skeleton className="h-96 w-full rounded-xl" />
+                                         <Skeleton className="h-96 w-full rounded-xl" />
+                                         <Skeleton className="h-96 w-full rounded-xl" />
                                      </div>
                                  </div>
                                 </>
