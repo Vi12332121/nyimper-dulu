@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -147,9 +148,9 @@ export const NavLink = ({ item, isMobile = false }: { item: { name: string; icon
 };
 
 
-export default function AdminSidebar({ isMobile = false }) {
-    return (
-        <aside className="w-full flex-col bg-primary text-white font-display h-full flex p-4">
+export default function AdminSidebar({ isMobile = false }: { isMobile?: boolean }) {
+    const sidebarContent = (
+        <div className="w-full flex-col bg-primary text-white font-display h-full flex p-4">
             <div className="flex flex-col gap-8 min-h-0 flex-1 overflow-y-auto no-scrollbar">
                  <Link href="/" className="flex items-center gap-3 px-3 py-2">
                     <Image
@@ -184,6 +185,16 @@ export default function AdminSidebar({ isMobile = false }) {
                 <div className="border-t border-white/20 my-2"></div>
                 <UserProfile />
             </div>
+        </div>
+    );
+    
+    if (isMobile) {
+        return sidebarContent;
+    }
+
+    return (
+        <aside className="fixed inset-y-0 left-0 w-64 z-50 hidden md:flex">
+           {sidebarContent}
         </aside>
     );
 }
