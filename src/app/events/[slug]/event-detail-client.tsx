@@ -109,21 +109,30 @@ export default function EventDetailClient({ initialEvent, slug }: { initialEvent
                 </div>
                 <div className="md:col-span-1">
                     <div className="sticky top-28 bg-primary/5 dark:bg-background-dark p-6 rounded-xl shadow-sm border dark:border-gray-700">
-                    <h4 className="font-display text-lg font-bold text-primary dark:text-white mb-3">Detail Camp</h4>
-                    <div className="space-y-3 text-sm font-body">
-                        <div className="flex justify-between">
-                            <span className="text-neutral dark:text-gray-400">Durasi:</span>
-                            <span className="font-medium text-primary dark:text-white text-right">{displayEvent.duration}</span>
-                        </div>
-                        <div className="flex justify-between">
-                            <span className="text-neutral dark:text-gray-400">Biaya:</span>
-                            <span className="font-medium text-primary dark:text-white">Rp {displayEvent.price?.toLocaleString('id-ID')}</span>
-                        </div>
-                            <div className="flex justify-between">
-                            <span className="text-neutral dark:text-gray-400">Lokasi:</span>
-                            <span className="font-medium text-primary dark:text-white">{displayEvent.location}</span>
-                        </div>
-                    </div>
+                    <h4 className="font-display text-lg font-bold text-primary dark:text-white mb-4">Detail Camp</h4>
+                    <ul className="space-y-4 text-sm font-body">
+                        <li className="flex items-start gap-3">
+                            <span className="material-symbols-outlined text-xl text-accent-1">schedule</span>
+                            <div>
+                                <p className="text-neutral dark:text-gray-400">Durasi:</p>
+                                <p className="font-medium text-primary dark:text-white">{displayEvent.duration}</p>
+                            </div>
+                        </li>
+                        <li className="flex items-start gap-3">
+                            <span className="material-symbols-outlined text-xl text-accent-1">monetization_on</span>
+                            <div>
+                                <p className="text-neutral dark:text-gray-400">Biaya:</p>
+                                <p className="font-medium text-primary dark:text-white">Rp {displayEvent.price?.toLocaleString('id-ID')}</p>
+                            </div>
+                        </li>
+                        <li className="flex items-start gap-3">
+                            <span className="material-symbols-outlined text-xl text-accent-1">location_on</span>
+                            <div>
+                                <p className="text-neutral dark:text-gray-400">Lokasi:</p>
+                                <p className="font-medium text-primary dark:text-white">{displayEvent.location}</p>
+                            </div>
+                        </li>
+                    </ul>
                     <div className="border-t my-6 border-gray-200 dark:border-gray-600"></div>
                     <h3 className="font-display text-xl font-bold text-primary dark:text-white mb-4">Siap Bergabung?</h3>
                     <p className="font-body text-sm text-neutral dark:text-gray-400 mb-6">Amankan tempatmu sekarang untuk petualangan skill tak terlupakan!</p>
