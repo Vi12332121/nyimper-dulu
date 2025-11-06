@@ -32,7 +32,7 @@ export async function uploadPaymentProof(formData: FormData): Promise<{ success:
     const bucket = storage.bucket(firebaseConfig.storageBucket);
 
     const fileExtension = file.name.split('.').pop();
-    const fileName = `payment-proofs/${registrationId}/${uuidv4()}.${fileExtension}`;
+    const fileName = `BuktiPembayaran/${registrationId}/${uuidv4()}.${fileExtension}`;
     
     const buffer = Buffer.from(await file.arrayBuffer());
 
