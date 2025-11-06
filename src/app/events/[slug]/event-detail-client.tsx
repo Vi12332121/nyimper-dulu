@@ -110,20 +110,22 @@ export default function EventDetailClient({ initialEvent, slug }: { initialEvent
             <section className="py-16 md:py-24">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-12">
                 <div className="md:col-span-2 space-y-12">
-                    <Image 
-                      src={displayEvent.imageUrl} 
-                      alt={displayEvent.name}
-                      width={800}
-                      height={450}
-                      className="rounded-xl shadow-lg object-cover w-full h-auto"
-                      data-ai-hint="event illustration"
-                    />
                     
-                    <div>
-                      <h2 className="font-display text-2xl font-bold text-primary dark:text-white mb-4">Tentang Camp Ini</h2>
-                      <p className="text-neutral-subtle leading-relaxed">
-                        Selami dunia Kecerdasan Buatan yang menarik. Di bootcamp ini, Anda akan belajar dasar-dasar machine learning, neural networks, dan bagaimana AI membentuk dunia kita. Sempurna untuk pemula yang ingin tahu!
-                      </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 items-start">
+                        <Image 
+                            src={displayEvent.imageUrl} 
+                            alt={displayEvent.name}
+                            width={400}
+                            height={400}
+                            className="rounded-xl shadow-lg object-cover w-full h-auto aspect-square"
+                            data-ai-hint="event illustration"
+                        />
+                        <div className="flex flex-col">
+                          <h2 className="font-display text-2xl font-bold text-primary dark:text-white mb-4">Tentang Camp Ini</h2>
+                          <p className="text-neutral-subtle leading-relaxed">
+                            Selami dunia Kecerdasan Buatan yang menarik. Di bootcamp ini, Anda akan belajar dasar-dasar machine learning, neural networks, dan bagaimana AI membentuk dunia kita. Sempurna untuk pemula yang ingin tahu!
+                          </p>
+                        </div>
                     </div>
 
                     <div>
