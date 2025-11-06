@@ -18,6 +18,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter, usePathname } from "next/navigation";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
 
 const UserProfile = () => {
     const { user } = useUser();
@@ -122,9 +123,12 @@ const Header = () => {
                                 <Button asChild variant="ghost" className="text-sm font-bold">
                                     <Link href="/login">Masuk</Link>
                                 </Button>
-                                <Button asChild className="min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-5 bg-primary text-white text-sm font-bold leading-normal tracking-wide hover:bg-opacity-90 transition-colors">
+                                <Button asChild className={cn(
+                                    "btn-fill-animation",
+                                    "min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-5 bg-primary text-white text-sm font-bold leading-normal tracking-wide"
+                                )}>
                                     <Link href="/register">
-                                        <span className="truncate">Daftar Camp</span>
+                                        <span>Daftar Camp</span>
                                     </Link>
                                 </Button>
                             </>

@@ -30,6 +30,30 @@
     -ms-overflow-style: none;  /* IE and Edge */
     scrollbar-width: none;  /* Firefox */
   }
+
+  .btn-fill-animation {
+      @apply relative overflow-hidden transition-colors duration-300 ease-in-out;
+  }
+
+  .btn-fill-animation span {
+      @apply relative z-10 transition-colors duration-300 ease-in-out;
+  }
+
+  .btn-fill-animation::before {
+      content: '';
+      @apply absolute inset-0 bg-white transition-transform duration-300 ease-in-out;
+      transform-origin: center;
+      transform: scale(0);
+      border-radius: inherit; /* Use the button's border-radius */
+  }
+
+  .btn-fill-animation:hover::before {
+      transform: scale(1);
+  }
+
+  .btn-fill-animation:hover span {
+      @apply text-black;
+  }
 }
 
 body {
