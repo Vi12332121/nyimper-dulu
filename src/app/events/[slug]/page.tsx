@@ -1,9 +1,11 @@
 
-import { collection, query, where, getDocs, getDoc, doc } from 'firebase/firestore';
 import { getFirebaseAdmin } from '@/firebase/server-init';
 import type { Metadata } from 'next';
 import EventDetailClient from './event-detail-client';
 import { notFound } from 'next/navigation';
+
+// Import Admin SDK functions
+import { Query, DocumentData } from 'firebase-admin/firestore';
 
 type Props = {
   params: { slug: string };
@@ -16,8 +18,9 @@ async function getEventData(slug: string) {
   let eventId: string | null = null;
 
   try {
-    const eventsQuery = query(collection(firestore, 'events'), where('slug', '==', slug));
-    const querySnapshot = await getDocs(eventsQuery);
+    const eventsCollection = firestore.collection('events');
+    const eventsQuery = eventsCollection.where('slug', '==', slug);
+    const querySnapshot = await eventsQuery.get();
 
     if (!querySnapshot.empty) {
       const eventDoc = querySnapshot.docs[0];
@@ -25,9 +28,9 @@ async function getEventData(slug: string) {
       eventId = eventDoc.id;
     } else {
       // Fallback to check if the slug is actually an ID
-      const docRef = doc(firestore, 'events', slug);
-      const docSnap = await getDoc(docRef);
-      if (docSnap.exists()) {
+      const docRef = firestore.collection('events').doc(slug);
+      const docSnap = await docRef.get();
+      if (docSnap.exists) {
         eventData = docSnap.data();
         eventId = docSnap.id;
       }
@@ -42,9 +45,8 @@ async function getEventData(slug: string) {
 
   // Basic serialization: convert Timestamps to strings if they exist
   const serializableData = JSON.parse(JSON.stringify(eventData, (key, value) => {
-    // A more robust solution would handle Timestamps, but this is a quick fix
-    if (value && typeof value === 'object' && value.seconds !== undefined) {
-      return new Date(value.seconds * 1000).toISOString();
+    if (value && value.hasOwnProperty('_seconds')) { // Firebase Admin SDK Timestamps
+      return new Date(value._seconds * 1000).toISOString();
     }
     return value;
   }));
