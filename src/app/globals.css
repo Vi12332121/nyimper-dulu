@@ -55,6 +55,29 @@
       @apply text-black;
   }
 
+  .btn-fill-bottom-animation {
+      @apply relative overflow-hidden transition-colors duration-300 ease-in-out;
+  }
+  
+  .btn-fill-bottom-animation .btn-text {
+      @apply relative z-10 transition-colors duration-300 ease-in-out;
+  }
+
+  .btn-fill-bottom-animation::before {
+      content: '';
+      @apply absolute bottom-0 left-0 w-full h-0 bg-accent-1 transition-all duration-300 ease-in-out;
+      z-index: 0;
+  }
+
+  .btn-fill-bottom-animation:hover::before {
+      @apply h-full;
+  }
+
+  .btn-fill-bottom-animation:hover .btn-text {
+      @apply text-primary;
+  }
+
+
   .nav-link-underline::after {
     content: '';
     @apply absolute bottom-[-4px] left-0 w-full h-[2px] bg-accent-1;

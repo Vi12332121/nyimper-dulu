@@ -4,6 +4,7 @@ import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import type { Metadata } from 'next';
+import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: 'Tentang Kami - FutureSkillsCamp',
@@ -93,8 +94,10 @@ export default function AboutUsPage() {
                           <h1 className="font-display text-primary dark:text-white text-4xl font-black leading-tight tracking-[-0.033em] @[480px]:text-5xl">Membentuk Inovator Masa Depan</h1>
                           <p className="text-base font-normal leading-relaxed text-neutral-subtle">Kami adalah laboratorium inovasi yang didedikasikan untuk membekali generasi berikutnya dengan keterampilan penting untuk masa depan. Temukan kisah kami, misi kami, dan nilai-nilai yang mendorong kami.</p>
                       </div>
-                      <Button asChild className="self-start h-12 px-5 text-base bg-primary text-white hover:bg-accent-1 hover:text-primary">
-                          <a href="#programs">Jelajahi Program</a>
+                      <Button asChild className={cn("btn-fill-bottom-animation self-start h-12 px-5 text-base bg-primary text-white border border-primary")}>
+                          <a href="#programs">
+                            <span className="btn-text">Jelajahi Program</span>
+                          </a>
                       </Button>
                   </div>
                   <div className="md:w-1/2">
@@ -176,5 +179,3 @@ export default function AboutUsPage() {
     </div>
   );
 }
-
-    
