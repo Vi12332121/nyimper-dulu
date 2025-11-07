@@ -41,7 +41,7 @@
 
   .btn-fill-animation::before {
       content: '';
-      @apply absolute inset-0 bg-white transition-transform duration-300 ease-in-out;
+      @apply absolute inset-0 bg-accent-1 transition-transform duration-300 ease-in-out;
       transform-origin: bottom;
       transform: scaleY(0);
       border-radius: inherit; /* Use the button's border-radius */
@@ -52,7 +52,7 @@
   }
 
   .btn-fill-animation:hover span {
-      @apply text-black;
+      @apply text-primary;
   }
 
   .btn-fill-bottom-animation {
