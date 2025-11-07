@@ -65,21 +65,12 @@ service cloud.firestore {
     }
 
     /**
-     * @description Enforces document ownership for user data. Admins with
-     *              specific roles can also read/list user data.
+     * @description Allows authenticated users to manage user data.
      * @path /users/{userId}
-     * @allow (get, list): 'purchasing-admin' or 'super-admin' can get/list any user data.
-     * @allow (create): Any signed-in user can create their own user document.
-     * @allow (update, delete): User can update/delete their own document.
-     * @deny (create, update, delete): User 'user_xyz' cannot modify the document for 'user_abc'.
-     * @principle Enforces document ownership and provides admin read/list access.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId) || isPurchasingAdmin() || isSuperAdmin();
-      allow list: if isSignedIn();
-      allow create: if isSignedIn() && request.resource.data.firebaseUid == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.firebaseUid == resource.data.firebaseUid;
-      allow delete: if isExistingOwner(userId);
+      allow read: if isSignedIn();
+      allow write: if isSignedIn();
     }
     
     /**
@@ -159,9 +150,7 @@ service cloud.firestore {
      */
     match /registrations/{registrationId} {
       allow create: if true;
-      allow get: if (isOwner(resource.data.userId) && resource.data.userId != null) || isCampAdmin() || isSuperAdmin();
-      allow read, update, delete: if isCampAdmin() || isSuperAdmin();
-      allow list: if isSignedIn();
+      allow read, write: if isSignedIn();
     }
 
     /**
