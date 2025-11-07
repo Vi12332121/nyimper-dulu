@@ -22,7 +22,7 @@
  *   on the authentication token.
  *
  * Denormalization for Authorization:
- * - The User document at /users/{userId} requires a `profile.firebaseUid` field 
+ * - The User document at /users/{userId} requires a `firebaseUid` field 
  *   that must match the `userId` path parameter. This avoids the need for a 
  *   `get()` call to another document to verify ownership.
  */
@@ -149,7 +149,7 @@ service cloud.firestore {
     match /registrations/{registrationId} {
       allow create: if true;
       allow read: if isCampAdmin() || isSuperAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
-      allow update, write: if isSignedIn();
+      allow write: if isSignedIn();
       allow delete: if isCampAdmin() || isSuperAdmin();
     }
 
