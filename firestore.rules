@@ -115,12 +115,12 @@ service cloud.firestore {
     }
     
     /**
-     * @description Allows public read access for all posts. Write access requires content admin role.
+     * @description Allows public read access for all posts. Write access requires authenticated user.
      * @path /blog/{postId}
      */
     match /blog/{postId} {
       allow read: if true;
-      allow write: if isContentAdmin() || isSuperAdmin();
+      allow write: if isSignedIn();
     }
 
     /**
