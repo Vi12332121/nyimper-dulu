@@ -4,12 +4,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import RegistrantDetailDialog from "./registrant-detail-dialog";
 import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
-import { collection, query, orderBy } from "firebase/firestore";
+import { collection, query, orderBy, doc, updateDoc } from "firebase/firestore";
 import { Skeleton } from "../ui/skeleton";
 import { Button } from "../ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
-import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "../ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
+import { FirestorePermissionError } from "@/firebase/errors";
+import { errorEmitter } from "@/firebase/error-emitter";
 
 const statusClasses: { [key: string]: string } = {
     'pending-payment': "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
@@ -32,6 +34,7 @@ const getPaymentStatusColor = (status: string) => paymentStatusClasses[status] |
 
 export default function RegistrationsTable() {
     const firestore = useFirestore();
+    const { toast } = useToast();
 
     const registrationsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
@@ -39,6 +42,36 @@ export default function RegistrationsTable() {
     }, [firestore]);
 
     const { data: registrations, isLoading, error } = useCollection(registrationsQuery);
+
+    const handleStatusUpdate = async (id: string, newStatus: 'confirmed' | 'cancelled') => {
+        if (!firestore) return;
+        const docRef = doc(firestore, 'registrations', id);
+        const updatedData = { 
+            status: newStatus,
+            ...(newStatus === 'confirmed' && { paymentStatus: 'paid' })
+        };
+
+        try {
+            await updateDoc(docRef, updatedData);
+            toast({
+                title: "Sukses!",
+                description: `Status pendaftaran berhasil diubah menjadi ${newStatus === 'confirmed' ? 'Diterima' : 'Ditolak'}.`,
+            });
+        } catch (serverError) {
+            const permissionError = new FirestorePermissionError({
+                path: docRef.path,
+                operation: 'update',
+                requestResourceData: updatedData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+            toast({
+                variant: "destructive",
+                title: "Gagal Memperbarui Status",
+                description: permissionError.message,
+            });
+        }
+    };
+
 
     if (isLoading) {
         return (
@@ -135,9 +168,9 @@ export default function RegistrationsTable() {
                                             <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
                                                 <DialogTrigger className="w-full text-left">Lihat Detail</DialogTrigger>
                                             </DropdownMenuItem>
-                                             <DropdownMenuItem>Ubah Status</DropdownMenuItem>
-                                            <DropdownMenuSeparator/>
-                                             <DropdownMenuItem className="text-accent-2 focus:text-accent-2">Batalkan</DropdownMenuItem>
+                                             <DropdownMenuSeparator/>
+                                             <DropdownMenuItem onSelect={() => handleStatusUpdate(reg.id, 'confirmed')}>Terima</DropdownMenuItem>
+                                             <DropdownMenuItem onSelect={() => handleStatusUpdate(reg.id, 'cancelled')} className="text-accent-2 focus:text-accent-2">Tolak</DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 </div>
@@ -207,9 +240,9 @@ export default function RegistrationsTable() {
                                                 <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
                                                     <DialogTrigger className="w-full text-left">Lihat Detail</DialogTrigger>
                                                 </DropdownMenuItem>
-                                                <DropdownMenuItem>Ubah Status</DropdownMenuItem>
                                                 <DropdownMenuSeparator/>
-                                                <DropdownMenuItem className="text-accent-2 focus:text-accent-2">Batalkan</DropdownMenuItem>
+                                                <DropdownMenuItem onSelect={() => handleStatusUpdate(reg.id, 'confirmed')}>Terima</DropdownMenuItem>
+                                                <DropdownMenuItem onSelect={() => handleStatusUpdate(reg.id, 'cancelled')} className="text-accent-2 focus:text-accent-2">Tolak</DropdownMenuItem>
                                             </DropdownMenuContent>
                                         </DropdownMenu>
                                     </td>

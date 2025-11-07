@@ -9,6 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
 import Image from "next/image";
+import { useFirestore } from "@/firebase";
+import { useToast } from "@/hooks/use-toast";
+import { doc, updateDoc } from "firebase/firestore";
+import { FirestorePermissionError, errorEmitter } from "@/firebase";
 
 const statusClasses: { [key: string]: string } = {
     'pending-payment': "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
@@ -67,6 +71,38 @@ const EventDetailsSection = ({ registrant }: { registrant: any }) => {
 };
 
 const RegistrationStatusSection = ({ registrant }: { registrant: any }) => {
+    const firestore = useFirestore();
+    const { toast } = useToast();
+
+    const handleStatusUpdate = async (id: string, newStatus: 'confirmed' | 'cancelled') => {
+        if (!firestore) return;
+        const docRef = doc(firestore, 'registrations', id);
+        const updatedData = { 
+            status: newStatus,
+            ...(newStatus === 'confirmed' && { paymentStatus: 'paid' })
+        };
+        
+        try {
+            await updateDoc(docRef, updatedData);
+            toast({
+                title: "Sukses!",
+                description: `Status pendaftaran berhasil diubah menjadi ${newStatus === 'confirmed' ? 'Diterima' : 'Ditolak'}.`,
+            });
+        } catch (serverError) {
+            const permissionError = new FirestorePermissionError({
+                path: docRef.path,
+                operation: 'update',
+                requestResourceData: updatedData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+            toast({
+                variant: "destructive",
+                title: "Gagal Memperbarui Status",
+                description: permissionError.message,
+            });
+        }
+    };
+    
     return (
         <>
             <h3 className="text-primary dark:text-white text-lg font-bold font-display mb-4">Status Pendaftaran</h3>
@@ -82,15 +118,15 @@ const RegistrationStatusSection = ({ registrant }: { registrant: any }) => {
                     <p className="font-medium text-neutral dark:text-white">{registrant.createdAt ? new Date(registrant.createdAt.seconds * 1000).toLocaleDateString('id-ID') : 'N/A'}</p>
                 </div>
                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4 border-t dark:border-gray-700">
-                        <Button className="bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity">
-                            <span className="material-symbols-outlined text-sm">edit</span>
-                            <span>Perbarui Status</span>
-                        </Button>
-                        <Button variant="destructive" className="text-white gap-2 text-sm font-bold hover:opacity-90 transition-opacity">
-                            <span className="material-symbols-outlined text-sm">cancel</span>
-                            <span>Batalkan Pendaftaran</span>
-                        </Button>
-                    </div>
+                    <Button onClick={() => handleStatusUpdate(registrant.id, 'confirmed')} className="bg-accent-1 text-primary gap-2 text-sm font-bold hover:opacity-90 transition-opacity">
+                        <span className="material-symbols-outlined text-sm">check_circle</span>
+                        <span>Terima</span>
+                    </Button>
+                    <Button onClick={() => handleStatusUpdate(registrant.id, 'cancelled')} variant="destructive" className="text-white gap-2 text-sm font-bold hover:opacity-90 transition-opacity">
+                        <span className="material-symbols-outlined text-sm">cancel</span>
+                        <span>Tolak</span>
+                    </Button>
+                </div>
             </div>
         </>
     );
