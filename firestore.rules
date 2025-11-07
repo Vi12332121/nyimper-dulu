@@ -120,7 +120,7 @@ service cloud.firestore {
      */
     match /blog/{postId} {
       allow read: if true;
-      allow write: if isSignedIn();
+      allow write: if isContentAdmin() || isSuperAdmin();
     }
 
     /**
@@ -148,8 +148,9 @@ service cloud.firestore {
      */
     match /registrations/{registrationId} {
       allow create: if true;
-      allow read: if isCampAdmin() || isSuperAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
-      allow write: if isSignedIn();
+      allow get: if isCampAdmin() || isSuperAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow list: if isCampAdmin() || isSuperAdmin();
+      allow update: if isCampAdmin() || isSuperAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow delete: if isCampAdmin() || isSuperAdmin();
     }
 
