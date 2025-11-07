@@ -66,6 +66,7 @@ export async function addUser(formData: z.infer<typeof addUserSchema>): Promise<
 
     // 3. Create user profile in Firestore
     const userProfile = {
+      id: userRecord.uid, // Add id field
       firebaseUid: userRecord.uid,
       firstName,
       lastName,

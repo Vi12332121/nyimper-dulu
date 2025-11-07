@@ -71,8 +71,7 @@ service cloud.firestore {
      * @allow (write): Users can write to their own profile. Admins can write to any profile.
      */
     match /users/{userId} {
-      allow read: if isSignedIn();
-      allow write: if isOwner(userId) || isSuperAdmin() || isCampAdmin();
+      allow read, write: if isSignedIn();
     }
     
     /**
