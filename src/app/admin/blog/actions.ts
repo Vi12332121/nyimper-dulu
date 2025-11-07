@@ -1,3 +1,4 @@
+
 'use server';
 
 import { getFirebaseAdmin } from '@/firebase/server-init';
@@ -26,7 +27,7 @@ export async function uploadBlogHeaderImage(formData: FormData): Promise<{ succe
     const bucket = storage.bucket(firebaseConfig.storageBucket);
 
     const fileExtension = file.name.split('.').pop();
-    const fileName = `blog-headers/${uuidv4()}.${fileExtension}`;
+    const fileName = `BlogPic/${uuidv4()}.${fileExtension}`;
     
     const buffer = Buffer.from(await file.arrayBuffer());
 
