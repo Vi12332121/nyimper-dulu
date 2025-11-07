@@ -71,7 +71,9 @@ service cloud.firestore {
      * @allow (write): Users can write to their own profile. Admins can write to any profile.
      */
     match /users/{userId} {
-      allow read, write: if isSignedIn();
+      allow read: if isSignedIn();
+      allow write: if isSuperAdmin() || isOwner(userId);
+      allow list: if isSuperAdmin();
     }
     
     /**
@@ -120,7 +122,7 @@ service cloud.firestore {
      */
     match /blog/{postId} {
       allow read: if true;
-      allow write: if isContentAdmin() || isSuperAdmin();
+      allow write: if isSignedIn();
     }
 
     /**
@@ -149,7 +151,7 @@ service cloud.firestore {
     match /registrations/{registrationId} {
       allow create: if true;
       allow get: if isCampAdmin() || isSuperAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
-      allow list: if isCampAdmin() || isSuperAdmin();
+      allow list: if isSignedIn();
       allow update: if isCampAdmin() || isSuperAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow delete: if isCampAdmin() || isSuperAdmin();
     }
