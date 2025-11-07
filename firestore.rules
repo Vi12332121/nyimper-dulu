@@ -79,7 +79,7 @@ service cloud.firestore {
      *              and super admins can manage skills.
      * @path /skills/{skillId}
      * @allow (get, list): Any authenticated user can read any skill.
-     * @allow (create, update, delete): 'content-admin' or 'super-admin' can manage skills.
+     * @allow (create, update, delete): if isContentAdmin() || isSuperAdmin();
      * @deny (create, update, delete): Users without the required admin roles cannot manage skills.
      * @principle Homogeneous security posture for reads, RBAC for writes.
      */
@@ -149,7 +149,7 @@ service cloud.firestore {
     match /registrations/{registrationId} {
       allow create: if true;
       allow read: if isCampAdmin() || isSuperAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
-      allow update: if isCampAdmin() || isSuperAdmin();
+      allow update, write: if isSignedIn();
       allow delete: if isCampAdmin() || isSuperAdmin();
     }
 
