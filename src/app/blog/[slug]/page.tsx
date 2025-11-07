@@ -1,3 +1,4 @@
+
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { getFirebaseAdmin } from '@/firebase/server-init';
 import type { Metadata } from 'next';
@@ -17,8 +18,8 @@ async function getPostData(slug: string) {
   let postData: any = null;
 
   try {
-    const postsQuery = query(collection(firestore, 'blog'), where('slug', '==', slug), where('status', '==', 'published'));
-    const querySnapshot = await getDocs(postsQuery);
+    const postsQuery = firestore.collection('blog').where('slug', '==', slug).where('status', '==', 'published');
+    const querySnapshot = await postsQuery.get();
 
     if (!querySnapshot.empty) {
       const postDoc = querySnapshot.docs[0];
@@ -34,8 +35,8 @@ async function getPostData(slug: string) {
 
   // Basic serialization: convert Timestamps to strings
   const serializableData = JSON.parse(JSON.stringify(postData, (key, value) => {
-    if (value && typeof value === 'object' && value.seconds !== undefined) {
-      return new Date(value.seconds * 1000).toISOString();
+    if (value && value._seconds !== undefined) {
+      return new Date(value._seconds * 1000).toISOString();
     }
     return value;
   }));
