@@ -3,7 +3,7 @@ import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase-admin
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { getStorage } from 'firebase-admin/storage';
-import { firebaseConfig } from './config';
+import { firebaseConfig } from '@/firebase/config';
 import * as admin from 'firebase-admin';
 
 let firebaseAdminApp: FirebaseApp | null = null;

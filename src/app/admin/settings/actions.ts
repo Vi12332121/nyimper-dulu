@@ -1,3 +1,4 @@
+
 'use server';
 
 import { getFirebaseAdmin } from '@/firebase/server-init';
@@ -47,7 +48,7 @@ export async function uploadQrisImage(formData: FormData): Promise<{ success: bo
 
     return { success: true, url: publicUrl };
 
-  } catch (error: any)
+  } catch (error: any) {
     console.error('Gagal mengunggah file QRIS:', error);
     return { success: false, message: error.message || 'Terjadi kesalahan di server saat mengunggah file.' };
   }
