@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -28,7 +27,7 @@ const mainNavItems = [
 ];
 
 const managementNavItems = [
-    { name: 'Pengguna', icon: 'group', href: '/admin/users' },
+    { name: 'Pengguna', icon: 'group', href: '/admin/users', matchPaths: ['/admin/users/add'] },
     { name: 'Jenis Acara', icon: 'category', href: '/admin/event-types', matchPaths: ['/admin/event-types/edit/[id]'] },
     { name: 'Tag', icon: 'label', href: '#' },
     { name: 'Halaman', icon: 'description', href: '#' },

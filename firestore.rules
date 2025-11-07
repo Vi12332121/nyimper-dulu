@@ -65,12 +65,14 @@ service cloud.firestore {
     }
 
     /**
-     * @description Allows authenticated users to manage user data.
+     * @description Allows authenticated users to manage their own data, and admins to manage any user data.
      * @path /users/{userId}
+     * @allow (read): Any authenticated user can read any user profile (e.g., for display names).
+     * @allow (write): Users can write to their own profile. Admins can write to any profile.
      */
     match /users/{userId} {
       allow read: if isSignedIn();
-      allow write: if isSignedIn();
+      allow write: if isOwner(userId) || isSuperAdmin() || isCampAdmin();
     }
     
     /**
@@ -102,19 +104,19 @@ service cloud.firestore {
     }
     
     /**
-     * @description Allows public read access to events. Authenticated users can manage events.
+     * @description Allows public read access to events. Authenticated camp admins can manage events.
      * @path /events/{eventId}
      * @allow read: if true; // Anyone can read event data.
-     * @allow write: if isSignedIn(); // Only signed-in users can create, update, or delete.
-     * @principle Public read access for visibility, authenticated writes for security.
+     * @allow write: if isCampAdmin() || isSuperAdmin(); // Only specific admins can manage events.
+     * @principle Public read access for visibility, restricted writes for security.
      */
     match /events/{eventId} {
       allow read: if true;
-      allow write: if isSignedIn();
+      allow write: if isCampAdmin() || isSuperAdmin();
     }
     
     /**
-     * @description Allows public read access for all posts. Write access requires authentication.
+     * @description Allows public read access for all posts. Write access requires content admin role.
      * @path /blog/{postId}
      */
     match /blog/{postId} {
@@ -123,45 +125,42 @@ service cloud.firestore {
     }
 
     /**
-     * @description Allows public read access to camp stories. Write access requires authentication.
+     * @description Allows public read access to camp stories. Write access requires content admin role.
      * @path /camp-stories/{storyId}
      */
     match /camp-stories/{storyId} {
         allow read: if true;
-        allow write: if isSignedIn();
+        allow write: if isContentAdmin() || isSuperAdmin();
     }
 
     /**
-     * @description Allows public read access to event types. Authenticated users can manage event types.
+     * @description Allows public read access to event types. Authenticated camp admins can manage event types.
      * @path /event-types/{eventTypeId}
-     * @allow read: if true; // Anyone can read event type data.
-     * @allow write: if isSignedIn(); // Only signed-in users can create, update, or delete.
-     * @principle Public read access for visibility, authenticated writes for security.
      */
     match /event-types/{eventTypeId} {
       allow read: if true;
-      allow write: if isSignedIn();
+      allow write: if isCampAdmin() || isSuperAdmin();
     }
 
     /**
-     * @description Allows any user to create a registration. Admins can manage all registrations.
+     * @description Allows anyone to create a registration. Admins can manage all registrations.
      * A user can view their own registration.
      * @path /registrations/{registrationId}
      */
     match /registrations/{registrationId} {
       allow create: if true;
-      allow read, write: if isSignedIn();
+      allow read: if isCampAdmin() || isSuperAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow update: if isCampAdmin() || isSuperAdmin();
+      allow delete: if isCampAdmin() || isSuperAdmin();
     }
 
     /**
-     * @description Allows read access to all users for general settings. Only admins can write.
+     * @description Allows read access to all users for general settings. Only super admins can write.
      * @path /settings/{settingId}
      */
     match /settings/{settingId} {
         allow read: if true;
-        allow write: if isSignedIn();
+        allow write: if isSuperAdmin();
     }
   }
 }
-
-    
