@@ -4,6 +4,7 @@
 import { getFirebaseAdmin } from '@/firebase/server-init';
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
+import { FieldValue } from 'firebase-admin/firestore';
 
 const addUserSchema = z.object({
   firstName: z.string().min(1, "Nama depan wajib diisi."),
@@ -60,7 +61,7 @@ export async function addUser(formData: z.infer<typeof addUserSchema>): Promise<
       email,
       roles: [role],
       userType: 'admin',
-      createdAt: new Date(),
+      createdAt: FieldValue.serverTimestamp(),
     };
     await firestore.collection('users').doc(userRecord.uid).set(userProfile);
 
