@@ -119,7 +119,7 @@ service cloud.firestore {
      */
     match /blog/{postId} {
       allow read: if true;
-      allow write: if isSignedIn();
+      allow write: if isContentAdmin() || isSuperAdmin();
     }
 
     /**
@@ -163,3 +163,5 @@ service cloud.firestore {
     }
   }
 }
+
+    

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -25,7 +26,7 @@ const blogPostSchema = z.object({
     slug: z.string().min(3, "Slug minimal 3 karakter.").regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung."),
     excerpt: z.string().min(10, "Ringkasan minimal 10 karakter.").max(200, "Ringkasan maksimal 200 karakter."),
     content: z.string().min(50, "Konten minimal 50 karakter."),
-    imageUrl: z.string().url("URL gambar tidak valid.").min(1, "URL gambar wajib diisi."),
+    imageUrl: z.string().url("URL gambar tidak valid.").optional().or(z.literal('')),
     tags: z.string().optional(),
     status: z.enum(['draft', 'published']).default('draft'),
 });
@@ -96,6 +97,12 @@ export default function EditBlogPostPage() {
                 setIsUploading(false);
                 return;
             }
+        }
+        
+        if (!finalImageUrl) {
+            toast({ variant: "destructive", title: "Validasi Gagal", description: "Gambar utama wajib diisi. Silakan unggah gambar." });
+            setIsUploading(false);
+            return;
         }
 
         const wasPublished = postData?.status === 'published';
@@ -199,3 +206,5 @@ export default function EditBlogPostPage() {
         </div>
     );
 }
+
+    

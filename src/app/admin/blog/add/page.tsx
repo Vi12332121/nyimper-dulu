@@ -25,7 +25,7 @@ const blogPostSchema = z.object({
     slug: z.string().min(3, "Slug minimal 3 karakter.").regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug hanya boleh berisi huruf kecil, angka, dan tanda hubung."),
     excerpt: z.string().min(10, "Ringkasan minimal 10 karakter.").max(200, "Ringkasan maksimal 200 karakter."),
     content: z.string().min(50, "Konten minimal 50 karakter."),
-    imageUrl: z.string().url("URL gambar tidak valid.").min(1, "URL gambar wajib diisi."),
+    imageUrl: z.string().url("URL gambar tidak valid.").optional().or(z.literal('')),
     tags: z.string().optional(),
     status: z.enum(['draft', 'published']).default('draft'),
 });
@@ -61,7 +61,6 @@ export default function AddBlogPostPage() {
             const reader = new FileReader();
             reader.onloadend = () => {
                 setPreviewUrl(reader.result as string);
-                // We don't set the form value here, as it will be the uploaded URL
             };
             reader.readAsDataURL(file);
         }
@@ -77,11 +76,11 @@ export default function AddBlogPostPage() {
             toast({ variant: "destructive", title: "Error", description: "Koneksi Firestore tidak tersedia." });
             return;
         }
-
+        
         setIsUploading(true);
         let finalImageUrl = data.imageUrl;
-
         const file = fileInputRef.current?.files?.[0];
+
         if (file) {
             try {
                 const formData = new FormData();
@@ -98,6 +97,13 @@ export default function AddBlogPostPage() {
                 return;
             }
         }
+        
+        if (!finalImageUrl) {
+            toast({ variant: "destructive", title: "Validasi Gagal", description: "Gambar utama wajib diisi. Silakan unggah gambar." });
+            setIsUploading(false);
+            return;
+        }
+
 
         const postData = {
             ...data,
