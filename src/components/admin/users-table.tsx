@@ -116,6 +116,7 @@ export default function UsersTable() {
                 <thead className="font-display">
                     <tr className="bg-gray-50 dark:bg-gray-900/50">
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Nama</th>
+                        <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Email</th>
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Peran</th>
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Tipe Pengguna</th>
                         <th className="px-6 py-4 text-left text-neutral dark:text-gray-300 text-xs font-bold uppercase tracking-wider">Tanggal Bergabung</th>
@@ -135,10 +136,10 @@ export default function UsersTable() {
                                         </Avatar>
                                         <div className="flex flex-col">
                                             <span className="font-bold">{profile.firstName} {profile.lastName}</span>
-                                            <span className="text-gray-500 dark:text-gray-400">{profile.email}</span>
                                         </div>
                                     </div>
                                 </td>
+                                <td className="h-[72px] px-6 py-4 text-gray-500 dark:text-gray-400">{profile.email}</td>
                                 <td className="h-[72px] px-6 py-4">
                                     <div className="flex flex-wrap gap-1">
                                         {profile.roles?.map((role: string) => (
@@ -196,3 +197,5 @@ export default function UsersTable() {
         </div>
     );
 }
+
+    
