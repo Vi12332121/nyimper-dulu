@@ -9,11 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { useRouter } from 'next/navigation';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { addUser, AddUserState } from '@/app/admin/users/actions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const roles = [
   "super-admin",
@@ -26,9 +25,8 @@ const addUserSchema = z.object({
   firstName: z.string().min(1, "Nama depan wajib diisi."),
   lastName: z.string().min(1, "Nama belakang wajib diisi."),
   email: z.string().email("Alamat email tidak valid."),
-  roles: z.array(z.string()).refine(value => value.some(item => item), {
-    message: "Anda harus memilih setidaknya satu peran.",
-  }),
+  password: z.string().min(6, "Kata sandi minimal 6 karakter."),
+  role: z.string().min(1, "Peran harus dipilih."),
 });
 
 type AddUserFormValues = z.infer<typeof addUserSchema>;
@@ -44,7 +42,8 @@ export default function AddUserPage() {
             firstName: '',
             lastName: '',
             email: '',
-            roles: [],
+            password: '',
+            role: '',
         },
     });
 
@@ -57,6 +56,7 @@ export default function AddUserPage() {
                 title: "Pengguna Dibuat!",
                 description: "Pengguna baru telah berhasil dibuat.",
             });
+             router.push('/admin/users');
         } else if (result.errors?._form) {
             toast({
                 variant: 'destructive',
@@ -66,28 +66,16 @@ export default function AddUserPage() {
         }
     };
     
-    const copyToClipboard = (text: string) => {
-        navigator.clipboard.writeText(text);
-        toast({ title: 'Disalin!', description: 'Kata sandi sementara telah disalin ke clipboard.' });
-    }
-
     return (
         <div className="flex-1 p-8 overflow-y-auto">
             <div className="max-w-2xl mx-auto">
                 <h1 className="text-primary dark:text-white text-3xl font-extrabold font-display mb-6">Tambah Pengguna Baru</h1>
                 
-                {formState?.success && formState.password && (
+                {formState?.success && (
                     <Alert className="mb-6">
                         <AlertTitle className="font-bold">Pengguna Berhasil Dibuat!</AlertTitle>
                         <AlertDescription>
-                            <p>Kata sandi sementara untuk pengguna ini adalah:</p>
-                            <div className="flex items-center gap-2 mt-2 p-2 bg-muted rounded-md">
-                                <code className="font-mono text-sm font-semibold">{formState.password}</code>
-                                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => copyToClipboard(formState.password!)}>
-                                    <span className="material-symbols-outlined text-base">content_copy</span>
-                                </Button>
-                            </div>
-                            <p className="mt-2 text-xs">Harap berikan kata sandi ini kepada pengguna. Mereka akan diminta untuk mengubahnya saat pertama kali masuk.</p>
+                            <p>Pengguna admin baru telah berhasil ditambahkan.</p>
                             <Button className="mt-4" onClick={() => router.push('/admin/users')}>Kembali ke Daftar Pengguna</Button>
                         </AlertDescription>
                     </Alert>
@@ -131,39 +119,36 @@ export default function AddUserPage() {
                                     </FormItem>
                                 )}
                             />
+                             <FormField
+                                control={form.control}
+                                name="password"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Kata Sandi</FormLabel>
+                                        <FormControl><Input type="password" {...field} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
                             <FormField
                                 control={form.control}
-                                name="roles"
-                                render={() => (
+                                name="role"
+                                render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Peran</FormLabel>
-                                        <FormDescription>Pilih satu atau lebih peran untuk pengguna ini.</FormDescription>
-                                        <div className="grid grid-cols-2 gap-4 pt-2">
-                                            {roles.map((role) => (
-                                                <FormField
-                                                    key={role}
-                                                    control={form.control}
-                                                    name="roles"
-                                                    render={({ field }) => {
-                                                        return (
-                                                            <FormItem key={role} className="flex flex-row items-start space-x-3 space-y-0">
-                                                                <FormControl>
-                                                                    <Checkbox
-                                                                        checked={field.value?.includes(role)}
-                                                                        onCheckedChange={(checked) => {
-                                                                            return checked
-                                                                                ? field.onChange([...field.value, role])
-                                                                                : field.onChange(field.value?.filter((value) => value !== role));
-                                                                        }}
-                                                                    />
-                                                                </FormControl>
-                                                                <FormLabel className="font-normal capitalize">{role.replace('-', ' ')}</FormLabel>
-                                                            </FormItem>
-                                                        );
-                                                    }}
-                                                />
-                                            ))}
-                                        </div>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                            <FormControl>
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Pilih peran..." />
+                                                </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                                {roles.map((role) => (
+                                                    <SelectItem key={role} value={role} className="capitalize">{role.replace('-', ' ')}</SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        <FormDescription>Pilih satu peran untuk pengguna ini.</FormDescription>
                                         <FormMessage />
                                     </FormItem>
                                 )}

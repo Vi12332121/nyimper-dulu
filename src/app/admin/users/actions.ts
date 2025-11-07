@@ -9,7 +9,8 @@ const addUserSchema = z.object({
   firstName: z.string().min(1, "Nama depan wajib diisi."),
   lastName: z.string().min(1, "Nama belakang wajib diisi."),
   email: z.string().email("Alamat email tidak valid."),
-  roles: z.array(z.string()).min(1, "Setidaknya satu peran harus dipilih."),
+  password: z.string().min(6, "Kata sandi minimal 6 karakter."),
+  role: z.string().min(1, "Peran harus dipilih."),
 });
 
 export type AddUserState = {
@@ -17,25 +18,13 @@ export type AddUserState = {
     firstName?: string[];
     lastName?: string[];
     email?: string[];
-    roles?: string[];
+    password?: string[];
+    role?: string[];
     _form?: string[];
   };
   message?: string | null;
   success?: boolean;
-  password?: string | null;
 };
-
-// Function to generate a random password
-const generatePassword = (length = 12) => {
-  const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()";
-  let password = "";
-  for (let i = 0; i < length; i++) {
-    const randomIndex = Math.floor(Math.random() * charset.length);
-    password += charset[randomIndex];
-  }
-  return password;
-};
-
 
 export async function addUser(formData: z.infer<typeof addUserSchema>): Promise<AddUserState> {
   const validatedFields = addUserSchema.safeParse(formData);
@@ -49,8 +38,7 @@ export async function addUser(formData: z.infer<typeof addUserSchema>): Promise<
   }
 
   const { auth, firestore } = getFirebaseAdmin();
-  const { email, firstName, lastName, roles } = validatedFields.data;
-  const password = generatePassword();
+  const { email, password, firstName, lastName, role } = validatedFields.data;
 
   try {
     // 1. Create user in Firebase Auth
@@ -61,21 +49,20 @@ export async function addUser(formData: z.infer<typeof addUserSchema>): Promise<
       emailVerified: false, 
     });
 
-    // 2. Set custom claims for roles
-    await auth.setCustomUserClaims(userRecord.uid, { roles });
+    // 2. Set custom claims for the role
+    await auth.setCustomUserClaims(userRecord.uid, { roles: [role] });
 
     // 3. Create user profile in Firestore
     const userProfile = {
-      id: userRecord.uid, // Add id field
+      id: userRecord.uid,
       firebaseUid: userRecord.uid,
       firstName,
       lastName,
       email,
-      roles,
-      userType: 'admin', // Add userType as admin
+      roles: [role],
+      userType: 'admin',
       createdAt: new Date(),
     };
-    // The user ID in firestore will be the same as the auth UID
     await firestore.collection('users').doc(userRecord.uid).set(userProfile);
 
     revalidatePath('/admin/users');
@@ -83,7 +70,6 @@ export async function addUser(formData: z.infer<typeof addUserSchema>): Promise<
     return {
       success: true,
       message: 'Pengguna berhasil dibuat.',
-      password: password,
     };
   } catch (error: any) {
     let errorMessage = 'Terjadi kesalahan di server.';
