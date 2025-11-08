@@ -48,10 +48,17 @@ const EventsGroup = ({ eventType }: { eventType: any }) => {
     
     const eventsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
-        return query(collection(firestore, 'events'), where('categoryId', '==', eventType.id), orderBy('startDate'));
+        // Simplified query to avoid composite index requirement
+        return query(collection(firestore, 'events'), where('categoryId', '==', eventType.id));
     }, [firestore, eventType.id]);
 
     const { data: events, isLoading } = useCollection(eventsQuery);
+
+    // Sort events on the client-side
+    const sortedEvents = React.useMemo(() => {
+        if (!events) return [];
+        return [...events].sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
+    }, [events]);
 
     const getMonthRange = (start: string, end: string) => {
         const startDate = new Date(start);
@@ -76,8 +83,8 @@ const EventsGroup = ({ eventType }: { eventType: any }) => {
                         <Skeleton className="h-32 w-full rounded-xl" />
                         <Skeleton className="h-32 w-full rounded-xl" />
                     </>
-                ) : events && events.length > 0 ? (
-                    events.map((event) => (
+                ) : sortedEvents && sortedEvents.length > 0 ? (
+                    sortedEvents.map((event) => (
                         <EventItem key={event.id} event={event} />
                     ))
                 ) : (
