@@ -11,6 +11,14 @@ import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
 
 // Since this is a client component, we handle metadata in the parent or via useEffect
 // export const metadata: Metadata = {
@@ -45,12 +53,23 @@ const testimonials = [
 const GalleryItem = ({ item }: { item: any }) => {
     if (item.mediaType === 'image') {
         return (
-            <div className="aspect-w-1 aspect-h-1 rounded-xl overflow-hidden group">
-                <Image src={item.embedUrl} alt={item.title} layout="fill" className="object-cover transition-transform duration-300 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
-                    <h3 className="text-white font-bold text-lg">{item.title}</h3>
-                </div>
-            </div>
+            <Dialog>
+                <DialogTrigger asChild>
+                    <div className="aspect-w-1 aspect-h-1 rounded-xl overflow-hidden group cursor-pointer">
+                        <Image src={item.embedUrl} alt={item.title} layout="fill" className="object-cover transition-transform duration-300 group-hover:scale-105" />
+                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                            <h3 className="text-white font-bold text-lg">{item.title}</h3>
+                        </div>
+                    </div>
+                </DialogTrigger>
+                <DialogContent className="max-w-3xl p-0">
+                    <Image src={item.embedUrl} alt={item.title} width={1000} height={800} className="rounded-t-lg object-contain w-full h-auto max-h-[80vh]" />
+                    <div className="p-6 pt-2">
+                        <DialogTitle>{item.title}</DialogTitle>
+                        {item.description && <DialogDescription className="mt-2">{item.description}</DialogDescription>}
+                    </div>
+                </DialogContent>
+            </Dialog>
         );
     }
 
