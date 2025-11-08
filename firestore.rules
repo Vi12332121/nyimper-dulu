@@ -107,8 +107,6 @@ service cloud.firestore {
     /**
      * @description Allows public read access to events. Authenticated camp admins can manage events.
      * @path /events/{eventId}
-     * @allow read: if true; // Anyone can read event data.
-     * @allow write: if isCampAdmin() || isSuperAdmin(); // Only specific admins can manage events.
      * @principle Public read access for visibility, restricted writes for security.
      */
     match /events/{eventId} {
