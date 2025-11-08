@@ -160,21 +160,21 @@ export default function EventDetailClient({ initialEvent, slug }: { initialEvent
                      <h4 className="font-display text-lg font-bold text-primary dark:text-white mb-4">Detail Camp</h4>
                     <ul className="space-y-4 text-sm font-body">
                         <li className="flex items-start gap-3">
-                            <span className="material-symbols-outlined text-xl text-accent-1">schedule</span>
+                            <span className="material-symbols-outlined text-xl text-primary dark:text-white">schedule</span>
                             <div>
                                 <p className="text-neutral dark:text-gray-400">Durasi:</p>
                                 <p className="font-medium text-primary dark:text-white">{displayEvent.duration}</p>
                             </div>
                         </li>
                         <li className="flex items-start gap-3">
-                            <span className="material-symbols-outlined text-xl text-accent-1">monetization_on</span>
+                            <span className="material-symbols-outlined text-xl text-primary dark:text-white">monetization_on</span>
                             <div>
                                 <p className="text-neutral dark:text-gray-400">Biaya:</p>
                                 <p className="font-medium text-primary dark:text-white">Rp {displayEvent.price?.toLocaleString('id-ID')}</p>
                             </div>
                         </li>
                         <li className="flex items-start gap-3">
-                            <span className="material-symbols-outlined text-xl text-accent-1">location_on</span>
+                            <span className="material-symbols-outlined text-xl text-primary dark:text-white">location_on</span>
                             <div>
                                 <p className="text-neutral dark:text-gray-400">Lokasi:</p>
                                 <p className="font-medium text-primary dark:text-white">{displayEvent.location}</p>
