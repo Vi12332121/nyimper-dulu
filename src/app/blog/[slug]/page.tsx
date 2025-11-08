@@ -91,7 +91,7 @@ export default async function BlogPostPage({ params }: Props) {
       <main className="flex-1 pt-20">
         <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
             <header className="text-center mb-12">
-                 <p className="font-body text-accent-1 font-bold">{post.tags?.join(', ')}</p>
+                 <p className="font-body text-neutral-subtle font-bold">{post.tags?.join(', ')}</p>
                 <h1 className="font-display text-primary dark:text-white text-4xl md:text-5xl font-extrabold leading-tight tracking-tighter mt-2">{post.title}</h1>
                  <div className="mt-6 flex items-center justify-center gap-4">
                     <Image
