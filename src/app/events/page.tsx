@@ -93,8 +93,10 @@ const EventsGroup = ({ eventType }: { eventType: any }) => {
 
 export default function EventsPage() {
     const firestore = useFirestore();
-    const eventTypesQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'event-types'), where('isPublished', '==', true), orderBy('startDate')) : null, [firestore]);
+    const eventTypesQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'event-types'), orderBy('startDate')) : null, [firestore]);
     const { data: eventTypes, isLoading: isLoadingEventTypes } = useCollection(eventTypesQuery);
+
+    const publishedEventTypes = eventTypes?.filter(type => type.isPublished);
 
     return (
         <div className="flex flex-col min-h-screen">
@@ -125,12 +127,12 @@ export default function EventsPage() {
                                  </div>
                                 </>
                             ) : (
-                                eventTypes?.map((eventType) => (
+                                publishedEventTypes?.map((eventType) => (
                                     <EventsGroup key={eventType.id} eventType={eventType} />
                                 ))
                             )}
 
-                             {!isLoadingEventTypes && (!eventTypes || eventTypes.length === 0) && (
+                             {!isLoadingEventTypes && (!publishedEventTypes || publishedEventTypes.length === 0) && (
                                 <div className="text-center py-10">
                                     <p className="text-gray-500">Belum ada acara yang tersedia.</p>
                                     <p className="text-gray-400 text-sm">Silakan cek kembali nanti.</p>
