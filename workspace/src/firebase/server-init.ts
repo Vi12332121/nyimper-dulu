@@ -1,50 +1,58 @@
 
 import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase-admin/app';
-import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { getFirestore } from 'firebase-admin/firestore';
+import { getAuth } from 'firebase-admin/auth';
 import { getStorage } from 'firebase-admin/storage';
-import { firebaseConfig } from './config';
+import { firebaseConfig } from '@/firebase/config';
 import * as admin from 'firebase-admin';
 
-// This is a singleton pattern to ensure we only initialize the app once.
 let firebaseAdminApp: FirebaseApp | null = null;
 
 function initializeFirebaseAdmin() {
-    if (!getApps().some(app => app.name === 'admin')) {
-        const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_KEY
-            ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY)
-            : undefined;
-
-        if (serviceAccount) {
-            firebaseAdminApp = initializeApp({
-                credential: admin.credential.cert(serviceAccount),
-                projectId: firebaseConfig.projectId,
-                storageBucket: firebaseConfig.storageBucket,
-            }, 'admin');
-        } else {
-            console.warn("FIREBASE_SERVICE_ACCOUNT_KEY is not set. Using default credentials for Admin SDK. Uploads might fail.");
-             // For server-side rendering in environments without the service key,
-            // we can still initialize to access services that don't require auth (like public reads)
-            // or if ADC (Application Default Credentials) are configured.
-            firebaseAdminApp = initializeApp({
-                projectId: firebaseConfig.projectId,
-                storageBucket: firebaseConfig.storageBucket,
-            }, 'admin');
-        }
-    } else {
-        firebaseAdminApp = getApp('admin');
+    if (getApps().some(app => app.name === 'admin')) {
+        return getApp('admin');
     }
+
+    const projectId = process.env.FIREBASE_PROJECT_ID;
+    const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+    const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
+
+    if (projectId && clientEmail && privateKey) {
+        const adminConfig = {
+            credential: admin.credential.cert({
+                projectId: projectId,
+                clientEmail: clientEmail,
+                privateKey: privateKey,
+            }),
+            projectId: projectId,
+            storageBucket: firebaseConfig.storageBucket, // Use the correct bucket name
+        };
+        
+        console.log("Initializing Firebase Admin SDK with explicit service account and bucket:", adminConfig.storageBucket);
+        firebaseAdminApp = initializeApp(adminConfig, 'admin');
+    } else {
+        console.warn("====================================================================");
+        console.warn("!!! FIREBASE ADMIN SDK WARNING !!!");
+        console.warn("One or more of FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY are not set in your .env file.");
+        console.warn("Attempting to use Application Default Credentials (ADC).");
+        console.warn("File uploads and other admin operations may fail if not in a managed Google Cloud environment or if gcloud auth is not configured locally.");
+        console.warn("====================================================================");
+
+        firebaseAdminApp = initializeApp({
+            projectId: firebaseConfig.projectId,
+            storageBucket: firebaseConfig.storageBucket,
+        }, 'admin');
+    }
+
     return firebaseAdminApp;
 }
 
-
-export function initializeFirebase() {
+export function getFirebaseAdmin() {
   const app = initializeFirebaseAdmin();
   return {
     app,
     firestore: getFirestore(app),
     storage: getStorage(app),
+    auth: getAuth(app),
   };
 }
-
-// Legacy export for compatibility with existing code
-export const getFirebaseAdmin = initializeFirebase;
