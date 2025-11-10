@@ -23,16 +23,12 @@ const paymentSettingsSchema = z.object({
   bankName: z.string().optional(),
   accountNumber: z.string().optional(),
   accountHolder: z.string().optional(),
-  qrisEnabled: z.boolean().default(false),
-  qrisImageUrl: z.string().url("URL gambar QRIS tidak valid.").optional().or(z.literal('')),
+  xenditEnabled: z.boolean().default(false),
 });
 
 export default function PaymentSettings() {
     const { toast } = useToast();
     const firestore = useFirestore();
-    const fileInputRef = useRef<HTMLInputElement>(null);
-    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-    const [isUploading, setIsUploading] = useState(false);
 
     const settingsRef = useMemoFirebase(() => {
         if (!firestore) return null;
@@ -48,33 +44,19 @@ export default function PaymentSettings() {
             bankName: '',
             accountNumber: '',
             accountHolder: '',
-            qrisEnabled: false,
-            qrisImageUrl: '',
+            xenditEnabled: false,
         }
     });
 
     const watchBankTransferEnabled = form.watch('bankTransferEnabled');
-    const watchQrisEnabled = form.watch('qrisEnabled');
+    const watchXenditEnabled = form.watch('xenditEnabled');
 
     useEffect(() => {
         if (settingsData) {
             form.reset(settingsData);
-            if (settingsData.qrisImageUrl) {
-                setPreviewUrl(settingsData.qrisImageUrl);
-            }
         }
     }, [settingsData, form]);
     
-    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setPreviewUrl(reader.result as string);
-            };
-            reader.readAsDataURL(file);
-        }
-    };
 
     const onSubmit = async (data: z.infer<typeof paymentSettingsSchema>) => {
         if (!settingsRef) {
@@ -82,37 +64,14 @@ export default function PaymentSettings() {
             return;
         }
 
-        setIsUploading(true);
-        let finalData = { ...data };
-
-        const file = fileInputRef.current?.files?.[0];
-        if (file && data.qrisEnabled) {
-            try {
-                const formData = new FormData();
-                formData.append('file', file);
-                const result = await uploadQrisImage(formData);
-
-                if (result.success && result.url) {
-                    finalData.qrisImageUrl = result.url;
-                    setPreviewUrl(result.url); 
-                } else {
-                    throw new Error(result.message || 'Gagal mengunggah file.');
-                }
-            } catch (error: any) {
-                toast({ variant: "destructive", title: "Gagal Mengunggah", description: error.message });
-                setIsUploading(false);
-                return;
-            }
-        }
-
         try {
-            await setDoc(settingsRef, finalData, { merge: true });
+            await setDoc(settingsRef, data, { merge: true });
             toast({ title: "Sukses!", description: "Pengaturan pembayaran berhasil diperbarui." });
         } catch (serverError: any) {
              const permissionError = new FirestorePermissionError({
                 path: settingsRef.path,
                 operation: 'update',
-                requestResourceData: finalData,
+                requestResourceData: data,
               });
               errorEmitter.emit('permission-error', permissionError);
               toast({
@@ -120,8 +79,6 @@ export default function PaymentSettings() {
                 title: "Gagal Memperbarui Pengaturan",
                 description: permissionError.message,
               });
-        } finally {
-            setIsUploading(false);
         }
     };
 
@@ -182,11 +139,11 @@ export default function PaymentSettings() {
                          <div className="space-y-4 rounded-lg border p-4">
                              <FormField
                                 control={form.control}
-                                name="qrisEnabled"
+                                name="xenditEnabled"
                                 render={({ field }) => (
                                     <FormItem className="flex flex-row items-center justify-between">
                                         <div className="space-y-0.5">
-                                            <FormLabel>Aktifkan Pembayaran QRIS</FormLabel>
+                                            <FormLabel>Aktifkan Xendit Payment Gateway</FormLabel>
                                         </div>
                                         <FormControl>
                                             <Switch checked={field.value} onCheckedChange={field.onChange} />
@@ -194,29 +151,18 @@ export default function PaymentSettings() {
                                     </FormItem>
                                 )}
                             />
-                            {watchQrisEnabled && (
+                            {watchXenditEnabled && (
                                 <div className="space-y-4 pt-4 border-t">
-                                     <FormItem>
-                                        <FormLabel>Gambar QRIS</FormLabel>
-                                        <div className="flex items-center gap-4">
-                                            {previewUrl && ( <Image src={previewUrl} alt="Pratinjau QRIS" width={80} height={80} className="rounded-md border p-1" /> )}
-                                            <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}>
-                                                <span className="material-symbols-outlined mr-2 text-sm">upload</span>
-                                                Unggah File
-                                            </Button>
-                                            <FormControl>
-                                                <Input type="file" className="hidden" ref={fileInputRef} onChange={handleFileChange} accept="image/png, image/jpeg, image/webp" />
-                                            </FormControl>
-                                        </div>
-                                        <FormMessage />
-                                    </FormItem>
+                                     <FormDescription>
+                                        Pengaturan lebih lanjut untuk Xendit (misalnya, kunci API) akan dikelola melalui variabel lingkungan server.
+                                     </FormDescription>
                                 </div>
                             )}
                         </div>
                         
                         <div className="flex justify-end">
-                            <Button type="submit" className="bg-primary text-white" disabled={isUploading || form.formState.isSubmitting}>
-                                {isUploading ? 'Mengunggah...' : (form.formState.isSubmitting ? 'Menyimpan...' : 'Simpan Perubahan')}
+                            <Button type="submit" className="bg-primary text-white" disabled={form.formState.isSubmitting}>
+                                {form.formState.isSubmitting ? 'Menyimpan...' : 'Simpan Perubahan'}
                             </Button>
                         </div>
                     </form>
