@@ -30,7 +30,7 @@ const managementNavItems = [
     { name: 'Pengguna', icon: 'group', href: '/admin/users', matchPaths: ['/admin/users/add'] },
     { name: 'Jenis Acara', icon: 'category', href: '/admin/event-types', matchPaths: ['/admin/event-types/edit/[id]'] },
     { name: 'Tag', icon: 'label', href: '#' },
-    { name: 'Halaman', icon: 'description', href: '#' },
+    { name: 'Pengaturan', icon: 'tune', href: '/admin/settings' },
     { name: 'Pustaka Media', icon: 'perm_media', href: '#' },
 ]
 
@@ -178,9 +178,6 @@ export default function AdminSidebar({ isMobile = false }: { isMobile?: boolean 
                 </div>
             </div>
             <div className="flex flex-col gap-2 pt-4">
-                {bottomNavItems.map((item) => (
-                    <NavLink key={item.name} item={item} isMobile={isMobile} />
-                ))}
                 <div className="border-t border-white/20 my-2"></div>
                 <UserProfile />
             </div>
