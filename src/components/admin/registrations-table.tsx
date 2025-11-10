@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Checkbox } from "@/components/ui/checkbox";
@@ -168,9 +169,13 @@ export default function RegistrationsTable() {
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
                                         <DropdownMenuItem onSelect={() => handleRowClick(reg.id)}>Lihat Detail</DropdownMenuItem>
-                                         <DropdownMenuSeparator/>
-                                         <DropdownMenuItem onSelect={() => handleStatusUpdate(reg.id, 'confirmed')}>Terima</DropdownMenuItem>
-                                         <DropdownMenuItem onSelect={() => handleStatusUpdate(reg.id, 'cancelled')} className="text-accent-2 focus:text-accent-2">Tolak</DropdownMenuItem>
+                                        {reg.status !== 'confirmed' && (
+                                            <>
+                                                <DropdownMenuSeparator/>
+                                                <DropdownMenuItem onSelect={() => handleStatusUpdate(reg.id, 'confirmed')}>Terima</DropdownMenuItem>
+                                                <DropdownMenuItem onSelect={() => handleStatusUpdate(reg.id, 'cancelled')} className="text-accent-2 focus:text-accent-2">Tolak</DropdownMenuItem>
+                                            </>
+                                        )}
                                     </DropdownMenuContent>
                                 </DropdownMenu>
                             </div>
@@ -235,9 +240,13 @@ export default function RegistrationsTable() {
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end">
                                             <DropdownMenuItem onSelect={() => handleRowClick(reg.id)}>Lihat Detail</DropdownMenuItem>
-                                            <DropdownMenuSeparator/>
-                                            <DropdownMenuItem onSelect={() => handleStatusUpdate(reg.id, 'confirmed')}>Terima</DropdownMenuItem>
-                                            <DropdownMenuItem onSelect={() => handleStatusUpdate(reg.id, 'cancelled')} className="text-accent-2 focus:text-accent-2">Tolak</DropdownMenuItem>
+                                            {reg.status !== 'confirmed' && (
+                                                <>
+                                                    <DropdownMenuSeparator/>
+                                                    <DropdownMenuItem onSelect={() => handleStatusUpdate(reg.id, 'confirmed')}>Terima</DropdownMenuItem>
+                                                    <DropdownMenuItem onSelect={() => handleStatusUpdate(reg.id, 'cancelled')} className="text-accent-2 focus:text-accent-2">Tolak</DropdownMenuItem>
+                                                </>
+                                            )}
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 </td>
