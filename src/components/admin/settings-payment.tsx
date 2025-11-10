@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc, setDoc } from 'firebase/firestore';
@@ -16,11 +16,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Skeleton } from '../ui/skeleton';
 import { uploadQrisImage } from '@/app/admin/settings/actions';
 import Image from 'next/image';
+import { Switch } from '../ui/switch';
 
 const paymentSettingsSchema = z.object({
-  bankName: z.string().min(1, "Nama bank wajib diisi."),
-  accountNumber: z.string().min(1, "Nomor rekening wajib diisi."),
-  accountHolder: z.string().min(1, "Nama pemilik rekening wajib diisi."),
+  bankTransferEnabled: z.boolean().default(false),
+  bankName: z.string().optional(),
+  accountNumber: z.string().optional(),
+  accountHolder: z.string().optional(),
+  qrisEnabled: z.boolean().default(false),
   qrisImageUrl: z.string().url("URL gambar QRIS tidak valid.").optional().or(z.literal('')),
 });
 
@@ -41,12 +44,17 @@ export default function PaymentSettings() {
     const form = useForm<z.infer<typeof paymentSettingsSchema>>({
         resolver: zodResolver(paymentSettingsSchema),
         defaultValues: {
+            bankTransferEnabled: false,
             bankName: '',
             accountNumber: '',
             accountHolder: '',
+            qrisEnabled: false,
             qrisImageUrl: '',
         }
     });
+
+    const watchBankTransferEnabled = form.watch('bankTransferEnabled');
+    const watchQrisEnabled = form.watch('qrisEnabled');
 
     useEffect(() => {
         if (settingsData) {
@@ -78,7 +86,7 @@ export default function PaymentSettings() {
         let finalData = { ...data };
 
         const file = fileInputRef.current?.files?.[0];
-        if (file) {
+        if (file && data.qrisEnabled) {
             try {
                 const formData = new FormData();
                 formData.append('file', file);
@@ -138,75 +146,74 @@ export default function PaymentSettings() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Pengaturan Pembayaran</CardTitle>
+                <CardTitle>Metode Pembayaran</CardTitle>
                 <CardDescription>
-                    Kelola metode pembayaran yang tersedia untuk pelanggan.
+                    Aktifkan dan konfigurasikan metode pembayaran yang tersedia untuk pelanggan.
                 </CardDescription>
             </CardHeader>
             <CardContent>
                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                        <FormField
-                            control={form.control}
-                            name="bankName"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Nama Bank</FormLabel>
-                                    <FormControl><Input placeholder="cth. Bank Central Asia (BCA)" {...field} /></FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="accountNumber"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Nomor Rekening</FormLabel>
-                                    <FormControl><Input placeholder="cth. 1234567890" {...field} /></FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                         <FormField
-                            control={form.control}
-                            name="accountHolder"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Nama Pemilik Rekening</FormLabel>
-                                    <FormControl><Input placeholder="cth. PT. Inovasi Masa Depan" {...field} /></FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormItem>
-                            <FormLabel>Gambar QRIS</FormLabel>
-                            <div className="flex items-center gap-4">
-                                {previewUrl && (
-                                    <Image
-                                        src={previewUrl}
-                                        alt="Pratinjau QRIS"
-                                        width={80}
-                                        height={80}
-                                        className="rounded-md border p-1"
-                                    />
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                        
+                        <div className="space-y-4 rounded-lg border p-4">
+                             <FormField
+                                control={form.control}
+                                name="bankTransferEnabled"
+                                render={({ field }) => (
+                                    <FormItem className="flex flex-row items-center justify-between">
+                                        <div className="space-y-0.5">
+                                            <FormLabel>Aktifkan Transfer Bank Manual</FormLabel>
+                                        </div>
+                                        <FormControl>
+                                            <Switch checked={field.value} onCheckedChange={field.onChange} />
+                                        </FormControl>
+                                    </FormItem>
                                 )}
-                                <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}>
-                                    <span className="material-symbols-outlined mr-2 text-sm">upload</span>
-                                    Unggah File
-                                </Button>
-                                <FormControl>
-                                     <Input
-                                        type="file"
-                                        className="hidden"
-                                        ref={fileInputRef}
-                                        onChange={handleFileChange}
-                                        accept="image/png, image/jpeg, image/webp"
-                                    />
-                                </FormControl>
-                            </div>
-                             <FormMessage />
-                        </FormItem>
+                            />
+                            {watchBankTransferEnabled && (
+                                <div className="space-y-4 pt-4 border-t">
+                                    <FormField control={form.control} name="bankName" render={({ field }) => ( <FormItem> <FormLabel>Nama Bank</FormLabel> <FormControl><Input placeholder="cth. Bank Central Asia (BCA)" {...field} /></FormControl> <FormMessage /> </FormItem> )}/>
+                                    <FormField control={form.control} name="accountNumber" render={({ field }) => ( <FormItem> <FormLabel>Nomor Rekening</FormLabel> <FormControl><Input placeholder="cth. 1234567890" {...field} /></FormControl> <FormMessage /> </FormItem> )}/>
+                                    <FormField control={form.control} name="accountHolder" render={({ field }) => ( <FormItem> <FormLabel>Nama Pemilik Rekening</FormLabel> <FormControl><Input placeholder="cth. PT. Inovasi Masa Depan" {...field} /></FormControl> <FormMessage /> </FormItem> )}/>
+                                </div>
+                            )}
+                        </div>
+
+                         <div className="space-y-4 rounded-lg border p-4">
+                             <FormField
+                                control={form.control}
+                                name="qrisEnabled"
+                                render={({ field }) => (
+                                    <FormItem className="flex flex-row items-center justify-between">
+                                        <div className="space-y-0.5">
+                                            <FormLabel>Aktifkan Pembayaran QRIS</FormLabel>
+                                        </div>
+                                        <FormControl>
+                                            <Switch checked={field.value} onCheckedChange={field.onChange} />
+                                        </FormControl>
+                                    </FormItem>
+                                )}
+                            />
+                            {watchQrisEnabled && (
+                                <div className="space-y-4 pt-4 border-t">
+                                     <FormItem>
+                                        <FormLabel>Gambar QRIS</FormLabel>
+                                        <div className="flex items-center gap-4">
+                                            {previewUrl && ( <Image src={previewUrl} alt="Pratinjau QRIS" width={80} height={80} className="rounded-md border p-1" /> )}
+                                            <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}>
+                                                <span className="material-symbols-outlined mr-2 text-sm">upload</span>
+                                                Unggah File
+                                            </Button>
+                                            <FormControl>
+                                                <Input type="file" className="hidden" ref={fileInputRef} onChange={handleFileChange} accept="image/png, image/jpeg, image/webp" />
+                                            </FormControl>
+                                        </div>
+                                        <FormMessage />
+                                    </FormItem>
+                                </div>
+                            )}
+                        </div>
+                        
                         <div className="flex justify-end">
                             <Button type="submit" className="bg-primary text-white" disabled={isUploading || form.formState.isSubmitting}>
                                 {isUploading ? 'Mengunggah...' : (form.formState.isSubmitting ? 'Menyimpan...' : 'Simpan Perubahan')}
