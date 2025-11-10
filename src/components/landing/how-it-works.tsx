@@ -12,7 +12,7 @@ const HowItWorks = () => {
                     <div className="grid grid-cols-1 gap-6 lg:w-1/2">
                         <div className="flex items-start gap-4 p-4">
                             <div className="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-accent-1/20 text-primary dark:text-white">
-                                <span className="material-symbols-outlined">signpost</span>
+                                <span className="font-display font-bold text-xl">1</span>
                             </div>
                             <div>
                                 <h3 className="font-display text-lg font-bold text-primary dark:text-white">Pilih Jalur Petualanganmu</h3>
@@ -21,7 +21,7 @@ const HowItWorks = () => {
                         </div>
                         <div className="flex items-start gap-4 p-4">
                             <div className="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-accent-1/20 text-primary dark:text-white">
-                                <span className="material-symbols-outlined">hiking</span>
+                                <span className="font-display font-bold text-xl">2</span>
                             </div>
                             <div>
                                 <h3 className="font-display text-lg font-bold text-primary dark:text-white">Berkelana &amp; Berkolaborasi</h3>
@@ -30,7 +30,7 @@ const HowItWorks = () => {
                         </div>
                         <div className="flex items-start gap-4 p-4">
                             <div className="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-accent-1/20 text-primary dark:text-white">
-                                <span className="material-symbols-outlined">flag</span>
+                                <span className="font-display font-bold text-xl">3</span>
                             </div>
                             <div>
                                 <h3 className="font-display text-lg font-bold text-primary dark:text-white">Capai Puncak &amp; Pamerkan</h3>
