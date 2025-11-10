@@ -92,6 +92,26 @@
   }
 }
 
+@layer base {
+  .day-event {
+    @apply relative;
+  }
+  .day-event::after {
+    content: '';
+    @apply absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-red-500;
+  }
+  .rdp-day_selected.day-event::after {
+     @apply bg-primary dark:bg-white;
+  }
+  .rdp-day_selected {
+    @apply bg-accent-1/40 text-primary font-bold;
+  }
+  .rdp-day_selected:hover {
+    @apply bg-accent-1/60;
+  }
+}
+
+
 body {
   @apply bg-background-light text-neutral dark:bg-background-dark dark:text-neutral font-body;
 }

@@ -8,6 +8,7 @@ import Partners from '@/components/landing/partners';
 import Cta from '@/components/landing/cta';
 import Footer from '@/components/landing/footer';
 import type { Metadata } from 'next';
+import CampCalendar from '@/components/landing/camp-calendar';
 
 export const metadata: Metadata = {
   title: 'FutureSkillsCamp - Laboratorium Inovasi untuk Keterampilan Masa Depan',
@@ -24,6 +25,7 @@ export default function Home() {
           <Partners />
           <SkillsHighlight />
           <HowItWorks />
+          <CampCalendar />
           <Testimonial />
           <Cta />
         </main>
