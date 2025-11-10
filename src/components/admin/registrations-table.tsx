@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 import { FirestorePermissionError } from "@/firebase/errors";
 import { errorEmitter } from "@/firebase/error-emitter";
+import { useRouter } from "next/navigation";
 
 const statusClasses: { [key: string]: string } = {
     'pending-payment': "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
@@ -35,6 +36,7 @@ const getPaymentStatusColor = (status: string) => paymentStatusClasses[status] |
 export default function RegistrationsTable() {
     const firestore = useFirestore();
     const { toast } = useToast();
+    const router = useRouter();
 
     const registrationsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
@@ -142,6 +144,9 @@ export default function RegistrationsTable() {
             </div>
     }
 
+    const handleRowClick = (id: string) => {
+        router.push(`/admin/registrations/${id}`);
+    };
 
     return (
         <div>
@@ -149,46 +154,39 @@ export default function RegistrationsTable() {
             <div className="md:hidden">
                 <div className="grid grid-cols-1 gap-4">
                     {registrations.map((reg, index) => (
-                         <Dialog key={reg.id}>
-                            <div className="bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg p-4 space-y-3">
-                                <div className="flex justify-between items-start">
-                                    <div className="flex items-center gap-3">
-                                        <Checkbox id={`check-mobile-${index}`} />
-                                        <DialogTrigger asChild>
-                                            <h3 className="font-bold text-neutral dark:text-white cursor-pointer">{reg.studentName}</h3>
-                                        </DialogTrigger>
-                                    </div>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button variant="ghost" size="icon" className="h-8 w-8">
-                                                <span className="material-symbols-outlined text-lg">more_vert</span>
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                                                <DialogTrigger className="w-full text-left">Lihat Detail</DialogTrigger>
-                                            </DropdownMenuItem>
-                                             <DropdownMenuSeparator/>
-                                             <DropdownMenuItem onSelect={() => handleStatusUpdate(reg.id, 'confirmed')}>Terima</DropdownMenuItem>
-                                             <DropdownMenuItem onSelect={() => handleStatusUpdate(reg.id, 'cancelled')} className="text-accent-2 focus:text-accent-2">Tolak</DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
+                         <div key={reg.id} className="bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg p-4 space-y-3" onClick={() => handleRowClick(reg.id)}>
+                            <div className="flex justify-between items-start">
+                                <div className="flex items-center gap-3">
+                                    <Checkbox id={`check-mobile-${index}`} onClick={(e) => e.stopPropagation()} />
+                                    <h3 className="font-bold text-neutral dark:text-white cursor-pointer">{reg.studentName}</h3>
                                 </div>
-                                <p className="text-sm text-gray-500 dark:text-gray-400">{reg.eventName}</p>
-                                <div className="flex justify-between items-center text-sm border-t pt-3 dark:border-gray-700">
-                                    <div className="flex flex-col gap-1">
-                                        <span className={`capitalize inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(reg.status)}`}>
-                                            {reg.status.replace(/-/g, ' ')}
-                                        </span>
-                                        <span className={`capitalize inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getPaymentStatusColor(reg.paymentStatus)}`}>
-                                            {reg.paymentStatus}
-                                        </span>
-                                    </div>
-                                    <p className="text-gray-500 dark:text-gray-400">{reg.createdAt ? new Date(reg.createdAt.seconds * 1000).toLocaleDateString('id-ID') : 'N/A'}</p>
-                                </div>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
+                                            <span className="material-symbols-outlined text-lg">more_vert</span>
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+                                        <DropdownMenuItem onSelect={() => handleRowClick(reg.id)}>Lihat Detail</DropdownMenuItem>
+                                         <DropdownMenuSeparator/>
+                                         <DropdownMenuItem onSelect={() => handleStatusUpdate(reg.id, 'confirmed')}>Terima</DropdownMenuItem>
+                                         <DropdownMenuItem onSelect={() => handleStatusUpdate(reg.id, 'cancelled')} className="text-accent-2 focus:text-accent-2">Tolak</DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
                             </div>
-                             <RegistrantDetailDialog registrant={reg} />
-                        </Dialog>
+                            <p className="text-sm text-gray-500 dark:text-gray-400">{reg.eventName}</p>
+                            <div className="flex justify-between items-center text-sm border-t pt-3 dark:border-gray-700">
+                                <div className="flex flex-col gap-1">
+                                    <span className={`capitalize inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(reg.status)}`}>
+                                        {reg.status.replace(/-/g, ' ')}
+                                    </span>
+                                    <span className={`capitalize inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getPaymentStatusColor(reg.paymentStatus)}`}>
+                                        {reg.paymentStatus}
+                                    </span>
+                                </div>
+                                <p className="text-gray-500 dark:text-gray-400">{reg.createdAt ? new Date(reg.createdAt.seconds * 1000).toLocaleDateString('id-ID') : 'N/A'}</p>
+                            </div>
+                        </div>
                     ))}
                 </div>
             </div>
@@ -211,44 +209,39 @@ export default function RegistrationsTable() {
                     </thead>
                     <tbody>
                         {registrations.map((reg, index) => (
-                             <Dialog key={reg.id}>
-                                <tr className="bg-white dark:bg-gray-800 border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                                    <td className="w-4 p-4">
-                                        <Checkbox id={`check-desktop-${index}`} />
-                                    </td>
-                                    <td className="px-6 py-4 font-medium text-neutral dark:text-white whitespace-nowrap">{reg.studentName}</td>
-                                    <td className="px-6 py-4">{reg.eventName}</td>
-                                    <td className="px-6 py-4">{reg.createdAt ? new Date(reg.createdAt.seconds * 1000).toLocaleDateString('id-ID') : 'N/A'}</td>
-                                    <td className="px-6 py-4">
-                                        <span className={`capitalize inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(reg.status)}`}>
-                                            {reg.status.replace(/-/g, ' ')}
-                                        </span>
-                                    </td>
-                                    <td className="px-6 py-4">
-                                        <span className={`capitalize inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getPaymentStatusColor(reg.paymentStatus)}`}>
-                                            {reg.paymentStatus}
-                                        </span>
-                                    </td>
-                                    <td className="px-6 py-4 text-right">
-                                        <DropdownMenu>
-                                            <DropdownMenuTrigger asChild>
-                                                <Button variant="ghost" size="icon" className="h-8 w-8">
-                                                    <span className="material-symbols-outlined text-lg">more_vert</span>
-                                                </Button>
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent align="end">
-                                                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                                                    <DialogTrigger className="w-full text-left">Lihat Detail</DialogTrigger>
-                                                </DropdownMenuItem>
-                                                <DropdownMenuSeparator/>
-                                                <DropdownMenuItem onSelect={() => handleStatusUpdate(reg.id, 'confirmed')}>Terima</DropdownMenuItem>
-                                                <DropdownMenuItem onSelect={() => handleStatusUpdate(reg.id, 'cancelled')} className="text-accent-2 focus:text-accent-2">Tolak</DropdownMenuItem>
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
-                                    </td>
-                                </tr>
-                                <RegistrantDetailDialog registrant={reg} />
-                            </Dialog>
+                             <tr key={reg.id} className="bg-white dark:bg-gray-800 border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 cursor-pointer" onClick={() => handleRowClick(reg.id)}>
+                                <td className="w-4 p-4" onClick={(e) => e.stopPropagation()}>
+                                    <Checkbox id={`check-desktop-${index}`} />
+                                </td>
+                                <td className="px-6 py-4 font-medium text-neutral dark:text-white whitespace-nowrap">{reg.studentName}</td>
+                                <td className="px-6 py-4">{reg.eventName}</td>
+                                <td className="px-6 py-4">{reg.createdAt ? new Date(reg.createdAt.seconds * 1000).toLocaleDateString('id-ID') : 'N/A'}</td>
+                                <td className="px-6 py-4">
+                                    <span className={`capitalize inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(reg.status)}`}>
+                                        {reg.status.replace(/-/g, ' ')}
+                                    </span>
+                                </td>
+                                <td className="px-6 py-4">
+                                    <span className={`capitalize inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getPaymentStatusColor(reg.paymentStatus)}`}>
+                                        {reg.paymentStatus}
+                                    </span>
+                                </td>
+                                <td className="px-6 py-4 text-right" onClick={(e) => e.stopPropagation()}>
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                                                <span className="material-symbols-outlined text-lg">more_vert</span>
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end">
+                                            <DropdownMenuItem onSelect={() => handleRowClick(reg.id)}>Lihat Detail</DropdownMenuItem>
+                                            <DropdownMenuSeparator/>
+                                            <DropdownMenuItem onSelect={() => handleStatusUpdate(reg.id, 'confirmed')}>Terima</DropdownMenuItem>
+                                            <DropdownMenuItem onSelect={() => handleStatusUpdate(reg.id, 'cancelled')} className="text-accent-2 focus:text-accent-2">Tolak</DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </td>
+                            </tr>
                         ))}
                     </tbody>
                 </table>

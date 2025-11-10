@@ -3,28 +3,28 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from '../ui/sheet';
 import AdminSidebar from './sidebar';
 
-const breadcrumbPaths: { [key: string]: { name: string, parent?: string, parentName?: string } } = {
+const breadcrumbPaths: { [key: string]: { name: string, parent?: string, parentName?: string, dynamic?: boolean } } = {
     '/admin': { name: 'Dasbor' },
     '/admin/events': { name: 'Acara & Camp', parent: '/admin', parentName: 'Dasbor' },
     '/admin/add-event': { name: 'Tambah Acara Baru', parent: '/admin/events', parentName: 'Acara & Camp' },
-    '/admin/edit-event/[id]': { name: 'Ubah Acara', parent: '/admin/events', parentName: 'Acara & Camp' },
+    '/admin/edit-event/[id]': { name: 'Ubah Acara', parent: '/admin/events', parentName: 'Acara & Camp', dynamic: true },
     '/admin/event-types': { name: 'Jenis Acara', parent: '/admin', parentName: 'Dasbor' },
-    '/admin/event-types/edit/[id]': { name: 'Ubah Jenis Acara', parent: '/admin/event-types', parentName: 'Jenis Acara' },
+    '/admin/event-types/edit/[id]': { name: 'Ubah Jenis Acara', parent: '/admin/event-types', parentName: 'Jenis Acara', dynamic: true },
     '/admin/registrations': { name: 'Pendaftaran', parent: '/admin', parentName: 'Dasbor' },
-    '/admin/registrations/[id]': { name: 'Liam Johnson', parent: '/admin/registrations', parentName: 'Pendaftaran' },
-    '/admin/payment/[id]': { name: 'Pembayaran', parent: '/admin/registrations', parentName: 'Pendaftaran' },
+    '/admin/registrations/[id]': { name: 'Detail Pendaftaran', parent: '/admin/registrations', parentName: 'Pendaftaran', dynamic: true },
+    '/admin/payment/[id]': { name: 'Pembayaran', parent: '/admin/registrations', parentName: 'Pendaftaran', dynamic: true },
     '/admin/users': { name: 'Pengguna', parent: '/admin', parentName: 'Dasbor' },
     '/admin/users/add': { name: 'Tambah Pengguna', parent: '/admin/users', parentName: 'Pengguna' },
     '/admin/blog': { name: 'Blog', parent: '/admin', parentName: 'Dasbor' },
     '/admin/blog/add': { name: 'Buat Postingan Baru', parent: '/admin/blog', parentName: 'Blog' },
-    '/admin/blog/edit/[id]': { name: 'Ubah Postingan', parent: '/admin/blog', parentName: 'Blog' },
+    '/admin/blog/edit/[id]': { name: 'Ubah Postingan', parent: '/admin/blog', parentName: 'Blog', dynamic: true },
     '/admin/camp-stories': { name: 'Cerita Camp', parent: '/admin', parentName: 'Dasbor' },
     '/admin/camp-stories/add': { name: 'Tambah Cerita Camp', parent: '/admin/camp-stories', parentName: 'Cerita Camp' },
-    '/admin/camp-stories/edit/[id]': { name: 'Ubah Cerita Camp', parent: '/admin/camp-stories', parentName: 'Cerita Camp' },
+    '/admin/camp-stories/edit/[id]': { name: 'Ubah Cerita Camp', parent: '/admin/camp-stories', parentName: 'Cerita Camp', dynamic: true },
     '/admin/settings': { name: 'Pengaturan', parent: '/admin', parentName: 'Dasbor' },
 };
 
@@ -33,31 +33,42 @@ export default function AdminHeader() {
     const pathname = usePathname();
     
     const renderBreadcrumbs = () => {
-        let crumbs: {path: string, name: string}[] = [];
         let currentPathKey = pathname;
-        
-        // Generic logic for dynamic routes
-        const dynamicSegments = ['/admin/registrations/', '/admin/edit-event/', '/admin/event-types/edit/', '/admin/blog/edit/', '/admin/camp-stories/edit/', '/admin/payment/'];
-        for (const segment of dynamicSegments) {
-            if (pathname.startsWith(segment)) {
-                currentPathKey = `${segment.slice(0, -1)}/[id]`;
-                break;
+        let finalCrumbName = '';
+
+        // Find the matching breadcrumb config, including dynamic routes
+        const matchingKey = Object.keys(breadcrumbPaths).find(key => {
+            if (breadcrumbPaths[key].dynamic) {
+                const basePath = key.split('/[id]')[0];
+                return pathname.startsWith(basePath) && pathname.split('/').length === key.split('/').length;
+            }
+            return key === pathname;
+        });
+
+        if (matchingKey) {
+            currentPathKey = matchingKey;
+            const config = breadcrumbPaths[matchingKey];
+            if (config.dynamic) {
+                 // For dynamic routes like /registrations/[id], we use a generic name
+                 // or could fetch the actual name if needed.
+                 // For now, using the config name is fine.
+                 finalCrumbName = config.name;
             }
         }
-
+        
+        let crumbs: {path: string, name: string}[] = [];
         let currentConfig = breadcrumbPaths[currentPathKey];
 
         while (currentConfig) {
-            crumbs.unshift({ path: currentPathKey, name: currentConfig.name });
-            if (currentConfig.parent && currentConfig.parentName) {
-                 crumbs.unshift({ path: currentConfig.parent, name: currentConfig.parentName });
-                 currentConfig = breadcrumbPaths[currentConfig.parent];
-                 if(currentConfig && currentConfig.parent) {
-                    currentPathKey = currentConfig.parent;
-                    currentConfig = breadcrumbPaths[currentConfig.parent];
-                 } else {
-                     break;
-                 }
+            let name = currentConfig.name;
+            if(finalCrumbName && crumbs.length === 0){
+                name = finalCrumbName;
+            }
+            crumbs.unshift({ path: currentPathKey.split('/[id]')[0], name: name });
+            
+            if (currentConfig.parent && breadcrumbPaths[currentConfig.parent]) {
+                 currentPathKey = currentConfig.parent;
+                 currentConfig = breadcrumbPaths[currentPathKey];
             } else {
                 break;
             }
