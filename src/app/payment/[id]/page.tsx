@@ -5,7 +5,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -13,7 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import { uploadPaymentProof } from '@/app/payment/actions';
+import { uploadPaymentProof, createXenditInvoice } from '@/app/payment/actions';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 
 const PaymentProofForm = ({ registrationId }: { registrationId: string }) => {
@@ -114,7 +114,9 @@ const PaymentPageContent = () => {
     const params = useParams();
     const id = params.id as string;
     const firestore = useFirestore();
+    const { toast } = useToast();
     const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'xendit' | 'bank-transfer'>('xendit');
+    const [isProcessingXendit, setIsProcessingXendit] = useState(false);
 
 
     const registrationRef = useMemoFirebase(() => {
@@ -143,6 +145,32 @@ const PaymentPageContent = () => {
             document.title = 'Pembayaran - FutureSkillsCamp';
         }
     }, [registration]);
+
+    const handleXenditPayment = async () => {
+        setIsProcessingXendit(true);
+        toast({
+            title: "Mempersiapkan Pembayaran...",
+            description: "Anda akan segera diarahkan ke halaman pembayaran Xendit.",
+        });
+
+        try {
+            const result = await createXenditInvoice(id);
+            if (result.success && result.invoiceUrl) {
+                // Redirect user to Xendit's invoice URL
+                window.location.href = result.invoiceUrl;
+            } else {
+                throw new Error(result.message || "Gagal membuat invoice Xendit.");
+            }
+        } catch (error: any) {
+            console.error(error);
+            toast({
+                variant: 'destructive',
+                title: 'Gagal Memproses Pembayaran',
+                description: error.message || 'Terjadi kesalahan. Silakan coba lagi.',
+            });
+            setIsProcessingXendit(false);
+        }
+    }
 
     if (isLoading) {
         return (
@@ -284,25 +312,29 @@ const PaymentPageContent = () => {
                                 <Button 
                                     variant="outline" 
                                     onClick={() => setSelectedPaymentMethod('xendit')}
-                                    className={cn(selectedPaymentMethod === 'xendit' && 'bg-accent-1/10 border-accent-1 font-bold')}>
+                                    disabled={!paymentSettings?.xenditEnabled}
+                                    className={cn(selectedPaymentMethod === 'xendit' && paymentSettings?.xenditEnabled && 'bg-accent-1/10 border-accent-1 font-bold')}>
                                     Xendit
                                 </Button>
                                 <Button 
                                     variant="outline" 
                                     onClick={() => setSelectedPaymentMethod('bank-transfer')}
-                                    className={cn(selectedPaymentMethod === 'bank-transfer' && 'bg-accent-1/10 border-accent-1 font-bold')}>
+                                    disabled={!paymentSettings?.bankTransferEnabled}
+                                    className={cn(selectedPaymentMethod === 'bank-transfer' && paymentSettings?.bankTransferEnabled && 'bg-accent-1/10 border-accent-1 font-bold')}>
                                     Bank Transfer
                                 </Button>
                            </div>
 
-                           {selectedPaymentMethod === 'xendit' && (
+                           {selectedPaymentMethod === 'xendit' && paymentSettings?.xenditEnabled && (
                                <div>
                                    <p className="text-sm text-neutral-subtle mb-4">Anda akan diarahkan ke halaman pembayaran Xendit untuk menyelesaikan transaksi dengan kartu kredit, e-wallet, atau metode lainnya.</p>
-                                   <Button className="w-full mt-2 h-12 bg-accent-1 text-primary font-bold hover:opacity-90">Lanjutkan ke Xendit</Button>
+                                   <Button className="w-full mt-2 h-12 bg-accent-1 text-primary font-bold hover:opacity-90" onClick={handleXenditPayment} disabled={isProcessingXendit}>
+                                        {isProcessingXendit ? 'Memproses...' : 'Lanjutkan ke Xendit'}
+                                    </Button>
                                </div>
                            )}
 
-                           {selectedPaymentMethod === 'bank-transfer' && (
+                           {selectedPaymentMethod === 'bank-transfer' && paymentSettings?.bankTransferEnabled && (
                                 <div className="mt-4 p-4 border rounded-lg bg-primary/5">
                                     {registration.status === 'pending-confirmation' ? (
                                         <Alert variant="default" className="bg-green-50 border-green-200 text-green-800">
@@ -314,20 +346,9 @@ const PaymentPageContent = () => {
                                     ) : (
                                         <>
                                             <h3 className="font-bold mb-4 text-center">Transfer Manual & Konfirmasi</h3>
-                                            {paymentSettings?.qrisImageUrl && (
-                                                <div className="flex justify-center mb-4">
-                                                    <Image 
-                                                        src={paymentSettings.qrisImageUrl} 
-                                                        alt="QRIS Code" 
-                                                        width={180} 
-                                                        height={180} 
-                                                        className="rounded-md"
-                                                        data-ai-hint="qr code"
-                                                    />
-                                                </div>
-                                            )}
+                                            
                                             <div className="text-sm space-y-3 text-center mb-6">
-                                                {paymentSettings?.qrisImageUrl && <p>atau transfer ke rekening berikut:</p>}
+                                                
                                                 {paymentSettings?.bankName && (
                                                     <div>
                                                         <p className="font-semibold text-primary dark:text-white">{paymentSettings.bankName}</p>
@@ -335,7 +356,7 @@ const PaymentPageContent = () => {
                                                         <p>a.n. {paymentSettings.accountHolder}</p>
                                                     </div>
                                                 )}
-                                                {!paymentSettings?.bankName && !paymentSettings?.qrisImageUrl && (
+                                                {!paymentSettings?.bankName && (
                                                     <p>Metode pembayaran bank transfer belum dikonfigurasi. Silakan hubungi admin.</p>
                                                 )}
                                             </div>
@@ -349,6 +370,12 @@ const PaymentPageContent = () => {
                                     )}
                                 </div>
                            )}
+
+                            {((selectedPaymentMethod === 'xendit' && !paymentSettings?.xenditEnabled) || (selectedPaymentMethod === 'bank-transfer' && !paymentSettings?.bankTransferEnabled)) && (
+                                <div className="text-center text-sm text-neutral-subtle p-4 border rounded-lg">
+                                    Metode pembayaran ini sedang tidak tersedia.
+                                </div>
+                            )}
 
                         </CardContent>
                     </Card>
