@@ -424,6 +424,26 @@
         }
       }
     },
+    "WebsiteSettings": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "WebsiteSettings",
+        "type": "object",
+        "description": "Stores settings for website content.",
+        "properties": {
+          "registrationFee": {
+            "type": "number",
+            "description": "The base fee for event registration."
+          },
+          "ctaTitle": {
+            "type": "string",
+            "description": "The title for the main Call-to-Action section."
+          },
+          "ctaDescription": {
+            "type": "string",
+            "description": "The description for the main Call-to-Action section."
+          }
+        }
+    },
     "PaymentSettings": {
         "$schema": "http://json-schema.org/draft-07/schema#",
         "title": "PaymentSettings",
@@ -601,6 +621,14 @@
         }
       },
       {
+        "path": "/settings/website",
+        "definition": {
+            "entityName": "WebsiteSettings",
+            "schema": { "$ref": "#/backend/entities/WebsiteSettings" },
+            "description": "Stores website content settings."
+        }
+      },
+      {
         "path": "/settings/payment",
         "definition": {
             "entityName": "PaymentSettings",
@@ -619,5 +647,3 @@
     ]
   }
 }
-
-    

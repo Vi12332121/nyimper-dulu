@@ -3,7 +3,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import PaymentSettings from "@/components/admin/settings-payment";
 import SeoSettings from "@/components/admin/settings-seo";
-import GeneralSettings from "@/components/admin/settings-general";
+import WebsiteSettings from "@/components/admin/settings-website";
 
 export default function SettingsPage() {
   return (
@@ -14,14 +14,14 @@ export default function SettingsPage() {
             <p className="text-gray-500 dark:text-gray-400 text-base font-normal leading-normal">Kelola pengaturan umum untuk aplikasi Anda.</p>
         </div>
 
-        <Tabs defaultValue="general" className="w-full">
+        <Tabs defaultValue="website" className="w-full">
           <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="general">Umum</TabsTrigger>
+            <TabsTrigger value="website">Website</TabsTrigger>
             <TabsTrigger value="payment">Pembayaran</TabsTrigger>
             <TabsTrigger value="seo">SEO</TabsTrigger>
           </TabsList>
-           <TabsContent value="general">
-            <GeneralSettings />
+           <TabsContent value="website">
+            <WebsiteSettings />
           </TabsContent>
           <TabsContent value="payment">
             <PaymentSettings />
