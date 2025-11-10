@@ -138,9 +138,9 @@ export default function PaymentSettings() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Pengaturan Transfer Bank & QRIS</CardTitle>
+                <CardTitle>Pengaturan Pembayaran</CardTitle>
                 <CardDescription>
-                    Kelola informasi yang ditampilkan kepada pelanggan untuk pembayaran manual.
+                    Kelola metode pembayaran yang tersedia untuk pelanggan.
                 </CardDescription>
             </CardHeader>
             <CardContent>
