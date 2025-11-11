@@ -44,9 +44,9 @@ export default async function Home() {
           <HowItWorks />
           <CampCalendar />
           <Testimonial />
-          <Cta />
+          <Cta ctaTitle={settings?.ctaTitle} ctaDescription={settings?.ctaDescription} />
         </main>
-        <Footer />
+        <Footer settings={settings} />
       </div>
     </div>
   );

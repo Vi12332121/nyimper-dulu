@@ -1,7 +1,8 @@
+
 'use client';
 
-import React, { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import React, { useEffect, useFieldArray, Controller } from 'react';
+import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from "@/components/ui/button";
@@ -16,12 +17,205 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '../ui/skeleton';
 import PartnerSettings from './settings-partners';
+import { uploadFooterLogo } from '@/app/admin/settings/actions';
+import Image from 'next/image';
 
+const linkSchema = z.object({
+  label: z.string().min(1, "Label is required"),
+  url: z.string().min(1, "URL is required"),
+});
+
+const footerColumnSchema = z.object({
+  title: z.string().min(1, "Title is required"),
+  links: z.array(linkSchema),
+});
 
 const websiteSettingsSchema = z.object({
   ctaTitle: z.string().optional(),
   ctaDescription: z.string().optional(),
+  footerDescription: z.string().optional(),
+  footerCopyright: z.string().optional(),
+  footerLogoUrl: z.string().url().optional().or(z.literal('')),
+  footerColumns: z.array(footerColumnSchema).optional(),
+  footerSocialLinks: z.object({
+    tiktok: z.string().url().optional().or(z.literal('')),
+    instagram: z.string().url().optional().or(z.literal('')),
+  }).optional(),
 });
+
+type WebsiteSettingsFormValues = z.infer<typeof websiteSettingsSchema>;
+
+const FooterSettings = ({ form, isLoading }: { form: any, isLoading: boolean }) => {
+    const { control, register } = form;
+    const { fields, append, remove } = useFieldArray({
+        control,
+        name: "footerColumns",
+    });
+
+    const fileInputRef = React.useRef<HTMLInputElement>(null);
+    const [isUploading, setIsUploading] = React.useState(false);
+    const [previewUrl, setPreviewUrl] = React.useState<string | null>(form.getValues('footerLogoUrl') || null);
+    const { toast } = useToast();
+
+    useEffect(() => {
+        setPreviewUrl(form.getValues('footerLogoUrl'));
+    }, [form.getValues('footerLogoUrl')]);
+
+    const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        setIsUploading(true);
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const result = await uploadFooterLogo(formData);
+            if (result.success && result.url) {
+                form.setValue('footerLogoUrl', result.url, { shouldValidate: true });
+                setPreviewUrl(result.url);
+                toast({ title: 'Sukses', description: 'Logo footer berhasil diunggah.' });
+            } else {
+                throw new Error(result.message || 'Gagal mengunggah logo.');
+            }
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Gagal', description: error.message });
+        } finally {
+            setIsUploading(false);
+        }
+    };
+
+
+    if (isLoading) {
+      return <Skeleton className="h-96 w-full" />
+    }
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Pengaturan Footer</CardTitle>
+                <CardDescription>Kelola semua konten yang ditampilkan di footer website.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <div className="space-y-4">
+                    <h3 className="font-medium text-lg">Konten Umum</h3>
+                    <FormField
+                        control={control}
+                        name="footerCopyright"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Teks Copyright</FormLabel>
+                                <FormControl><Input placeholder="© 2025 futureskillscamp by eudeka.id" {...field} /></FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <FormItem>
+                        <FormLabel>Logo Footer</FormLabel>
+                        <div className="flex items-center gap-4">
+                            {previewUrl && <Image src={previewUrl} alt="pratinjau logo" width={180} height={40} className="h-10 w-auto bg-gray-700 p-2 rounded" />}
+                            <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
+                                {isUploading ? 'Mengunggah...' : 'Unggah Logo'}
+                            </Button>
+                        </div>
+                        <FormControl>
+                            <Input type="file" className="hidden" ref={fileInputRef} onChange={handleFileChange} accept="image/png, image/jpeg, image/webp, image/svg+xml" />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                </div>
+
+                <div className="space-y-4 pt-6 border-t">
+                    <h3 className="font-medium text-lg">Kolom Link Footer</h3>
+                    {fields.map((field, index) => (
+                        <div key={field.id} className="space-y-3 p-4 border rounded-md">
+                             <FormField
+                                control={control}
+                                name={`footerColumns.${index}.title`}
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Judul Kolom</FormLabel>
+                                        <FormControl><Input {...field} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <h4 className="font-medium text-sm">Links</h4>
+                            <LinkColumnFields nestIndex={index} control={control} register={register} />
+                            <Button type="button" variant="destructive" size="sm" onClick={() => remove(index)}>Hapus Kolom</Button>
+                        </div>
+                    ))}
+                    <Button type="button" variant="outline" onClick={() => append({ title: '', links: [{label: '', url: ''}] })}>Tambah Kolom</Button>
+                </div>
+                 <div className="space-y-4 pt-6 border-t">
+                    <h3 className="font-medium text-lg">Tautan Sosial Media</h3>
+                     <FormField
+                        control={control}
+                        name="footerSocialLinks.tiktok"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>URL TikTok</FormLabel>
+                                <FormControl><Input {...field} placeholder="https://www.tiktok.com/@futureskillscamp" /></FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={control}
+                        name="footerSocialLinks.instagram"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>URL Instagram</FormLabel>
+                                <FormControl><Input {...field} placeholder="https://www.instagram.com/futureskillscamp/" /></FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </div>
+            </CardContent>
+        </Card>
+    );
+};
+
+const LinkColumnFields = ({ nestIndex, control, register }: {nestIndex: number, control: any, register: any}) => {
+    const { fields, remove, append } = useFieldArray({
+        control,
+        name: `footerColumns.${nestIndex}.links`
+    });
+
+    return (
+        <div className="space-y-3">
+            {fields.map((item, k) => (
+                <div key={item.id} className="flex items-end gap-2">
+                    <FormField
+                        control={control}
+                        name={`footerColumns.${nestIndex}.links.${k}.label`}
+                        render={({ field }) => (
+                            <FormItem className="flex-1">
+                                <FormLabel className="text-xs">Label</FormLabel>
+                                <FormControl><Input {...field} placeholder="Label Link" /></FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={control}
+                        name={`footerColumns.${nestIndex}.links.${k}.url`}
+                        render={({ field }) => (
+                            <FormItem className="flex-1">
+                                <FormLabel className="text-xs">URL</FormLabel>
+                                <FormControl><Input {...field} placeholder="/path-atau-url" /></FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <Button type="button" variant="ghost" size="icon" onClick={() => remove(k)}><span className="material-symbols-outlined text-sm">delete</span></Button>
+                </div>
+            ))}
+             <Button type="button" size="sm" variant="outline" onClick={() => append({ label: "", url: "" })}>Tambah Link</Button>
+        </div>
+    );
+}
 
 export default function WebsiteSettings() {
     const { toast } = useToast();
@@ -34,28 +228,37 @@ export default function WebsiteSettings() {
 
     const { data: settingsData, isLoading } = useDoc(settingsRef);
 
-    const form = useForm<z.infer<typeof websiteSettingsSchema>>({
+    const form = useForm<WebsiteSettingsFormValues>({
         resolver: zodResolver(websiteSettingsSchema),
         defaultValues: {
             ctaTitle: '',
             ctaDescription: '',
+            footerCopyright: '',
+            footerLogoUrl: '',
+            footerColumns: [],
+            footerSocialLinks: { tiktok: '', instagram: '' },
         }
     });
 
     useEffect(() => {
         if (settingsData) {
-            form.reset(settingsData);
+            form.reset(settingsData as WebsiteSettingsFormValues);
         }
     }, [settingsData, form]);
 
-    const onSubmit = async (data: z.infer<typeof websiteSettingsSchema>) => {
+    const onSubmit = async (data: WebsiteSettingsFormValues) => {
         if (!settingsRef) {
             toast({ variant: "destructive", title: "Error", description: "Koneksi Firestore tidak tersedia." });
             return;
         }
 
         try {
-            await setDoc(settingsRef, data, { merge: true });
+            // Ensure empty arrays are handled correctly
+            const dataToSave = {
+                ...data,
+                footerColumns: data.footerColumns || [],
+            };
+            await setDoc(settingsRef, dataToSave, { merge: true });
             toast({ title: "Sukses!", description: "Pengaturan website berhasil diperbarui." });
         } catch (serverError: any) {
              const permissionError = new FirestorePermissionError({
@@ -72,70 +275,57 @@ export default function WebsiteSettings() {
         }
     };
     
-    if (isLoading) {
-        return (
-            <Card>
-                <CardHeader>
-                    <Skeleton className="h-6 w-1/2" />
-                    <Skeleton className="h-4 w-3/4 mt-2" />
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    <Skeleton className="h-10 w-full" />
-                    <Skeleton className="h-24 w-full" />
-                    <Skeleton className="h-10 w-32 ml-auto" />
-                </CardContent>
-            </Card>
-        )
-    }
-
     return (
-        <div className="space-y-6">
-            <PartnerSettings />
-            <Card>
-                <CardHeader>
-                    <CardTitle>Bagian Call to Action (CTA)</CardTitle>
-                    <CardDescription>
-                        Kelola judul dan deskripsi yang ditampilkan di bagian CTA pada halaman utama.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Form {...form}>
-                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                            <FormField
-                                control={form.control}
-                                name="ctaTitle"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Judul CTA</FormLabel>
-                                        <FormControl>
-                                            <Input placeholder="Siap Untuk Petualangan Skill Berikutnya?" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
-                                name="ctaDescription"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Deskripsi CTA</FormLabel>
-                                        <FormControl>
-                                            <Textarea placeholder="Bergabunglah dengan komunitas inovator kami..." {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <div className="flex justify-end">
-                                <Button type="submit" className="bg-primary text-white" disabled={form.formState.isSubmitting}>
-                                    {form.formState.isSubmitting ? 'Menyimpan...' : 'Simpan Pengaturan CTA'}
-                                </Button>
+        <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                <div className="space-y-6">
+                    <PartnerSettings />
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Bagian Call to Action (CTA)</CardTitle>
+                            <CardDescription>
+                                Kelola judul dan deskripsi yang ditampilkan di bagian CTA pada halaman utama.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="space-y-6">
+                                <FormField
+                                    control={form.control}
+                                    name="ctaTitle"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Judul CTA</FormLabel>
+                                            <FormControl>
+                                                <Input placeholder="Siap Untuk Petualangan Skill Berikutnya?" {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="ctaDescription"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Deskripsi CTA</FormLabel>
+                                            <FormControl>
+                                                <Textarea placeholder="Bergabunglah dengan komunitas inovator kami..." {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
                             </div>
-                        </form>
-                    </Form>
-                </CardContent>
-            </Card>
-        </div>
+                        </CardContent>
+                    </Card>
+                    <FooterSettings form={form} isLoading={isLoading} />
+                </div>
+                 <div className="flex justify-end">
+                    <Button type="submit" className="bg-primary text-white" disabled={form.formState.isSubmitting}>
+                        {form.formState.isSubmitting ? 'Menyimpan...' : 'Simpan Semua Pengaturan'}
+                    </Button>
+                </div>
+            </form>
+        </Form>
     );
 }

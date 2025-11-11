@@ -432,6 +432,47 @@
           "ctaDescription": {
             "type": "string",
             "description": "The description for the main Call-to-Action section."
+          },
+          "footerDescription": {
+              "type": "string",
+              "description": "The main description text displayed in the footer."
+          },
+          "footerCopyright": {
+              "type": "string",
+              "description": "The copyright text displayed at the bottom of the footer."
+          },
+          "footerLogoUrl": {
+              "type": "string",
+              "format": "uri",
+              "description": "URL for the custom logo in the footer."
+          },
+          "footerColumns": {
+              "type": "array",
+              "description": "Defines the columns of links in the footer.",
+              "items": {
+                  "type": "object",
+                  "properties": {
+                      "title": { "type": "string" },
+                      "links": {
+                          "type": "array",
+                          "items": {
+                              "type": "object",
+                              "properties": {
+                                  "label": { "type": "string" },
+                                  "url": { "type": "string" }
+                              }
+                          }
+                      }
+                  }
+              }
+          },
+          "footerSocialLinks": {
+              "type": "object",
+              "description": "Defines the social media links in the footer.",
+              "properties": {
+                  "tiktok": { "type": "string", "format": "uri" },
+                  "instagram": { "type": "string", "format": "uri" }
+              }
           }
         }
     },
