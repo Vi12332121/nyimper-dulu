@@ -20,7 +20,7 @@ export default function SettingsPage() {
             <TabsTrigger value="payment">Pembayaran</TabsTrigger>
             <TabsTrigger value="seo">SEO</TabsTrigger>
           </TabsList>
-           <TabsContent value="website">
+           <TabsContent value="website" className="mt-6">
             <WebsiteSettings />
           </TabsContent>
           <TabsContent value="payment">

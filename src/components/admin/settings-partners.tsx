@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useRef, useState } from 'react';
@@ -167,48 +166,50 @@ export default function PartnerSettings() {
     };
 
     return (
-        <div className="space-y-8">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Tambah Mitra Baru</CardTitle>
-                    <CardDescription>
-                        Tambahkan mitra baru yang akan ditampilkan di carousel halaman utama.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+        <Card>
+            <CardHeader>
+                <CardTitle>Pengaturan Mitra</CardTitle>
+                <CardDescription>
+                    Kelola mitra yang ditampilkan di carousel halaman utama.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-8">
+                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                    <h3 className="text-lg font-medium text-primary dark:text-white">Tambah Mitra Baru</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                        <FormItem>
+                            <FormLabel>Nama Mitra</FormLabel>
+                            <FormControl>
+                                <Input placeholder="cth. Google" {...form.register("name")} />
+                            </FormControl>
+                            <FormMessage>{form.formState.errors.name?.message}</FormMessage>
+                        </FormItem>
                             <FormItem>
-                                <FormLabel>Nama Mitra</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="cth. Google" {...form.register("name")} />
-                                </FormControl>
-                                <FormMessage>{form.formState.errors.name?.message}</FormMessage>
-                            </FormItem>
-                             <FormItem>
-                                <FormLabel>Logo Mitra</FormLabel>
-                                <div className="flex items-center gap-4">
-                                     {previewUrl && <Image src={previewUrl} alt="pratinjau" width={80} height={32} className="h-8 object-contain" />}
-                                     <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} className="flex-1">
-                                        <span className="material-symbols-outlined mr-2 text-sm">upload</span>
-                                        Pilih File
-                                    </Button>
-                                </div>
-                                <FormControl>
-                                    <Input type="file" className="hidden" ref={fileInputRef} onChange={handleFileChange} accept="image/png, image/jpeg, image/webp, image/svg+xml" />
-                                </FormControl>
-                                <FormMessage>{form.formState.errors.root?.message}</FormMessage>
-                            </FormItem>
-                        </div>
-                         <div className="flex justify-end">
-                            <Button type="submit" disabled={isUploading}>
-                                {isUploading ? 'Menambahkan...' : 'Tambah Mitra'}
-                            </Button>
-                        </div>
-                    </form>
-                </CardContent>
-            </Card>
-            <PartnerList />
-        </div>
+                            <FormLabel>Logo Mitra</FormLabel>
+                            <div className="flex items-center gap-4">
+                                    {previewUrl && <Image src={previewUrl} alt="pratinjau" width={80} height={32} className="h-8 object-contain" />}
+                                    <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} className="flex-1">
+                                    <span className="material-symbols-outlined mr-2 text-sm">upload</span>
+                                    Pilih File
+                                </Button>
+                            </div>
+                            <FormControl>
+                                <Input type="file" className="hidden" ref={fileInputRef} onChange={handleFileChange} accept="image/png, image/jpeg, image/webp, image/svg+xml" />
+                            </FormControl>
+                            <FormMessage>{form.formState.errors.root?.message}</FormMessage>
+                        </FormItem>
+                    </div>
+                        <div className="flex justify-end">
+                        <Button type="submit" disabled={isUploading}>
+                            {isUploading ? 'Menambahkan...' : 'Tambah Mitra'}
+                        </Button>
+                    </div>
+                </form>
+
+                <div className="border-t pt-8">
+                    <PartnerList />
+                </div>
+            </CardContent>
+        </Card>
     );
 }

@@ -15,7 +15,6 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '../ui/skeleton';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PartnerSettings from './settings-partners';
 
 
@@ -90,78 +89,53 @@ export default function WebsiteSettings() {
     }
 
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle>Pengaturan Konten Website</CardTitle>
-                <CardDescription>
-                    Kelola elemen dan konten di seluruh halaman situs web Anda dari satu tempat.
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                        <Tabs defaultValue="landing" className="w-full">
-                            <TabsList className="grid w-full grid-cols-3">
-                                <TabsTrigger value="landing">Halaman Utama</TabsTrigger>
-                                <TabsTrigger value="about" disabled>Tentang Kami</TabsTrigger>
-                                <TabsTrigger value="contact" disabled>Kontak</TabsTrigger>
-                            </TabsList>
-                            <TabsContent value="landing" className="mt-6">
-                                <div className="space-y-6">
-                                    <div className="space-y-4 p-4 border rounded-lg">
-                                        <h3 className="font-medium text-lg">Bagian Partner</h3>
-                                        <div className="pt-4 border-t">
-                                            <PartnerSettings />
-                                        </div>
-                                    </div>
-                                    <div className="space-y-4 p-4 border rounded-lg">
-                                        <h3 className="font-medium text-lg">Bagian Call to Action (CTA)</h3>
-                                        <FormField
-                                            control={form.control}
-                                            name="ctaTitle"
-                                            render={({ field }) => (
-                                                <FormItem>
-                                                    <FormLabel>Judul CTA</FormLabel>
-                                                    <FormControl>
-                                                        <Input placeholder="Siap Untuk Petualangan Skill Berikutnya?" {...field} />
-                                                    </FormControl>
-                                                    <FormMessage />
-                                                </FormItem>
-                                            )}
-                                        />
-                                        <FormField
-                                            control={form.control}
-                                            name="ctaDescription"
-                                            render={({ field }) => (
-                                                <FormItem>
-                                                    <FormLabel>Deskripsi CTA</FormLabel>
-                                                    <FormControl>
-                                                        <Textarea placeholder="Bergabunglah dengan komunitas inovator kami..." {...field} />
-                                                    </FormControl>
-                                                    <FormMessage />
-                                                </FormItem>
-                                            )}
-                                        />
-                                    </div>
-                                </div>
-                            </TabsContent>
-                             <TabsContent value="about">
-                                <p className="text-sm text-gray-500">Pengaturan untuk halaman "Tentang Kami" akan tersedia di sini.</p>
-                             </TabsContent>
-                             <TabsContent value="contact">
-                                 <p className="text-sm text-gray-500">Pengaturan untuk halaman "Kontak" akan tersedia di sini.</p>
-                             </TabsContent>
-                        </Tabs>
-
-                        
-                         <div className="flex justify-end pt-4">
-                            <Button type="submit" className="bg-primary text-white" disabled={form.formState.isSubmitting}>
-                                {form.formState.isSubmitting ? 'Menyimpan...' : 'Simpan Semua Pengaturan'}
-                            </Button>
-                        </div>
-                    </form>
-                </Form>
-            </CardContent>
-        </Card>
+        <div className="space-y-6">
+            <PartnerSettings />
+            <Card>
+                <CardHeader>
+                    <CardTitle>Bagian Call to Action (CTA)</CardTitle>
+                    <CardDescription>
+                        Kelola judul dan deskripsi yang ditampilkan di bagian CTA pada halaman utama.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Form {...form}>
+                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                            <FormField
+                                control={form.control}
+                                name="ctaTitle"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Judul CTA</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder="Siap Untuk Petualangan Skill Berikutnya?" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="ctaDescription"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Deskripsi CTA</FormLabel>
+                                        <FormControl>
+                                            <Textarea placeholder="Bergabunglah dengan komunitas inovator kami..." {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <div className="flex justify-end">
+                                <Button type="submit" className="bg-primary text-white" disabled={form.formState.isSubmitting}>
+                                    {form.formState.isSubmitting ? 'Menyimpan...' : 'Simpan Pengaturan CTA'}
+                                </Button>
+                            </div>
+                        </form>
+                    </Form>
+                </CardContent>
+            </Card>
+        </div>
     );
 }
