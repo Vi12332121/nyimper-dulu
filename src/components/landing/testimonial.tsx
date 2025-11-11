@@ -68,7 +68,7 @@ const Testimonial = () => {
                         {!isLoading && testimonials?.map((testimonial) => (
                             <CarouselItem key={testimonial.id} className="pl-4 md:basis-1/2 lg:basis-1/3">
                                 <div className="p-1 h-full">
-                                    <div className="flex flex-col items-center p-6 h-full bg-background-light dark:bg-background-dark rounded-lg">
+                                    <div className="flex flex-col items-center text-center p-6 h-full bg-background-light dark:bg-background-dark rounded-lg">
                                         <Image
                                             className="h-24 w-24 rounded-full mx-auto mb-4 object-cover"
                                             src={testimonial.imageUrl}
