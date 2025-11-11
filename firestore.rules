@@ -177,7 +177,7 @@ service cloud.firestore {
          */
         match /partners/{partnerId} {
           allow read: if true;
-          allow write: if isSuperAdmin();
+          allow write: if isSignedIn();
         }
     }
   }
