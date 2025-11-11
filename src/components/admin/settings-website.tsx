@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useEffect, useFieldArray, Controller } from 'react';
+import React, { useEffect, Controller } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
