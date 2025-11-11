@@ -15,6 +15,8 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '../ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 
 const websiteSettingsSchema = z.object({
   registrationFee: z.coerce.number().min(0, "Biaya pendaftaran tidak boleh negatif."),
@@ -93,64 +95,82 @@ export default function WebsiteSettings() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Pengaturan Website</CardTitle>
+                <CardTitle>Pengaturan Konten Website</CardTitle>
                 <CardDescription>
-                    Kelola elemen dan konten di seluruh situs web Anda dari satu tempat.
+                    Kelola elemen dan konten di seluruh halaman situs web Anda dari satu tempat.
                 </CardDescription>
             </CardHeader>
             <CardContent>
                  <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                        <div className="space-y-4 p-4 border rounded-lg">
-                             <h3 className="font-medium text-lg">Umum</h3>
-                             <FormField
-                                control={form.control}
-                                name="registrationFee"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Biaya Pendaftaran (Rp)</FormLabel>
-                                        <FormControl>
-                                            <div className="relative">
-                                                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">Rp</span>
-                                                <Input className="pl-8" type="number" {...field} />
-                                            </div>
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                        </div>
-                        <div className="space-y-4 p-4 border rounded-lg">
-                            <h3 className="font-medium text-lg">Bagian Call to Action (CTA)</h3>
-                            <FormField
-                                control={form.control}
-                                name="ctaTitle"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Judul CTA</FormLabel>
-                                        <FormControl>
-                                            <Input placeholder="Siap Untuk Petualangan Skill Berikutnya?" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
-                                name="ctaDescription"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Deskripsi CTA</FormLabel>
-                                        <FormControl>
-                                            <Textarea placeholder="Bergabunglah dengan komunitas inovator kami..." {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                        </div>
+                        <Tabs defaultValue="landing" className="w-full">
+                            <TabsList>
+                                <TabsTrigger value="landing">Halaman Utama</TabsTrigger>
+                                <TabsTrigger value="about" disabled>Tentang Kami</TabsTrigger>
+                                <TabsTrigger value="contact" disabled>Kontak</TabsTrigger>
+                            </TabsList>
+                            <TabsContent value="landing" className="mt-6">
+                                <div className="space-y-6">
+                                    <div className="space-y-4 p-4 border rounded-lg">
+                                        <h3 className="font-medium text-lg">Umum</h3>
+                                        <FormField
+                                            control={form.control}
+                                            name="registrationFee"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Biaya Pendaftaran (Rp)</FormLabel>
+                                                    <FormControl>
+                                                        <div className="relative">
+                                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">Rp</span>
+                                                            <Input className="pl-8" type="number" {...field} />
+                                                        </div>
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                    </div>
+                                    <div className="space-y-4 p-4 border rounded-lg">
+                                        <h3 className="font-medium text-lg">Bagian Call to Action (CTA)</h3>
+                                        <FormField
+                                            control={form.control}
+                                            name="ctaTitle"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Judul CTA</FormLabel>
+                                                    <FormControl>
+                                                        <Input placeholder="Siap Untuk Petualangan Skill Berikutnya?" {...field} />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                        <FormField
+                                            control={form.control}
+                                            name="ctaDescription"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Deskripsi CTA</FormLabel>
+                                                    <FormControl>
+                                                        <Textarea placeholder="Bergabunglah dengan komunitas inovator kami..." {...field} />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                    </div>
+                                </div>
+                            </TabsContent>
+                             <TabsContent value="about">
+                                <p className="text-sm text-gray-500">Pengaturan untuk halaman "Tentang Kami" akan tersedia di sini.</p>
+                             </TabsContent>
+                             <TabsContent value="contact">
+                                 <p className="text-sm text-gray-500">Pengaturan untuk halaman "Kontak" akan tersedia di sini.</p>
+                             </TabsContent>
+                        </Tabs>
+
                         
-                         <div className="flex justify-end">
+                         <div className="flex justify-end pt-4">
                             <Button type="submit" className="bg-primary text-white" disabled={form.formState.isSubmitting}>
                                 {form.formState.isSubmitting ? 'Menyimpan...' : 'Simpan Semua Pengaturan'}
                             </Button>
