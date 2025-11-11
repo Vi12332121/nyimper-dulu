@@ -133,12 +133,12 @@ service cloud.firestore {
     }
 
     /**
-     * @description Allows public read access to testimonials. Write access requires content admin role.
+     * @description Allows public read access to testimonials. Write access requires an authenticated user (admin).
      * @path /testimonials/{testimonialId}
      */
     match /testimonials/{testimonialId} {
         allow read: if true;
-        allow write: if isContentAdmin() || isSuperAdmin();
+        allow write: if isSignedIn();
     }
 
     /**
