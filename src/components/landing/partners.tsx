@@ -19,7 +19,7 @@ const partners = [
   { name: 'Apple', logo: <svg className="w-full h-10 text-gray-500 dark:text-gray-400" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Apple</title><path d="M17.383 13.931c-.043.013-1.004.493-1.004 1.743 0 1.15.79 1.638 1.017 1.743.028.013.028.013.028-.155 0-.195-.013-.208-.013-.428 0-.95.32-1.743.92-2.186-.697-.66-1.577-1.004-2.58-1.004-1.123 0-2.247.53-2.94.53-.78 0-1.625-.504-2.88-.504-1.285 0-2.54.517-3.32 1.31-.99.962-1.55 2.54-1.55 4.19 0 2.63 1.34 5.317 2.953 7.025.75.83 1.65 1.756 2.81 1.743 1.137-.013 1.59-.53 2.893-.53.155 0 .208.013.36.013 1.11 0 1.65.53 2.88.53 1.163 0 2.05-.83 2.768-1.688.885-.92 1.31-1.92 1.352-1.972s-.013-.013-.235-.09-1.27-.493-1.27-1.936c0-1.27.99-1.89 1.056-1.935.042-.014-.097-.056-.252-.112-.67-.28-1.59-.443-2.607-.443zm-2.023-2.66c.655-.78 1.056-1.876 1.056-2.993C16.416 6.3 15.196 5 13.6 5c-.753 0-1.612.44-2.233.91-.56.413-1.15.937-1.552 1.624-.655.78-1.137 1.89-1.137 2.98 0 1.95 1.043 3.12 2.22 3.12 1.553 0 2.234-1.03 2.72-1.03.498.014.99.352 1.552.414z"/></svg> },
 ];
 
-export default function Partners() {
+export default function Partners({ partnersTitle }: { partnersTitle?: string }) {
   const plugin = React.useRef(
     Autoplay({ delay: 2000, stopOnInteraction: false })
   );
@@ -28,7 +28,7 @@ export default function Partners() {
     <section className="py-20 md:py-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="font-display text-primary dark:text-white text-2xl font-bold tracking-tight text-center mb-12">
-          MITRA YANG BEKERJA SAMA DENGAN KAMI
+          {partnersTitle || 'MITRA YANG BEKERJA SAMA DENGAN KAMI'}
         </h2>
         <Carousel
           plugins={[plugin.current]}

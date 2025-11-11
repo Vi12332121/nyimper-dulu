@@ -9,20 +9,37 @@ import Cta from '@/components/landing/cta';
 import Footer from '@/components/landing/footer';
 import type { Metadata } from 'next';
 import CampCalendar from '@/components/landing/camp-calendar';
+import { getFirebaseAdmin } from '@/firebase/server-init';
 
 export const metadata: Metadata = {
   title: 'FutureSkillsCamp - Laboratorium Inovasi untuk Keterampilan Masa Depan',
   description: 'FutureSkillsCamp adalah innovation camp yang dirancang untuk membekali siswa SMP & SMA dengan keterampilan esensial melalui petualangan belajar yang seru dan inovatif.',
 };
 
-export default function Home() {
+async function getWebsiteSettings() {
+    try {
+        const { firestore } = getFirebaseAdmin();
+        const settingsDoc = await firestore.collection('settings').doc('website').get();
+        if (settingsDoc.exists) {
+            return settingsDoc.data();
+        }
+    } catch (error) {
+        console.error("Gagal mengambil pengaturan website:", error);
+    }
+    return null;
+}
+
+
+export default async function Home() {
+  const settings = await getWebsiteSettings();
+
   return (
     <div className="relative flex h-auto min-h-screen w-full flex-col group/design-root overflow-x-hidden">
       <div className="layout-container flex h-full grow flex-col">
         <Header />
         <main className="flex-1 pt-20">
           <Hero />
-          <Partners />
+          <Partners partnersTitle={settings?.partnersTitle} />
           <SkillsHighlight />
           <HowItWorks />
           <CampCalendar />
@@ -34,5 +51,3 @@ export default function Home() {
     </div>
   );
 }
-
-    

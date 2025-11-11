@@ -441,6 +441,10 @@
           "ctaDescription": {
             "type": "string",
             "description": "The description for the main Call-to-Action section."
+          },
+          "partnersTitle": {
+            "type": "string",
+            "description": "The title for the partners section."
           }
         }
     },
