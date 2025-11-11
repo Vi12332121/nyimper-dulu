@@ -1,7 +1,10 @@
+
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 
-const Hero = () => {
+const Hero = ({ heroImageUrl }: { heroImageUrl?: string }) => {
+    const defaultImage = "https://images.unsplash.com/photo-1662116138312-ad7926c2e018?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxraWRzJTIwY29kZXxlbnwwfHx8fDE3NjE4MzQ0MTR8MA&ixlib=rb-4.1.0&q=80&w=1080";
+
     return (
         <section className="relative py-20 md:py-32">
             <div className="absolute inset-0 bg-center bg-no-repeat bg-cover opacity-5" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuAdM9ZtQseECbVcqft6IvVeBE6n8TqZc37nqU6amLVI0QbVlLtE23-rsbhgLPoVh2r01tLA24th9aYRQiBxS2VXO20YSHWe6vUic8qjsPWhKVoo0k2rzSQT_FG2_8Jp8wE3KuEJCs8cUi9arGSLUCmJ2lQU8WAAB6vrBTbW9JkeLC8jTKX1f2EXy6HSGYNpO4yRHJ7BTZjss44XPaZ4M3AtPsDKU5ZTS1rKor4fkBXdfDHVlGUyPgk1JJPYFTlVOpc8hA0pebM3bA_V")'}}></div>
@@ -27,10 +30,11 @@ const Hero = () => {
                             <Image
                                 alt="Students collaborating around a laptop outdoors"
                                 className="rounded-xl shadow-2xl w-full h-auto aspect-[4/3] object-cover"
-                                src="https://images.unsplash.com/photo-1662116138312-ad7926c2e018?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxraWRzJTIwY29kZXxlbnwwfHx8fDE3NjE4MzQ0MTR8MA&ixlib=rb-4.1.0&q=80&w=1080"
+                                src={heroImageUrl || defaultImage}
                                 width={600}
                                 height={450}
                                 data-ai-hint="kids code"
+                                priority
                             />
                             <svg className="absolute -bottom-8 -right-8 w-24 h-24 text-accent-2/20" fill="currentColor" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"></path></svg>
                         </div>

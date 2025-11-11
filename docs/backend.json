@@ -425,6 +425,11 @@
         "type": "object",
         "description": "Stores settings for website content.",
         "properties": {
+          "heroImageUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL for the main hero image on the homepage."
+          },
           "ctaTitle": {
             "type": "string",
             "description": "The title for the main Call-to-Action section."

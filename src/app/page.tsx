@@ -38,7 +38,7 @@ export default async function Home() {
       <div className="layout-container flex h-full grow flex-col">
         <Header />
         <main className="flex-1 pt-20">
-          <Hero />
+          <Hero heroImageUrl={settings?.heroImageUrl} />
           <Partners partnersTitle={settings?.partnersTitle} />
           <SkillsHighlight />
           <HowItWorks />
