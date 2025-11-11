@@ -22,7 +22,6 @@ import PartnerSettings from './settings-partners';
 const websiteSettingsSchema = z.object({
   ctaTitle: z.string().optional(),
   ctaDescription: z.string().optional(),
-  partnersTitle: z.string().optional(),
 });
 
 export default function WebsiteSettings() {
@@ -41,7 +40,6 @@ export default function WebsiteSettings() {
         defaultValues: {
             ctaTitle: '',
             ctaDescription: '',
-            partnersTitle: '',
         }
     });
 
@@ -112,19 +110,6 @@ export default function WebsiteSettings() {
                                 <div className="space-y-6">
                                     <div className="space-y-4 p-4 border rounded-lg">
                                         <h3 className="font-medium text-lg">Bagian Partner</h3>
-                                        <FormField
-                                            control={form.control}
-                                            name="partnersTitle"
-                                            render={({ field }) => (
-                                                <FormItem>
-                                                    <FormLabel>Judul Bagian Partner</FormLabel>
-                                                    <FormControl>
-                                                        <Input placeholder="MITRA YANG BEKERJA SAMA DENGAN KAMI" {...field} />
-                                                    </FormControl>
-                                                    <FormMessage />
-                                                </FormItem>
-                                            )}
-                                        />
                                         <div className="pt-4 border-t">
                                             <PartnerSettings />
                                         </div>
