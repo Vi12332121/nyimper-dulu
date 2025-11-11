@@ -169,14 +169,12 @@ export default function PartnerSettings() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Pengaturan Mitra</CardTitle>
-                <CardDescription>
-                    Kelola mitra yang ditampilkan di carousel halaman utama.
-                </CardDescription>
+                <CardTitle>Bagian Partner</CardTitle>
+                 <CardDescription>Tambahkan mitra baru yang akan ditampilkan di carousel halaman utama.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-8">
                  <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                    <div className="space-y-4">
                         <h3 className="text-lg font-medium text-primary dark:text-white">Tambah Mitra Baru</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
                             <FormField
@@ -207,11 +205,11 @@ export default function PartnerSettings() {
                             </FormItem>
                         </div>
                         <div className="flex justify-end">
-                            <Button type="submit" disabled={isUploading}>
+                            <Button type="button" onClick={form.handleSubmit(onSubmit)} disabled={isUploading}>
                                 {isUploading ? 'Menambahkan...' : 'Tambah Mitra'}
                             </Button>
                         </div>
-                    </form>
+                    </div>
                  </Form>
 
                 <div className="border-t pt-8">
