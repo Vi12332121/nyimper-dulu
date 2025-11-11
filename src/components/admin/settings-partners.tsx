@@ -104,7 +104,8 @@ export default function PartnerSettings() {
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
     const form = useForm<{ name: string }>({
-        defaultValues: { name: '' }
+        defaultValues: { name: '' },
+        resolver: zodResolver(z.object({ name: z.string().min(1, "Nama mitra wajib diisi.")})),
     });
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -122,7 +123,7 @@ export default function PartnerSettings() {
     const onSubmit = async (data: { name: string }) => {
         const file = fileInputRef.current?.files?.[0];
         if (!file) {
-            form.setError('root', { message: "Silakan pilih file logo." });
+            toast({ variant: "destructive", title: "Validasi Gagal", description: "Silakan pilih file logo." });
             return;
         }
         if (!partnersCollection) return;
@@ -174,37 +175,44 @@ export default function PartnerSettings() {
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-8">
-                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                    <h3 className="text-lg font-medium text-primary dark:text-white">Tambah Mitra Baru</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
-                        <FormItem>
-                            <FormLabel>Nama Mitra</FormLabel>
-                            <FormControl>
-                                <Input placeholder="cth. Google" {...form.register("name")} />
-                            </FormControl>
-                            <FormMessage>{form.formState.errors.name?.message}</FormMessage>
-                        </FormItem>
+                 <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                        <h3 className="text-lg font-medium text-primary dark:text-white">Tambah Mitra Baru</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                            <FormField
+                                control={form.control}
+                                name="name"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Nama Mitra</FormLabel>
+                                        <FormControl>
+                                            <Input placeholder="cth. Google" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
                             <FormItem>
-                            <FormLabel>Logo Mitra</FormLabel>
-                            <div className="flex items-center gap-4">
+                                <FormLabel>Logo Mitra</FormLabel>
+                                <div className="flex items-center gap-4">
                                     {previewUrl && <Image src={previewUrl} alt="pratinjau" width={80} height={32} className="h-8 object-contain" />}
                                     <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} className="flex-1">
-                                    <span className="material-symbols-outlined mr-2 text-sm">upload</span>
-                                    Pilih File
-                                </Button>
-                            </div>
-                            <FormControl>
-                                <Input type="file" className="hidden" ref={fileInputRef} onChange={handleFileChange} accept="image/png, image/jpeg, image/webp, image/svg+xml" />
-                            </FormControl>
-                            <FormMessage>{form.formState.errors.root?.message}</FormMessage>
-                        </FormItem>
-                    </div>
+                                        <span className="material-symbols-outlined mr-2 text-sm">upload</span>
+                                        Pilih File
+                                    </Button>
+                                </div>
+                                <FormControl>
+                                    <Input type="file" className="hidden" ref={fileInputRef} onChange={handleFileChange} accept="image/png, image/jpeg, image/webp, image/svg+xml" />
+                                </FormControl>
+                            </FormItem>
+                        </div>
                         <div className="flex justify-end">
-                        <Button type="submit" disabled={isUploading}>
-                            {isUploading ? 'Menambahkan...' : 'Tambah Mitra'}
-                        </Button>
-                    </div>
-                </form>
+                            <Button type="submit" disabled={isUploading}>
+                                {isUploading ? 'Menambahkan...' : 'Tambah Mitra'}
+                            </Button>
+                        </div>
+                    </form>
+                 </Form>
 
                 <div className="border-t pt-8">
                     <PartnerList />
