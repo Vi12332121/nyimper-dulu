@@ -124,16 +124,16 @@ service cloud.firestore {
     }
 
     /**
-     * @description Allows public read access to camp stories. Write access requires content admin role.
+     * @description Allows public read access to camp stories. Write access requires authenticated user.
      * @path /camp-stories/{storyId}
      */
     match /camp-stories/{storyId} {
         allow read: if true;
-        allow write: if isContentAdmin() || isSuperAdmin();
+        allow write: if isSignedIn();
     }
 
     /**
-     * @description Allows public read access to testimonials. Write access requires an authenticated user (admin).
+     * @description Allows public read access to testimonials. Write access requires an authenticated user.
      * @path /testimonials/{testimonialId}
      */
     match /testimonials/{testimonialId} {
