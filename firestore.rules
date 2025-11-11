@@ -161,6 +161,15 @@ service cloud.firestore {
     match /settings/{settingId} {
         allow read: if true;
         allow write: if isSuperAdmin();
+
+        /**
+         * @description Allows public read access to partners. Only super admins can write.
+         * @path /settings/website/partners/{partnerId}
+         */
+        match /partners/{partnerId} {
+          allow read: if true;
+          allow write: if isSuperAdmin();
+        }
     }
   }
 }
