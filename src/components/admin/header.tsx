@@ -25,6 +25,9 @@ const breadcrumbPaths: { [key: string]: { name: string, parent?: string, parentN
     '/admin/camp-stories': { name: 'Cerita Camp', parent: '/admin', parentName: 'Dasbor' },
     '/admin/camp-stories/add': { name: 'Tambah Cerita Camp', parent: '/admin/camp-stories', parentName: 'Cerita Camp' },
     '/admin/camp-stories/edit/[id]': { name: 'Ubah Cerita Camp', parent: '/admin/camp-stories', parentName: 'Cerita Camp', dynamic: true },
+    '/admin/testimonials': { name: 'Testimoni', parent: '/admin', parentName: 'Dasbor' },
+    '/admin/testimonials/add': { name: 'Tambah Testimoni', parent: '/admin/testimonials', parentName: 'Testimoni' },
+    '/admin/testimonials/edit/[id]': { name: 'Ubah Testimoni', parent: '/admin/testimonials', parentName: 'Testimoni', dynamic: true },
     '/admin/settings': { name: 'Pengaturan', parent: '/admin', parentName: 'Dasbor' },
 };
 

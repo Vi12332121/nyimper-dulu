@@ -25,6 +25,7 @@ const mainNavItems = [
     { name: 'Pendaftaran', icon: 'confirmation_number', href: '/admin/registrations',  matchPaths: ['/admin/registrations/[id]', '/admin/payment/[id]'] },
     { name: 'Blog', icon: 'article', href: '/admin/blog', matchPaths: ['/admin/blog/add', '/admin/blog/edit/[id]'] },
     { name: 'Cerita Camp', icon: 'photo_camera', href: '/admin/camp-stories', matchPaths: ['/admin/camp-stories/add', '/admin/camp-stories/edit/[id]'] },
+    { name: 'Testimoni', icon: 'reviews', href: '/admin/testimonials', matchPaths: ['/admin/testimonials/add', '/admin/testimonials/edit/[id]'] },
 ];
 
 const managementNavItems = [

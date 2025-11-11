@@ -1,0 +1,51 @@
+
+'use server';
+
+import { getFirebaseAdmin } from '@/firebase/server-init';
+import { v4 as uuidv4 } from 'uuid';
+import { firebaseConfig } from '@/firebase/config';
+
+export async function uploadTestimonialImage(formData: FormData): Promise<{ success: boolean; url?: string; message?: string }> {
+  try {
+    const file = formData.get('file') as File;
+    if (!file) {
+      return { success: false, message: 'File tidak ditemukan.' };
+    }
+    
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      return { success: false, message: 'Jenis file tidak valid. Hanya JPEG, PNG, dan WebP yang diizinkan.' };
+    }
+
+    const maxFileSize = 5 * 1024 * 1024; // 5 MB
+    if (file.size > maxFileSize) {
+        return { success: false, message: 'Ukuran file terlalu besar. Maksimal 5 MB.' };
+    }
+
+    const { storage } = getFirebaseAdmin();
+    const bucket = storage.bucket(firebaseConfig.storageBucket);
+
+    const fileExtension = file.name.split('.').pop();
+    const fileName = `Testimonials/${uuidv4()}.${fileExtension}`;
+    
+    const buffer = Buffer.from(await file.arrayBuffer());
+
+    const fileUpload = bucket.file(fileName);
+
+    await fileUpload.save(buffer, {
+      metadata: {
+        contentType: file.type,
+      },
+    });
+    
+    await fileUpload.makePublic();
+
+    const publicUrl = `https://storage.googleapis.com/${bucket.name}/${fileName}`;
+
+    return { success: true, url: publicUrl };
+
+  } catch (error: any) {
+    console.error('Gagal mengunggah gambar testimoni:', error);
+    return { success: false, message: error.message || 'Terjadi kesalahan di server saat mengunggah file.' };
+  }
+}

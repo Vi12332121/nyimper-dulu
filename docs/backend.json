@@ -530,6 +530,22 @@
           }
         },
         "required": ["siteTitle", "metaDescription"]
+    },
+    "Testimonial": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "Testimonial",
+        "type": "object",
+        "description": "Represents a single testimonial from a user.",
+        "properties": {
+          "id": { "type": "string", "description": "Unique identifier for the testimonial." },
+          "quote": { "type": "string", "description": "The content of the testimonial." },
+          "author": { "type": "string", "description": "The name of the person giving the testimonial." },
+          "role": { "type": "string", "description": "The role or title of the author (e.g., 'Orang Tua Camper', 'Siswa Kelas 10')." },
+          "imageUrl": { "type": "string", "format": "uri", "description": "URL for the author's portrait image." },
+          "imageHint": { "type": "string", "description": "A hint for the AI to generate an image if no real image is provided." },
+          "createdAt": { "type": "string", "format": "date-time", "description": "The creation timestamp." }
+        },
+        "required": ["quote", "author", "role", "imageUrl"]
     }
   },
   "auth": {
@@ -695,6 +711,14 @@
             "entityName": "SEOSettings",
             "schema": { "$ref": "#/backend/entities/SEOSettings" },
             "description": "Stores SEO configuration."
+        }
+      },
+      {
+        "path": "/testimonials/{testimonialId}",
+        "definition": {
+            "entityName": "Testimonial",
+            "schema": { "$ref": "#/backend/entities/Testimonial" },
+            "description": "Stores user testimonials."
         }
       }
     ]
