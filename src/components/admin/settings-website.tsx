@@ -19,7 +19,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 
 const websiteSettingsSchema = z.object({
-  registrationFee: z.coerce.number().min(0, "Biaya pendaftaran tidak boleh negatif."),
   ctaTitle: z.string().optional(),
   ctaDescription: z.string().optional(),
   partnersTitle: z.string().optional(),
@@ -39,7 +38,6 @@ export default function WebsiteSettings() {
     const form = useForm<z.infer<typeof websiteSettingsSchema>>({
         resolver: zodResolver(websiteSettingsSchema),
         defaultValues: {
-            registrationFee: 0,
             ctaTitle: '',
             ctaDescription: '',
             partnersTitle: '',
@@ -111,25 +109,6 @@ export default function WebsiteSettings() {
                             </TabsList>
                             <TabsContent value="landing" className="mt-6">
                                 <div className="space-y-6">
-                                    <div className="space-y-4 p-4 border rounded-lg">
-                                        <h3 className="font-medium text-lg">Umum</h3>
-                                        <FormField
-                                            control={form.control}
-                                            name="registrationFee"
-                                            render={({ field }) => (
-                                                <FormItem>
-                                                    <FormLabel>Biaya Pendaftaran (Rp)</FormLabel>
-                                                    <FormControl>
-                                                        <div className="relative">
-                                                            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">Rp</span>
-                                                            <Input className="pl-8" type="number" {...field} />
-                                                        </div>
-                                                    </FormControl>
-                                                    <FormMessage />
-                                                </FormItem>
-                                            )}
-                                        />
-                                    </div>
                                     <div className="space-y-4 p-4 border rounded-lg">
                                         <h3 className="font-medium text-lg">Bagian Partner</h3>
                                         <FormField

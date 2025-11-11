@@ -430,10 +430,6 @@
         "type": "object",
         "description": "Stores settings for website content.",
         "properties": {
-          "registrationFee": {
-            "type": "number",
-            "description": "The base fee for event registration."
-          },
           "ctaTitle": {
             "type": "string",
             "description": "The title for the main Call-to-Action section."
