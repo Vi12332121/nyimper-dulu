@@ -172,7 +172,7 @@ service cloud.firestore {
         allow write: if isSuperAdmin();
 
         /**
-         * @description Allows public read access to partners. Only super admins can write.
+         * @description Allows public read access to partners. Any authenticated user can manage partners.
          * @path /settings/website/partners/{partnerId}
          */
         match /partners/{partnerId} {
