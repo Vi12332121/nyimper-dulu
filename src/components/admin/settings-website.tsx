@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect } from 'react';
@@ -16,6 +17,7 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '../ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import PartnerSettings from './settings-partners';
 
 
 const websiteSettingsSchema = z.object({
@@ -102,8 +104,9 @@ export default function WebsiteSettings() {
                  <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                         <Tabs defaultValue="landing" className="w-full">
-                            <TabsList>
+                            <TabsList className="grid w-full grid-cols-4">
                                 <TabsTrigger value="landing">Halaman Utama</TabsTrigger>
+                                <TabsTrigger value="partners">Mitra</TabsTrigger>
                                 <TabsTrigger value="about" disabled>Tentang Kami</TabsTrigger>
                                 <TabsTrigger value="contact" disabled>Kontak</TabsTrigger>
                             </TabsList>
@@ -156,6 +159,9 @@ export default function WebsiteSettings() {
                                     </div>
                                 </div>
                             </TabsContent>
+                             <TabsContent value="partners">
+                                <PartnerSettings />
+                             </TabsContent>
                              <TabsContent value="about">
                                 <p className="text-sm text-gray-500">Pengaturan untuk halaman "Tentang Kami" akan tersedia di sini.</p>
                              </TabsContent>

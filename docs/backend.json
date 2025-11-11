@@ -417,12 +417,7 @@
       "title": "Settings",
       "type": "object",
       "description": "General application settings, configurable via a CMS.",
-      "properties": {
-        "registrationFee": {
-          "type": "number",
-          "description": "The base fee for event registration."
-        }
-      }
+      "properties": {}
     },
     "WebsiteSettings": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -443,6 +438,18 @@
             "description": "The title for the partners section."
           }
         }
+    },
+    "Partner": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Partner",
+      "type": "object",
+      "description": "Represents a partner organization.",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the partner." },
+        "name": { "type": "string", "description": "The name of the partner." },
+        "logoUrl": { "type": "string", "format": "uri", "description": "URL for the partner's logo." }
+      },
+      "required": ["name", "logoUrl"]
     },
     "PaymentSettings": {
         "$schema": "http://json-schema.org/draft-07/schema#",
@@ -625,7 +632,16 @@
         "definition": {
             "entityName": "WebsiteSettings",
             "schema": { "$ref": "#/backend/entities/WebsiteSettings" },
-            "description": "Stores website content settings."
+            "description": "Stores website content settings.",
+            "subcollections": [
+              {
+                "path": "/partners/{partnerId}",
+                "definition": {
+                  "entityName": "Partner",
+                  "schema": { "$ref": "#/backend/entities/Partner" }
+                }
+              }
+            ]
         }
       },
       {
