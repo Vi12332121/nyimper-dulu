@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useEffect } from 'react';
@@ -104,9 +103,8 @@ export default function WebsiteSettings() {
                  <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                         <Tabs defaultValue="landing" className="w-full">
-                            <TabsList className="grid w-full grid-cols-4">
+                            <TabsList className="grid w-full grid-cols-3">
                                 <TabsTrigger value="landing">Halaman Utama</TabsTrigger>
-                                <TabsTrigger value="partners">Mitra</TabsTrigger>
                                 <TabsTrigger value="about" disabled>Tentang Kami</TabsTrigger>
                                 <TabsTrigger value="contact" disabled>Kontak</TabsTrigger>
                             </TabsList>
@@ -127,6 +125,9 @@ export default function WebsiteSettings() {
                                                 </FormItem>
                                             )}
                                         />
+                                        <div className="pt-4 border-t">
+                                            <PartnerSettings />
+                                        </div>
                                     </div>
                                     <div className="space-y-4 p-4 border rounded-lg">
                                         <h3 className="font-medium text-lg">Bagian Call to Action (CTA)</h3>
@@ -159,9 +160,6 @@ export default function WebsiteSettings() {
                                     </div>
                                 </div>
                             </TabsContent>
-                             <TabsContent value="partners">
-                                <PartnerSettings />
-                             </TabsContent>
                              <TabsContent value="about">
                                 <p className="text-sm text-gray-500">Pengaturan untuk halaman "Tentang Kami" akan tersedia di sini.</p>
                              </TabsContent>
