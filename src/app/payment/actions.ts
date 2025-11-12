@@ -93,11 +93,11 @@ export async function createXenditInvoice(registrationId: string): Promise<{ suc
         }
         
         // 2. Initialize Xendit Invoice service
-        const xenditClient = new Xendit({
+        const x = new Xendit({
             secretKey: process.env.XENDIT_SECRET_KEY,
         });
 
-        const { Invoice } = xenditClient;
+        const { Invoice } = x;
         const invoiceService = new Invoice({});
 
 
