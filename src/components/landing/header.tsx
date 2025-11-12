@@ -86,7 +86,6 @@ const Header = () => {
     const pathname = usePathname();
 
     const navLinks = [
-        { href: "/about", label: "Tentang Kami" },
         { href: "/blog", label: "Blog" },
         { href: "/faq", label: "FAQ" },
         { href: "/contact", label: "Kontak" },
@@ -95,6 +94,13 @@ const Header = () => {
     const dropdownLinks = [
         { href: "/events", label: "Program Camp" },
         { href: "/camp-stories", label: "Cerita Camp" },
+    ];
+
+    const mobileLinks = [
+        { href: "/", label: "Beranda" },
+        { href: "/about", label: "Tentang Kami" },
+        ...dropdownLinks,
+        ...navLinks,
     ];
 
     return (
@@ -113,6 +119,15 @@ const Header = () => {
                                 pathname === "/" && "active-nav-link text-primary dark:text-accent-1 font-bold"
                             )}>
                             Beranda
+                        </Link>
+                        <Link 
+                            href="/about"
+                            className={cn(
+                                "relative font-body text-sm font-medium text-neutral dark:text-gray-300 transition-colors hover:text-primary dark:hover:text-white",
+                                "nav-link-underline",
+                                pathname === "/about" && "active-nav-link text-primary dark:text-accent-1 font-bold"
+                            )}>
+                            Tentang Kami
                         </Link>
                         <DropdownMenu>
                             <DropdownMenuTrigger className={cn("flex items-center gap-1 relative font-body text-sm font-medium text-neutral dark:text-gray-300 transition-colors hover:text-primary dark:hover:text-white",
@@ -186,7 +201,7 @@ const Header = () => {
                                         </Link>
                                     </div>
                                     <nav className="flex flex-col gap-4 p-4">
-                                        {[{ href: "/", label: "Beranda"}, ...dropdownLinks, ...navLinks].map(link => (
+                                        {mobileLinks.map(link => (
                                             <SheetClose asChild key={link.href}>
                                                 <Link
                                                     href={link.href}
