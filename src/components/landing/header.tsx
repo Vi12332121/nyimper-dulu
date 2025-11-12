@@ -10,8 +10,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -19,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useRouter, usePathname } from "next/navigation";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { ChevronDown } from "lucide-react";
 
 const UserProfile = () => {
     const { user } = useUser();
@@ -86,12 +85,15 @@ const Header = () => {
 
     const navLinks = [
         { href: "/", label: "Beranda"},
-        { href: "/events", label: "Program Camp" },
-        { href: "/about", label: "Tentang Kami" },
-        { href: "/camp-stories", label: "Cerita Camp" },
         { href: "/blog", label: "Blog" },
         { href: "/faq", label: "FAQ" },
         { href: "/contact", label: "Kontak" },
+    ];
+    
+    const dropdownLinks = [
+        { href: "/events", label: "Program Camp" },
+        { href: "/about", label: "Tentang Kami" },
+        { href: "/camp-stories", label: "Cerita Camp" },
     ];
 
     return (
@@ -117,6 +119,22 @@ const Header = () => {
                                 </Link>
                             )
                         })}
+                        <DropdownMenu>
+                            <DropdownMenuTrigger className={cn("flex items-center gap-1 relative font-body text-sm font-medium text-neutral dark:text-gray-300 transition-colors hover:text-primary dark:hover:text-white",
+                             "nav-link-underline",
+                             dropdownLinks.some(link => pathname.startsWith(link.href)) && "active-nav-link text-primary dark:text-accent-1 font-bold"
+                             )}>
+                                Jelajahi
+                                <ChevronDown className="h-4 w-4" />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                                {dropdownLinks.map((link) => (
+                                    <DropdownMenuItem key={link.href} asChild>
+                                        <Link href={link.href}>{link.label}</Link>
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                     </nav>
                     <div className="hidden md:flex items-center gap-4">
                         {isUserLoading ? (
@@ -158,7 +176,7 @@ const Header = () => {
                                         </Link>
                                     </div>
                                     <nav className="flex flex-col gap-4 p-4">
-                                        {navLinks.map(link => (
+                                        {[...navLinks, ...dropdownLinks].map(link => (
                                             <SheetClose asChild key={link.href}>
                                                 <Link
                                                     href={link.href}
