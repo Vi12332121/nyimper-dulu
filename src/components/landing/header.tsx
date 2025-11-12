@@ -86,6 +86,7 @@ const Header = () => {
     const pathname = usePathname();
 
     const navLinks = [
+        { href: "/about", label: "Tentang Kami" },
         { href: "/blog", label: "Blog" },
         { href: "/faq", label: "FAQ" },
         { href: "/contact", label: "Kontak" },
@@ -93,7 +94,6 @@ const Header = () => {
     
     const dropdownLinks = [
         { href: "/events", label: "Program Camp" },
-        { href: "/about", label: "Tentang Kami" },
         { href: "/camp-stories", label: "Cerita Camp" },
     ];
 
