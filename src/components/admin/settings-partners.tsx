@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useRef, useState } from 'react';
@@ -27,6 +28,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { cn } from '@/lib/utils';
 
 const partnerSchema = z.object({
   name: z.string().min(1, "Nama mitra wajib diisi."),
@@ -205,7 +207,7 @@ export default function PartnerSettings() {
                             </FormItem>
                         </div>
                         <div className="flex justify-end">
-                            <Button type="button" onClick={form.handleSubmit(onSubmit)} disabled={isUploading}>
+                            <Button type="button" onClick={form.handleSubmit(onSubmit)} disabled={isUploading} className={cn(isUploading && 'text-white')}>
                                 {isUploading ? 'Menambahkan...' : 'Tambah Mitra'}
                             </Button>
                         </div>
