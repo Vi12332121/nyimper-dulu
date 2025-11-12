@@ -5,7 +5,10 @@ import { getFirebaseAdmin } from '@/firebase/server-init';
 import { v4 as uuidv4 } from 'uuid';
 import { firebaseConfig } from '@/firebase/config';
 import { revalidatePath } from 'next/cache';
-import Xendit from 'xendit-node';
+
+// Using require for better compatibility in Next.js server environment
+const Xendit = require('xendit-node');
+
 
 export async function uploadPaymentProof(formData: FormData): Promise<{ success: boolean; url?: string; message?: string }> {
   try {
@@ -89,10 +92,14 @@ export async function createXenditInvoice(registrationId: string): Promise<{ suc
             return { success: false, message: 'Data pendaftaran tidak valid.' };
         }
         
-        // 2. Initialize Xendit
+        // 2. Initialize Xendit Invoice service
         const xenditClient = new Xendit({
             secretKey: process.env.XENDIT_SECRET_KEY,
         });
+
+        const { Invoice } = xenditClient;
+        const invoiceService = new Invoice({});
+
 
         // 3. Create invoice payload
         const invoicePayload = {
@@ -118,11 +125,10 @@ export async function createXenditInvoice(registrationId: string): Promise<{ suc
             ],
             successRedirectUrl: `${process.env.NEXT_PUBLIC_BASE_URL}/payment/${registrationId}?status=success`,
             failureRedirectUrl: `${process.env.NEXT_PUBLIC_BASE_URL}/payment/${registrationId}?status=failed`,
-            // Add other necessary parameters
         };
 
         // 4. Create invoice in Xendit
-        const invoice = await xenditClient.Invoice.create({ data: invoicePayload });
+        const invoice = await invoiceService.createInvoice({ data: invoicePayload });
 
         // 5. Update Firestore document with invoice ID
         await registrationRef.update({
