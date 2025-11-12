@@ -86,7 +86,6 @@ const Header = () => {
     const pathname = usePathname();
 
     const navLinks = [
-        { href: "/", label: "Beranda"},
         { href: "/blog", label: "Blog" },
         { href: "/faq", label: "FAQ" },
         { href: "/contact", label: "Kontak" },
@@ -106,21 +105,15 @@ const Header = () => {
                         <Logo />
                     </Link>
                     <nav className="hidden md:flex items-center gap-8">
-                        {navLinks.map(link => {
-                            const isActive = pathname === link.href;
-                            return (
-                                <Link 
-                                    key={link.href} 
-                                    className={cn(
-                                        "relative font-body text-sm font-medium text-neutral dark:text-gray-300 transition-colors hover:text-primary dark:hover:text-white",
-                                        "nav-link-underline",
-                                        isActive && "active-nav-link text-primary dark:text-accent-1 font-bold"
-                                    )}
-                                    href={link.href}>
-                                    {link.label}
-                                </Link>
-                            )
-                        })}
+                        <Link 
+                            href="/"
+                            className={cn(
+                                "relative font-body text-sm font-medium text-neutral dark:text-gray-300 transition-colors hover:text-primary dark:hover:text-white",
+                                "nav-link-underline",
+                                pathname === "/" && "active-nav-link text-primary dark:text-accent-1 font-bold"
+                            )}>
+                            Beranda
+                        </Link>
                         <DropdownMenu>
                             <DropdownMenuTrigger className={cn("flex items-center gap-1 relative font-body text-sm font-medium text-neutral dark:text-gray-300 transition-colors hover:text-primary dark:hover:text-white",
                              "nav-link-underline",
@@ -137,6 +130,21 @@ const Header = () => {
                                 ))}
                             </DropdownMenuContent>
                         </DropdownMenu>
+                        {navLinks.map(link => {
+                            const isActive = pathname === link.href;
+                            return (
+                                <Link 
+                                    key={link.href} 
+                                    className={cn(
+                                        "relative font-body text-sm font-medium text-neutral dark:text-gray-300 transition-colors hover:text-primary dark:hover:text-white",
+                                        "nav-link-underline",
+                                        isActive && "active-nav-link text-primary dark:text-accent-1 font-bold"
+                                    )}
+                                    href={link.href}>
+                                    {link.label}
+                                </Link>
+                            )
+                        })}
                     </nav>
                     <div className="hidden md:flex items-center gap-4">
                         {isUserLoading ? (
@@ -178,7 +186,7 @@ const Header = () => {
                                         </Link>
                                     </div>
                                     <nav className="flex flex-col gap-4 p-4">
-                                        {[...navLinks, ...dropdownLinks].map(link => (
+                                        {[{ href: "/", label: "Beranda"}, ...dropdownLinks, ...navLinks].map(link => (
                                             <SheetClose asChild key={link.href}>
                                                 <Link
                                                     href={link.href}
