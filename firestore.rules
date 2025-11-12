@@ -164,12 +164,12 @@ service cloud.firestore {
     }
 
     /**
-     * @description Allows read access to all users for general settings. Only super admins can write.
+     * @description Allows read access to all users for general settings. Any signed in user can write.
      * @path /settings/{settingId}
      */
     match /settings/{settingId} {
         allow read: if true;
-        allow write: if isSuperAdmin();
+        allow write: if isSignedIn();
 
         /**
          * @description Allows public read access to partners. Any authenticated user can manage partners.
