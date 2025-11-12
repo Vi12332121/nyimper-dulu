@@ -85,21 +85,25 @@ const Header = () => {
     const { user, isUserLoading } = useUser();
     const pathname = usePathname();
 
-    const navLinks = [
-        { href: "/blog", label: "Blog" },
-        { href: "/faq", label: "FAQ" },
-        { href: "/contact", label: "Kontak" },
-    ];
-    
-    const dropdownLinks = [
+    const mainProgramLinks = [
         { href: "/events", label: "Program Camp" },
         { href: "/camp-stories", label: "Cerita Camp" },
     ];
+    
+    const otherLinks = [
+        { href: "/blog", label: "Blog" },
+        { href: "/faq", label: "FAQ" },
+    ];
 
+    const navLinks = [
+        { href: "/contact", label: "Kontak" },
+    ];
+    
     const mobileLinks = [
         { href: "/", label: "Beranda" },
         { href: "/about", label: "Tentang Kami" },
-        ...dropdownLinks,
+        ...mainProgramLinks,
+        ...otherLinks,
         ...navLinks,
     ];
 
@@ -132,13 +136,29 @@ const Header = () => {
                         <DropdownMenu>
                             <DropdownMenuTrigger className={cn("flex items-center gap-1 relative font-body text-sm font-medium text-neutral dark:text-gray-300 transition-colors hover:text-primary dark:hover:text-white",
                              "nav-link-underline",
-                             dropdownLinks.some(link => pathname.startsWith(link.href)) && "active-nav-link text-primary dark:text-accent-1 font-bold"
+                             mainProgramLinks.some(link => pathname.startsWith(link.href)) && "active-nav-link text-primary dark:text-accent-1 font-bold"
                              )}>
                                 Program Kami
                                 <ChevronDown className="h-4 w-4" />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent>
-                                {dropdownLinks.map((link) => (
+                                {mainProgramLinks.map((link) => (
+                                    <DropdownMenuItem key={link.href} asChild>
+                                        <Link href={link.href}>{link.label}</Link>
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                         <DropdownMenu>
+                            <DropdownMenuTrigger className={cn("flex items-center gap-1 relative font-body text-sm font-medium text-neutral dark:text-gray-300 transition-colors hover:text-primary dark:hover:text-white",
+                             "nav-link-underline",
+                             otherLinks.some(link => pathname.startsWith(link.href)) && "active-nav-link text-primary dark:text-accent-1 font-bold"
+                             )}>
+                                Lainnya
+                                <ChevronDown className="h-4 w-4" />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                                {otherLinks.map((link) => (
                                     <DropdownMenuItem key={link.href} asChild>
                                         <Link href={link.href}>{link.label}</Link>
                                     </DropdownMenuItem>
