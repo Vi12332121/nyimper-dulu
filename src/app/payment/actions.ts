@@ -68,32 +68,22 @@ export async function uploadPaymentProof(formData: FormData): Promise<{ success:
   }
 }
 
-export async function createXenditInvoice(registrationId: string): Promise<{ success: boolean; invoiceUrl?: string; message?: string }> {
+export async function createXenditInvoice(registrationId: string, registrationData: any): Promise<{ success: boolean; invoiceUrl?: string; message?: string }> {
     const secretKey = process.env.XENDIT_SECRET_KEY;
     if (!secretKey) {
         return { success: false, message: 'Kunci API Xendit tidak dikonfigurasi di server.' };
     }
 
+    if (!registrationData) {
+        return { success: false, message: 'Data pendaftaran tidak valid.' };
+    }
+
     const { firestore } = getFirebaseAdmin();
 
     try {
-        // 1. Fetch registration data
-        const registrationRef = firestore.collection('registrations').doc(registrationId);
-        const registrationDoc = await registrationRef.get();
-
-        if (!registrationDoc.exists) {
-            return { success: false, message: 'Data pendaftaran tidak ditemukan.' };
-        }
-        const registrationData = registrationDoc.data();
-        if (!registrationData) {
-            return { success: false, message: 'Data pendaftaran tidak valid.' };
-        }
-        
-        // 2. Prepare for API call
         const xenditUrl = 'https://api.xendit.co/v2/invoices';
         const basicAuth = Buffer.from(`${secretKey}:`).toString('base64');
         
-        // 3. Create invoice payload
         const invoicePayload = {
             external_id: registrationId,
             amount: registrationData.totalAmount,
@@ -119,7 +109,6 @@ export async function createXenditInvoice(registrationId: string): Promise<{ suc
             failure_redirect_url: `${process.env.NEXT_PUBLIC_BASE_URL}/payment/${registrationId}?status=failed`,
         };
 
-        // 4. Create invoice in Xendit using fetch
         const response = await fetch(xenditUrl, {
             method: 'POST',
             headers: {
@@ -135,13 +124,12 @@ export async function createXenditInvoice(registrationId: string): Promise<{ suc
             throw new Error(`Xendit API error: ${invoice.message || response.statusText}`);
         }
 
-        // 5. Update Firestore document with invoice ID
+        const registrationRef = firestore.collection('registrations').doc(registrationId);
         await registrationRef.update({
             xenditInvoiceId: invoice.id,
             xenditInvoiceUrl: invoice.invoice_url,
         });
 
-        // 6. Return invoice URL
         return { success: true, invoiceUrl: invoice.invoice_url };
 
     } catch (error: any) {

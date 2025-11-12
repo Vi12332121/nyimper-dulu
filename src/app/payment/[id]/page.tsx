@@ -6,7 +6,7 @@ import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -115,16 +115,42 @@ const PaymentPageContent = () => {
     const id = params.id as string;
     const firestore = useFirestore();
     const { toast } = useToast();
+    const { user } = useUser();
     const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'xendit' | 'bank-transfer'>('xendit');
     const [isProcessingXendit, setIsProcessingXendit] = useState(false);
+    const [localRegistration, setLocalRegistration] = useState<any>(null);
 
 
     const registrationRef = useMemoFirebase(() => {
-        if (!firestore || !id) return null;
+        // For logged-in users, fetch from Firestore. Guests will use session storage.
+        if (!firestore || !id || !user) return null;
         return doc(firestore, 'registrations', id);
-    }, [firestore, id]);
+    }, [firestore, id, user]);
 
-    const { data: registration, isLoading: isRegistrationLoading } = useDoc(registrationRef);
+    const { data: registrationFromDB, isLoading: isRegistrationLoading } = useDoc(registrationRef);
+
+    useEffect(() => {
+        // For guest users, try to load data from session storage.
+        if (!user) {
+            const savedData = sessionStorage.getItem('tempRegistration');
+            if (savedData) {
+                try {
+                    const parsedData = JSON.parse(savedData);
+                    // Check if the ID from storage matches the URL ID
+                    if (parsedData.id === id) {
+                        setLocalRegistration(parsedData);
+                    }
+                } catch (e) {
+                    console.error("Gagal mem-parsing data registrasi dari session storage", e);
+                }
+            }
+        }
+    }, [user, id]);
+    
+    // Determine which registration data to use
+    const registration = user ? registrationFromDB : localRegistration;
+    const isLoading = user ? isRegistrationLoading : !localRegistration && !registrationFromDB;
+
 
     const eventRef = useMemoFirebase(() => {
         if (!firestore || !registration?.eventId) return null;
@@ -136,7 +162,7 @@ const PaymentPageContent = () => {
     const paymentSettingsRef = useMemoFirebase(() => firestore ? doc(firestore, 'settings', 'payment') : null, [firestore]);
     const { data: paymentSettings, isLoading: isPaymentSettingsLoading } = useDoc(paymentSettingsRef);
     
-    const isLoading = isRegistrationLoading || isEventLoading || isPaymentSettingsLoading;
+    const isPageLoading = isLoading || isEventLoading || isPaymentSettingsLoading;
 
     useEffect(() => {
         if (registration) {
@@ -154,7 +180,7 @@ const PaymentPageContent = () => {
         });
 
         try {
-            const result = await createXenditInvoice(id);
+            const result = await createXenditInvoice(id, registration);
             if (result.success && result.invoiceUrl) {
                 // Redirect user to Xendit's invoice URL
                 window.location.href = result.invoiceUrl;
@@ -172,7 +198,7 @@ const PaymentPageContent = () => {
         }
     }
 
-    if (isLoading) {
+    if (isPageLoading) {
         return (
             <div className="max-w-4xl mx-auto py-16">
                 <Skeleton className="h-10 w-1/3 mb-4" />
@@ -201,7 +227,14 @@ const PaymentPageContent = () => {
         )
     }
     
-    const formattedDate = registration.createdAt?.toDate().toLocaleDateString('id-ID', {
+    const getTimestamp = (ts: any) => {
+        if (!ts) return new Date();
+        if (ts.toDate) return ts.toDate(); // Firebase Timestamp (from DB)
+        if (ts.seconds) return new Date(ts.seconds * 1000); // Serialized timestamp (from session storage)
+        return new Date(ts); // Fallback for ISO string
+    }
+
+    const formattedDate = getTimestamp(registration.createdAt).toLocaleDateString('id-ID', {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
@@ -219,7 +252,7 @@ const PaymentPageContent = () => {
         } else {
             return `${startDate.getDate()} ${startMonth} - ${endDate.getDate()} ${endMonth} ${endDate.getFullYear()}`;
         }
-  }
+    }
 
 
     return (
@@ -387,15 +420,15 @@ const PaymentPageContent = () => {
 
 
 export default function PaymentPage() {
-    return (
-        <div className="flex flex-col min-h-screen">
-            <Header />
-            <main className="flex-1 py-16 md:py-24 pt-36 md:pt-44">
+  return (
+    <div className="flex flex-col min-h-screen">
+      <Header />
+      <main className="flex-1 py-16 md:py-24 pt-36 md:pt-44">
                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <PaymentPageContent />
                 </div>
             </main>
-            <Footer />
-        </div>
-    )
+      <Footer />
+    </div>
+  )
 }

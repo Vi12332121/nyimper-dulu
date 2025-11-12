@@ -382,6 +382,8 @@ const RegistrationContent = () => {
     document.title = 'Daftar Camp - FutureSkillsCamp';
     if (user) {
         form.setValue('userId', user.uid);
+    } else {
+        form.setValue('userId', null);
     }
      if(eventData) {
         form.setValue('eventId', eventData.id);
@@ -424,6 +426,17 @@ const RegistrationContent = () => {
             title: "Sukses!",
             description: "Pendaftaran Anda telah kami terima. Silakan lanjutkan ke pembayaran."
         });
+
+        // For guest users, save registration data to session storage before redirecting
+        if (!user) {
+            const tempRegistrationData = {
+                ...dbData,
+                id: docRef.id,
+                createdAt: { seconds: Math.floor(Date.now() / 1000) } // Approximate timestamp
+            };
+            sessionStorage.setItem('tempRegistration', JSON.stringify(tempRegistrationData));
+        }
+
         form.reset();
         router.push(`/payment/${docRef.id}`); // Redirect to payment page
     } catch (serverError) {
