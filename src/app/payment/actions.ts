@@ -94,8 +94,6 @@ export async function createXenditInvoice(registrationId: string): Promise<{ suc
             secretKey: process.env.XENDIT_SECRET_KEY,
         });
 
-        const { Invoice } = xenditClient;
-
         // 3. Create invoice payload
         const invoicePayload = {
             externalId: registrationId,
@@ -124,7 +122,7 @@ export async function createXenditInvoice(registrationId: string): Promise<{ suc
         };
 
         // 4. Create invoice in Xendit
-        const invoice = await Invoice.create({ data: invoicePayload });
+        const invoice = await xenditClient.Invoice.create({ data: invoicePayload });
 
         // 5. Update Firestore document with invoice ID
         await registrationRef.update({
