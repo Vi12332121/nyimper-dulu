@@ -499,6 +499,7 @@
         "type": "object",
         "description": "Stores settings for payment methods.",
         "properties": {
+          "bankTransferEnabled": { "type": "boolean" },
           "bankName": {
             "type": "string",
             "description": "The name of the bank for transfers."
@@ -515,7 +516,8 @@
             "type": "string",
             "format": "uri",
             "description": "URL for the QRIS payment image."
-          }
+          },
+          "xenditEnabled": { "type": "boolean" }
         },
         "required": ["bankName", "accountNumber", "accountHolder"]
     },
