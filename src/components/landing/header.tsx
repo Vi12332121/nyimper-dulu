@@ -119,7 +119,7 @@ const Header = () => {
                              "nav-link-underline",
                              dropdownLinks.some(link => pathname.startsWith(link.href)) && "active-nav-link text-primary dark:text-accent-1 font-bold"
                              )}>
-                                Jelajahi
+                                Program Kami
                                 <ChevronDown className="h-4 w-4" />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent>
