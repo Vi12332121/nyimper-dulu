@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -22,7 +23,6 @@ import Logo from '../logo';
 const navItems = [
     { name: 'Dasbor Saya', icon: 'dashboard', href: '/dashboard' },
     { name: 'Program Terdaftar', icon: 'event_available', href: '/dashboard/my-programs' },
-    { name: 'Pengaturan Akun', icon: 'manage_accounts', href: '/dashboard/settings' },
 ];
 
 const UserProfile = () => {
@@ -90,6 +90,10 @@ const UserProfile = () => {
                         </p>
                     </div>
                 </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                    <Link href="/dashboard/settings">Pengaturan Akun</Link>
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout}>
                     Keluar
