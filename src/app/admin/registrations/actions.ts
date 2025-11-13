@@ -45,9 +45,9 @@ export async function createAndVerifyUserAccount(
     }
     
     // 2. User does not exist, create a new user account
-    const nameParts = displayName.split(' ');
+    const nameParts = (displayName || '').split(' ');
     const firstName = nameParts[0] || '';
-    const lastName = nameParts.slice(1).join(' ');
+    const lastName = nameParts.slice(1).join(' ') || '';
     
     userRecord = await auth.createUser({
       email,
