@@ -158,7 +158,7 @@ service cloud.firestore {
       allow create: if true;
       allow get: if isSignedIn();
       allow list: if isSignedIn();
-      allow update: if isCampAdmin() || isSuperAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow update: if isSignedIn();
       allow delete: if isCampAdmin() || isSuperAdmin();
     }
 
