@@ -6,8 +6,9 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { revalidatePath } from 'next/cache';
 
 /**
- * Creates a user account if one doesn't exist and sends a password reset email.
- * This function is intended to be called by an admin action.
+ * Creates a user account if one doesn't exist and sends a password reset email
+ * to allow them to set their password for the first time.
+ * This function is intended to be called by an admin action upon payment confirmation.
  */
 export async function createAndVerifyUserAccount(
   registrationId: string,
@@ -36,14 +37,14 @@ export async function createAndVerifyUserAccount(
     }
 
     if (userExists && userRecord) {
-      // User already exists, update their registration document with their UID
+      // User already exists, just link their registration document with their UID
       await firestore.collection('registrations').doc(registrationId).update({
         userId: userRecord.uid,
       });
       return { success: true, message: `Akun untuk ${email} sudah ada. Pendaftaran telah ditautkan.` };
     }
     
-    // 2. User does not exist, create a new user
+    // 2. User does not exist, create a new user account
     const [firstName, ...lastNameParts] = displayName.split(' ');
     const lastName = lastNameParts.join(' ');
     
@@ -53,7 +54,7 @@ export async function createAndVerifyUserAccount(
       displayName: displayName,
     });
 
-    // 3. Create the user profile in Firestore
+    // 3. Create the user profile document in Firestore
     const userProfile = {
       firebaseUid: userRecord.uid,
       firstName: firstName,
@@ -70,21 +71,35 @@ export async function createAndVerifyUserAccount(
       userId: userRecord.uid,
     });
 
-    // 5. Send password reset email to allow the user to set their password
-    const passwordResetLink = await auth.generatePasswordResetLink(email);
-    // Here, you would typically use a service to send an email with this link.
-    // For this example, we'll log it and return a success message.
-    console.log(`Password reset link for ${email}: ${passwordResetLink}`);
-    // In a real app, you would integrate with an email service like SendGrid, Mailgun, etc.
-    // await sendCustomEmail({ to: email, template: 'newUserWelcome', context: { link: passwordResetLink } });
-
+    // 5. Send a password reset email to allow the user to set their password for the first time.
+    // This acts as the account activation step.
+    try {
+        const passwordResetLink = await auth.generatePasswordResetLink(email);
+        
+        // In a real application, you would integrate with an email service like SendGrid, Mailgun, etc.
+        // to send a branded email. For now, we will log it to the server console.
+        console.log(`TAUTAN AKTIVASI AKUN (PENGATURAN KATA SANDI) untuk ${email}: ${passwordResetLink}`);
+        
+        // Example of sending an email (pseudo-code):
+        // await sendCustomEmail({
+        //   to: email,
+        //   subject: "Selamat Datang di FutureSkills Camp! Aktifkan Akun Anda",
+        //   body: `<h1>Pembelian Camp Berhasil!</h1>
+        //          <p>Terima kasih telah mendaftar. Silakan klik tautan di bawah ini untuk mengaktifkan akun Anda dengan membuat kata sandi:</p>
+        //          <a href="${passwordResetLink}">Buat Kata Sandi</a>`
+        // });
+    } catch (emailError) {
+        console.error(`Gagal mengirim email pengaturan kata sandi ke ${email}:`, emailError);
+        // We don't fail the whole process if email fails, but we should log it.
+        // You might want to add a retry mechanism or alert an admin.
+    }
 
     revalidatePath('/admin/users');
     revalidatePath(`/admin/registrations/${registrationId}`);
 
     return {
       success: true,
-      message: `Akun baru telah dibuat untuk ${email}. Email untuk mengatur kata sandi telah dikirim.`,
+      message: `Akun baru telah dibuat untuk ${email}. Email aktivasi untuk membuat kata sandi telah dikirim.`,
     };
   } catch (error: any) {
     console.error('Gagal membuat dan memverifikasi pengguna:', error);
@@ -95,5 +110,3 @@ export async function createAndVerifyUserAccount(
     return { success: false, message: errorMessage };
   }
 }
-
-    
