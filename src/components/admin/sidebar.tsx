@@ -153,15 +153,15 @@ export default function AdminSidebar({ isMobile = false }: { isMobile?: boolean 
     const sidebarContent = (
         <div className="w-full flex-col bg-primary text-white font-display h-full flex p-4">
             <div className="flex flex-col gap-8 min-h-0 flex-1 overflow-y-auto no-scrollbar">
-                 <Link href="/" className="flex items-center gap-3 px-3 py-2">
+                 <Link href="/" className="flex items-center gap-3 p-2 rounded-md bg-white">
                     <Image
-                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMMcfSyVvZdL_jIzAw7sUZ646To7YtYmuQgmSoB66x9vTKzlK3aB6xZH6zbejsbs530zb3HpoeZLR1LDy31tc9SZlpdu_-M2l5gdrq7xMF7psBpu1iwkxEgZWCcMaRfGDW-Jfxc1T9iWEFKEGaGi2__EwCDqIo9MOG7rOe7rVxrmVvBqEgZbGKWkwIEpj6lCE5lcfCZhDL7SqKaM5rdT3ds7xcdVTOYzj1G4Kn59PY_C0-RE8ILRTV3zdgKekw6MJSy7smyAdJCj-q"
+                        src="https://firebasestorage.googleapis.com/v0/b/studio-2259320506-a012a.firebasestorage.app/o/public%2Fpublic_logo.png?alt=media&token=bb47aaa6-b7bf-4674-9ce9-7abaff0c0b92"
                         alt="Logo Future Skills Camp"
                         width={40}
                         height={40}
                         className="rounded-full"
                     />
-                    <h1 className="text-white text-lg font-bold leading-normal">FSC Admin</h1>
+                    <h1 className="text-primary text-lg font-bold leading-normal">FSC Admin</h1>
                 </Link>
                 
                 <div className="flex flex-col gap-2">
