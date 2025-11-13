@@ -87,7 +87,8 @@
               "super-admin",
               "camp-admin",
               "content-admin",
-              "purchasing-admin"
+              "purchasing-admin",
+              "PenggunaCamp"
             ]
           }
         },

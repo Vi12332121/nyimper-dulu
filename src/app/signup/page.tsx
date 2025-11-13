@@ -56,17 +56,17 @@ export default function SignUpPage() {
           lastName: lastName,
           userType: 'customer',
           createdAt: serverTimestamp(),
-          roles: [],
+          roles: ['PenggunaCamp'],
         };
         await setDoc(userRef, profileData);
       }
 
       toast({
         title: "Pendaftaran Berhasil!",
-        description: "Silakan periksa email Anda untuk memverifikasi akun Anda sebelum masuk.",
+        description: "Silakan periksa email Anda untuk memverifikasi akun Anda.",
       });
 
-      router.push('/login');
+      router.push('/dashboard');
 
     } catch (err: unknown) {
         const error = err as AuthError;
