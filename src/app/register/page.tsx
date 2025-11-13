@@ -9,8 +9,8 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
-import { addDoc, collection, doc, serverTimestamp } from 'firebase/firestore';
+import { useDoc, useFirestore, useMemoFirebase, useUser, useAuth } from '@/firebase';
+import { addDoc, collection, doc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
@@ -21,15 +21,8 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
+import { createUserWithEmailAndPassword, AuthError } from 'firebase/auth';
 
-// This is a client component, we can't export metadata directly.
-// We'll set the title dynamically using useEffect.
-/*
-export const metadata: Metadata = {
-  title: 'Daftar Camp - FutureSkillsCamp',
-  description: 'Daftarkan anak Anda di salah satu camp inovatif kami. Amankan tempat mereka hari ini!',
-};
-*/
 
 const registrationSchema = z.object({
   eventId: z.string().min(1, "Acara harus dipilih."),
@@ -43,10 +36,15 @@ const registrationSchema = z.object({
   parentName: z.string().min(3, "Nama orang tua wajib diisi"),
   parentEmail: z.string().email("Email orang tua tidak valid"),
   parentPhone: z.string().min(10, "Nomor telepon tidak valid"),
+  password: z.string().min(6, "Kata sandi minimal 6 karakter."),
+  confirmPassword: z.string().min(6, "Konfirmasi kata sandi minimal 6 karakter."),
   expectations: z.string().optional(),
   terms: z.boolean().refine(val => val === true, {
     message: 'Anda harus menyetujui Syarat & Ketentuan.',
   }),
+}).refine((data) => data.password === data.confirmPassword, {
+    message: "Kata sandi tidak cocok.",
+    path: ["confirmPassword"],
 });
 
 type RegistrationFormValues = z.infer<typeof registrationSchema>;
@@ -97,6 +95,8 @@ const ProgressStep = ({
 };
 
 const StudentInfoForm = ({ form }: { form: any }) => {
+  const { user } = useUser();
+  
   return (
     <div className="p-8 bg-white dark:bg-primary/5 rounded-xl shadow-sm">
       <h2 className="font-display text-2xl font-bold text-primary dark:text-white mb-6">
@@ -194,6 +194,40 @@ const StudentInfoForm = ({ form }: { form: any }) => {
                 </FormItem>
             )}
         />
+        {!user && (
+          <>
+            <div className="md:col-span-2 border-t pt-6 mt-2">
+                <h3 className="font-display text-xl font-bold text-primary dark:text-white mb-1">Buat Akun Login</h3>
+                <p className="text-sm text-neutral dark:text-gray-400 mb-4">Buat akun untuk mengakses dasbor orang tua/wali.</p>
+            </div>
+            <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Kata Sandi</FormLabel>
+                        <FormControl>
+                            <Input type="password" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}
+            />
+             <FormField
+                control={form.control}
+                name="confirmPassword"
+                render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Konfirmasi Kata Sandi</FormLabel>
+                        <FormControl>
+                            <Input type="password" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )}
+            />
+          </>
+        )}
       </div>
     </div>
   );
@@ -348,7 +382,8 @@ const RegistrationContent = () => {
   const searchParams = useSearchParams();
   const eventId = searchParams.get('eventId');
   const firestore = useFirestore();
-  const { user } = useUser();
+  const auth = useAuth();
+  const { user, isUserLoading: isAuthLoading } = useUser();
   const router = useRouter();
 
   const form = useForm<RegistrationFormValues>({
@@ -361,6 +396,8 @@ const RegistrationContent = () => {
       parentName: '',
       parentEmail: '',
       parentPhone: '',
+      password: '',
+      confirmPassword: '',
       expectations: '',
       terms: false,
       userId: user?.uid || null,
@@ -373,7 +410,7 @@ const RegistrationContent = () => {
     return doc(firestore, 'events', eventId);
   }, [firestore, eventId]);
 
-  const { data: eventData, isLoading } = useDoc(eventRef);
+  const { data: eventData, isLoading: isEventDataLoading } = useDoc(eventRef);
   
   const settingsRef = useMemoFirebase(() => firestore ? doc(firestore, 'settings', 'general') : null, [firestore]);
   const { data: settingsData } = useDoc(settingsRef);
@@ -382,8 +419,6 @@ const RegistrationContent = () => {
     document.title = 'Daftar Camp - FutureSkillsCamp';
     if (user) {
         form.setValue('userId', user.uid);
-    } else {
-        form.setValue('userId', null);
     }
      if(eventData) {
         form.setValue('eventId', eventData.id);
@@ -394,13 +429,48 @@ const RegistrationContent = () => {
 
 
   const onSubmit = async (data: RegistrationFormValues) => {
-    if (!firestore) {
-      toast({
-        variant: "destructive",
-        title: "Gagal!",
-        description: "Koneksi database tidak tersedia."
-      });
+    if (!firestore || !auth) {
+      toast({ variant: "destructive", title: "Gagal!", description: "Layanan otentikasi/database tidak tersedia." });
       return;
+    }
+
+    let userId = user?.uid;
+
+    // Create a new user if not logged in
+    if (!user) {
+        try {
+            const userCredential = await createUserWithEmailAndPassword(auth, data.parentEmail, data.password);
+            userId = userCredential.user.uid;
+
+            // Create user profile in Firestore
+            const [firstName, ...lastNameParts] = data.parentName.split(' ');
+            const userProfile = {
+                firebaseUid: userId,
+                email: data.parentEmail,
+                firstName: firstName,
+                lastName: lastNameParts.join(' '),
+                userType: 'customer',
+                roles: ['PenggunaCamp'],
+                createdAt: serverTimestamp(),
+            };
+            await setDoc(doc(firestore, 'users', userId), userProfile);
+
+        } catch (err) {
+            const error = err as AuthError;
+            console.error("Gagal membuat akun:", error);
+            let errorMessage = "Terjadi kesalahan saat membuat akun.";
+            if (error.code === 'auth/email-already-in-use') {
+                errorMessage = "Alamat email ini sudah terdaftar. Silakan masuk atau gunakan email lain.";
+            }
+            form.setError("parentEmail", { type: "manual", message: errorMessage });
+            toast({ variant: "destructive", title: "Gagal Mendaftar", description: errorMessage });
+            return;
+        }
+    }
+
+    if (!userId) {
+        toast({ variant: "destructive", title: "Gagal!", description: "ID Pengguna tidak ditemukan setelah proses otentikasi." });
+        return;
     }
 
     const registrationsCollection = collection(firestore, 'registrations');
@@ -408,35 +478,28 @@ const RegistrationContent = () => {
     const totalAmount = data.eventPrice + registrationFee;
     
     const registrationData = {
-      ...data,
-      userId: user?.uid || null,
+      eventId: data.eventId,
+      eventName: data.eventName,
+      eventPrice: data.eventPrice,
+      userId: userId,
+      studentName: data.studentName,
+      studentDob: data.studentDob,
+      studentSchool: data.studentSchool,
+      studentGrade: data.studentGrade,
+      parentName: data.parentName,
+      parentEmail: data.parentEmail,
+      parentPhone: data.parentPhone,
+      expectations: data.expectations,
       registrationFee,
       totalAmount,
       status: 'pending-payment',
       paymentStatus: 'unpaid',
       createdAt: serverTimestamp(),
     };
-    
-    // Remove terms from data to be saved
-    const { terms, ...dbData } = registrationData;
 
     try {
-        const docRef = await addDoc(registrationsCollection, dbData);
-        toast({
-            title: "Sukses!",
-            description: "Pendaftaran Anda telah kami terima. Silakan lanjutkan ke pembayaran."
-        });
-
-        // For guest users, save registration data to session storage before redirecting
-        if (!user) {
-            const tempRegistrationData = {
-                ...dbData,
-                id: docRef.id,
-                createdAt: { seconds: Math.floor(Date.now() / 1000) } // Approximate timestamp
-            };
-            sessionStorage.setItem('tempRegistration', JSON.stringify(tempRegistrationData));
-        }
-
+        const docRef = await addDoc(registrationsCollection, registrationData);
+        toast({ title: "Sukses!", description: "Pendaftaran Anda telah kami terima. Silakan lanjutkan ke pembayaran." });
         form.reset();
         router.push(`/payment/${docRef.id}`); // Redirect to payment page
     } catch (serverError) {
@@ -444,14 +507,10 @@ const RegistrationContent = () => {
         const permissionError = new FirestorePermissionError({
             path: registrationsCollection.path,
             operation: 'create',
-            requestResourceData: dbData,
+            requestResourceData: registrationData,
           });
         errorEmitter.emit('permission-error', permissionError);
-        toast({
-            variant: "destructive",
-            title: "Gagal Membuat Pendaftaran",
-            description: permissionError.message,
-        })
+        toast({ variant: "destructive", title: "Gagal Membuat Pendaftaran", description: permissionError.message });
     }
   };
 
@@ -484,7 +543,7 @@ const RegistrationContent = () => {
                     </div>
                 </div>
                 <div className="lg:col-span-1">
-                    <OrderSummary eventData={eventData} isLoading={isLoading} form={form} />
+                    <OrderSummary eventData={eventData} isLoading={isEventDataLoading} form={form} />
                 </div>
                 </div>
             </form>

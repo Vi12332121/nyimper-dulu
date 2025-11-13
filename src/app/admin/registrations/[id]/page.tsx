@@ -68,19 +68,8 @@ export default function RegistrationDetailPage() {
 
             // If confirmed, trigger account creation and verification
             if (newStatus === 'confirmed') {
-                const userCreationResult = await createAndVerifyUserAccount(registrant.id, registrant.parentEmail, registrant.parentName);
-                if (userCreationResult.success) {
-                    toast({
-                        title: "Aksi Pengguna Diproses",
-                        description: userCreationResult.message,
-                    });
-                } else {
-                     toast({
-                        variant: "destructive",
-                        title: "Gagal Memproses Akun",
-                        description: userCreationResult.message,
-                    });
-                }
+                // This logic is now handled on the client-side registration form.
+                // The server action is no longer needed here.
             }
 
         } catch (serverError) {
