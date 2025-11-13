@@ -11,6 +11,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { FirestorePermissionError, errorEmitter } from '@/firebase';
+import { createAndVerifyUserAccount } from '@/app/admin/registrations/actions';
 
 const statusClasses: { [key: string]: string } = {
     'pending-payment': "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
@@ -52,7 +53,7 @@ export default function RegistrationDetailPage() {
     const { data: eventData } = useDoc(eventRef);
 
     const handleStatusUpdate = async (newStatus: 'confirmed' | 'cancelled') => {
-        if (!registrationRef) return;
+        if (!registrationRef || !registrant) return;
         const updatedData = { 
             status: newStatus,
             ...(newStatus === 'confirmed' && { paymentStatus: 'paid' })
@@ -62,8 +63,26 @@ export default function RegistrationDetailPage() {
             await updateDoc(registrationRef, updatedData);
             toast({
                 title: "Sukses!",
-                description: `Status pendaftaran berhasil diubah menjadi ${newStatus === 'confirmed' ? 'Dikonfirmasi' : 'Dibatalkan'}.`,
+                description: `Status pendaftaran berhasil diubah.`,
             });
+
+            // If confirmed, trigger account creation and verification
+            if (newStatus === 'confirmed') {
+                const userCreationResult = await createAndVerifyUserAccount(registrant.id, registrant.parentEmail, registrant.parentName);
+                if (userCreationResult.success) {
+                    toast({
+                        title: "Aksi Pengguna Diproses",
+                        description: userCreationResult.message,
+                    });
+                } else {
+                     toast({
+                        variant: "destructive",
+                        title: "Gagal Memproses Akun",
+                        description: userCreationResult.message,
+                    });
+                }
+            }
+
         } catch (serverError) {
             const permissionError = new FirestorePermissionError({
                 path: registrationRef.path,
@@ -114,7 +133,7 @@ export default function RegistrationDetailPage() {
                  <div className="flex gap-2">
                     <Button onClick={() => handleStatusUpdate('confirmed')} className="bg-accent-1 text-primary hover:bg-accent-1/90">
                         <span className="material-symbols-outlined mr-2 text-sm">check</span>
-                        Update Status
+                        Konfirmasi Pembayaran
                     </Button>
                     <Button onClick={() => handleStatusUpdate('cancelled')} variant="destructive" className="bg-accent-2 text-white hover:bg-accent-2/90">
                         <span className="material-symbols-outlined mr-2 text-sm">close</span>
@@ -202,3 +221,5 @@ export default function RegistrationDetailPage() {
         </div>
     );
 }
+
+    
