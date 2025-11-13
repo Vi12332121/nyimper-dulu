@@ -220,6 +220,3 @@ export default function RegistrationDetailPage() {
             </div>
         </div>
     );
-}
-
-    
