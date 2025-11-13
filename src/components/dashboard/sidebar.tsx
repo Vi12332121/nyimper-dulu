@@ -118,7 +118,7 @@ export default function UserDashboardSidebar({ isMobile = false }: { isMobile?: 
     const sidebarContent = (
         <div className="w-full flex-col bg-primary text-white font-display h-full flex p-4">
             <div className="flex flex-col gap-8 min-h-0 flex-1 overflow-y-auto no-scrollbar">
-                 <Link href="/" className="flex items-center gap-3 px-3 py-2">
+                 <Link href="/" className="flex items-center gap-3 p-2 rounded-md bg-white">
                     <Logo />
                 </Link>
                 
