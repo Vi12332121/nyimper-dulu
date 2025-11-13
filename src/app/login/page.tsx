@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -160,7 +159,7 @@ export default function LoginPage() {
                     
                     <div className="mt-6 text-center text-sm">
                         Belum punya akun?{' '}
-                        <Link className="font-bold text-primary dark:text-accent-1 hover:underline" href="/register">
+                        <Link className="font-bold text-primary dark:text-accent-1 hover:underline" href="/signup">
                             Daftar
                         </Link>
                     </div>
@@ -172,4 +171,3 @@ export default function LoginPage() {
     </div>
   );
 }
-

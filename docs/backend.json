@@ -95,7 +95,8 @@
           "type": "string",
           "description": "The type of user.",
           "enum": ["customer", "admin"]
-        }
+        },
+        "createdAt": { "type": "string", "format": "date-time", "description": "The creation timestamp." }
       },
       "required": [
         "id",
@@ -103,7 +104,8 @@
         "firstName",
         "lastName",
         "email",
-        "userType"
+        "userType",
+        "createdAt"
       ]
     },
     "Skill": {
