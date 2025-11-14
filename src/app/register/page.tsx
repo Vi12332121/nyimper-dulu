@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { Suspense, useEffect, useState } from 'react';
@@ -21,7 +20,7 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
-import { createUserWithEmailAndPassword, AuthError } from 'firebase/auth';
+import { AuthError } from 'firebase/auth';
 
 
 const registrationSchema = z.object({
@@ -36,15 +35,10 @@ const registrationSchema = z.object({
   parentName: z.string().min(3, "Nama orang tua wajib diisi"),
   parentEmail: z.string().email("Email orang tua tidak valid"),
   parentPhone: z.string().min(10, "Nomor telepon tidak valid"),
-  password: z.string().min(6, "Kata sandi minimal 6 karakter."),
-  confirmPassword: z.string().min(6, "Konfirmasi kata sandi minimal 6 karakter."),
   expectations: z.string().optional(),
   terms: z.boolean().refine(val => val === true, {
     message: 'Anda harus menyetujui Syarat & Ketentuan.',
   }),
-}).refine((data) => data.password === data.confirmPassword, {
-    message: "Kata sandi tidak cocok.",
-    path: ["confirmPassword"],
 });
 
 type RegistrationFormValues = z.infer<typeof registrationSchema>;
@@ -188,46 +182,13 @@ const StudentInfoForm = ({ form }: { form: any }) => {
                 <FormItem className="md:col-span-2">
                     <FormLabel>Nomor Telepon</FormLabel>
                     <FormControl>
-                        <Input placeholder="081234567890" type="tel" {...field} />
+                        <Input placeholder="cth. 081234567890" type="tel" {...field} />
                     </FormControl>
+                    <p className="text-xs text-neutral-subtle mt-1">Pastikan nomor ini aktif untuk menerima kode verifikasi.</p>
                     <FormMessage />
                 </FormItem>
             )}
         />
-        {!user && (
-          <>
-            <div className="md:col-span-2 border-t pt-6 mt-2">
-                <h3 className="font-display text-xl font-bold text-primary dark:text-white mb-1">Buat Akun Login</h3>
-                <p className="text-sm text-neutral dark:text-gray-400 mb-4">Buat akun untuk mengakses dasbor orang tua/wali.</p>
-            </div>
-            <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Kata Sandi</FormLabel>
-                        <FormControl>
-                            <Input type="password" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                    </FormItem>
-                )}
-            />
-             <FormField
-                control={form.control}
-                name="confirmPassword"
-                render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Konfirmasi Kata Sandi</FormLabel>
-                        <FormControl>
-                            <Input type="password" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                    </FormItem>
-                )}
-            />
-          </>
-        )}
       </div>
     </div>
   );
@@ -396,8 +357,6 @@ const RegistrationContent = () => {
       parentName: '',
       parentEmail: '',
       parentPhone: '',
-      password: '',
-      confirmPassword: '',
       expectations: '',
       terms: false,
       userId: user?.uid || null,
@@ -433,43 +392,14 @@ const RegistrationContent = () => {
       toast({ variant: "destructive", title: "Gagal!", description: "Layanan otentikasi/database tidak tersedia." });
       return;
     }
-
-    let userId = user?.uid;
-
-    // Create a new user if not logged in
+    
     if (!user) {
-        try {
-            const userCredential = await createUserWithEmailAndPassword(auth, data.parentEmail, data.password);
-            userId = userCredential.user.uid;
-
-            // Create user profile in Firestore
-            const [firstName, ...lastNameParts] = data.parentName.split(' ');
-            const userProfile = {
-                firebaseUid: userId,
-                email: data.parentEmail,
-                firstName: firstName,
-                lastName: lastNameParts.join(' '),
-                userType: 'customer',
-                roles: ['PenggunaCamp'],
-                createdAt: serverTimestamp(),
-            };
-            await setDoc(doc(firestore, 'users', userId), userProfile);
-
-        } catch (err) {
-            const error = err as AuthError;
-            console.error("Gagal membuat akun:", error);
-            let errorMessage = "Terjadi kesalahan saat membuat akun.";
-            if (error.code === 'auth/email-already-in-use') {
-                errorMessage = "Alamat email ini sudah terdaftar. Silakan masuk atau gunakan email lain.";
-            }
-            form.setError("parentEmail", { type: "manual", message: errorMessage });
-            toast({ variant: "destructive", title: "Gagal Mendaftar", description: errorMessage });
-            return;
-        }
-    }
-
-    if (!userId) {
-        toast({ variant: "destructive", title: "Gagal!", description: "ID Pengguna tidak ditemukan setelah proses otentikasi." });
+        toast({
+            variant: "destructive",
+            title: "Anda Belum Masuk",
+            description: "Silakan masuk dengan nomor telepon Anda terlebih dahulu sebelum mendaftar.",
+        });
+        router.push('/login');
         return;
     }
 
@@ -481,7 +411,7 @@ const RegistrationContent = () => {
       eventId: data.eventId,
       eventName: data.eventName,
       eventPrice: data.eventPrice,
-      userId: userId,
+      userId: user.uid, // Use the logged-in user's ID
       studentName: data.studentName,
       studentDob: data.studentDob,
       studentSchool: data.studentSchool,
@@ -499,6 +429,15 @@ const RegistrationContent = () => {
 
     try {
         const docRef = await addDoc(registrationsCollection, registrationData);
+        
+        // Link registration to user profile in firestore
+        const userRef = doc(firestore, 'users', user.uid);
+        await setDoc(userRef, { 
+            email: data.parentEmail,
+            firstName: data.parentName.split(' ')[0],
+            lastName: data.parentName.split(' ').slice(1).join(' '),
+        }, { merge: true });
+
         toast({ title: "Sukses!", description: "Pendaftaran Anda telah kami terima. Silakan lanjutkan ke pembayaran." });
         form.reset();
         router.push(`/payment/${docRef.id}`); // Redirect to payment page
