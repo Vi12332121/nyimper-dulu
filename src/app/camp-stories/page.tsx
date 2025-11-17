@@ -91,49 +91,11 @@ export default function CampStoriesPage() {
 
   const { data: stories, isLoading } = useCollection(storiesQuery);
 
-  const featuredStory = React.useMemo(() => stories?.find(s => s.mediaType === 'image'), [stories]);
-  const otherStories = React.useMemo(() => stories?.filter(s => s.id !== featuredStory?.id), [stories, featuredStory]);
-
-
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
       <main className="flex-1 pt-20">
-        
-        {isLoading && (
-            <div className="relative w-full h-[50vh] bg-gray-200 dark:bg-gray-800 animate-pulse">
-                <div className="absolute inset-0 flex flex-col justify-center items-center text-center p-4">
-                    <Skeleton className="h-10 w-3/4 max-w-lg" />
-                    <Skeleton className="h-6 w-1/2 max-w-md mt-4" />
-                </div>
-            </div>
-        )}
-
-        {!isLoading && featuredStory && (
-            <section className="relative w-full h-[50vh] flex items-center justify-center text-center text-white">
-                <Image
-                    src={featuredStory.embedUrl}
-                    alt={featuredStory.title}
-                    layout="fill"
-                    objectFit="cover"
-                    className="brightness-50"
-                    priority
-                />
-                <div className="relative z-10 p-4">
-                     <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tighter">
-                        {featuredStory.title}
-                    </h1>
-                     {featuredStory.description && (
-                        <p className="mt-4 text-lg md:text-xl max-w-2xl mx-auto text-gray-200">
-                            {featuredStory.description}
-                        </p>
-                    )}
-                </div>
-            </section>
-        )}
-
         <div className="layout-content-container flex flex-col max-w-5xl flex-1 px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
-          {!featuredStory && !isLoading && (
              <div className="w-full @container">
                 <div className="flex flex-col gap-6 px-4 py-8 text-center items-center">
                     <div className="flex flex-col gap-2">
@@ -142,7 +104,6 @@ export default function CampStoriesPage() {
                     </div>
                 </div>
               </div>
-          )}
           
           <h2 className="font-display text-primary dark:text-white text-2xl font-bold leading-tight tracking-[-0.015em] px-4 pb-4 pt-8 text-center">Galeri Momen Camp</h2>
           <p className="text-center max-w-2xl mx-auto px-4 pb-12 text-neutral-subtle">Melihat lebih dekat keseruan, kolaborasi, dan inovasi yang terjadi di setiap camp.</p>
@@ -160,10 +121,10 @@ export default function CampStoriesPage() {
                     </div>
                 ))
              ) : (
-                otherStories?.map((story) => <GalleryItem key={story.id} item={story} />)
+                stories?.map((story) => <GalleryItem key={story.id} item={story} />)
              )}
              
-             {!isLoading && (!stories || stories.length <= 1) && (
+             {!isLoading && (!stories || stories.length === 0) && (
                 <p className="col-span-full text-center text-neutral-subtle py-10">Belum ada item galeri yang ditambahkan.</p>
              )}
           </div>
