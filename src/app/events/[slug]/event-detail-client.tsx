@@ -1,13 +1,14 @@
 
 'use client';
 
+import React, { useEffect } from 'react';
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, where, limit } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Dialog,
@@ -16,22 +17,27 @@ import {
 } from "@/components/ui/dialog"
 
 
-// This component receives the initial data as a prop from the server component.
-// It can then use client-side hooks to subscribe to real-time updates if needed.
-export default function EventDetailClient({ initialEvent, slug }: { initialEvent: any, slug: string }) {
+// This component now fetches its own data based on the slug.
+export default function EventDetailClient({ slug }: { slug: string }) {
   const firestore = useFirestore();
 
-  // We use the initial server-fetched data, and can optionally subscribe to live updates.
-  const eventRef = useMemoFirebase(() => {
-    if (!firestore || !initialEvent?.id) return null;
-    return doc(firestore, 'events', initialEvent.id);
-  }, [firestore, initialEvent?.id]);
+  // Query to find the event by its slug.
+  const eventQuery = useMemoFirebase(() => {
+    if (!firestore || !slug) return null;
+    return query(collection(firestore, 'events'), where('slug', '==', slug), limit(1));
+  }, [firestore, slug]);
 
-  // `useDoc` will provide real-time updates after the initial render.
-  const { data: event, isLoading } = useDoc(eventRef);
+  // Use useCollection which is designed for queries.
+  const { data: events, isLoading } = useCollection(eventQuery);
   
-  // The effective data to display is the real-time data if available, otherwise the initial server data.
-  const displayEvent = event || initialEvent;
+  // The event is the first item in the returned array, if it exists.
+  const displayEvent = events?.[0];
+
+  useEffect(() => {
+    if (displayEvent) {
+      document.title = `${displayEvent.name} - FutureSkillsCamp`;
+    }
+  }, [displayEvent]);
 
 
   const formatDateRange = (start: string, end: string) => {
@@ -64,8 +70,8 @@ export default function EventDetailClient({ initialEvent, slug }: { initialEvent
     { time: "15:00 - 15:30", activity: "Presentasi & Demo" },
   ];
   
-  // A loading state can still be useful for when the client hydrates and `useDoc` starts its first fetch.
-  if (isLoading && !displayEvent) {
+  // Show a skeleton loader while the data is being fetched on the client.
+  if (isLoading) {
     return (
       <div className="flex flex-col min-h-screen">
         <Header />
@@ -209,7 +215,13 @@ export default function EventDetailClient({ initialEvent, slug }: { initialEvent
             </section>
             </>
         ) : (
-             <div className="text-center py-20">Acara tidak ditemukan.</div>
+             <div className="text-center py-20">
+                <h2 className="font-display text-2xl font-bold text-primary dark:text-white">Acara tidak ditemukan</h2>
+                <p className="text-neutral-subtle mt-2">Acara yang Anda cari mungkin tidak ada atau telah dipindahkan.</p>
+                <Button asChild variant="link" className="mt-4">
+                  <Link href="/events">Kembali ke daftar acara</Link>
+                </Button>
+             </div>
         )}
       </main>
       <Footer />
