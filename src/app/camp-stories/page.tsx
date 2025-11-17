@@ -27,46 +27,54 @@ import React from 'react';
 //   description: 'Baca kisah inspiratif dan pengalaman tak terlupakan dari para alumni FutureSkillsCamp. Lihat bagaimana mereka mengubah masa depan.',
 // };
 
-
 const GalleryItem = ({ item }: { item: any }) => {
     if (item.mediaType === 'image') {
         return (
-            <Dialog>
-                <DialogTrigger asChild>
-                    <div className="aspect-w-1 aspect-h-1 rounded-xl overflow-hidden group cursor-pointer">
-                        <Image src={item.embedUrl} alt={item.title} layout="fill" className="object-cover transition-transform duration-300 group-hover:scale-105" />
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
-                            <h3 className="text-white font-bold text-lg">{item.title}</h3>
+            <div className="rounded-xl overflow-hidden group border bg-white dark:bg-primary/5 dark:border-gray-800 flex flex-col shadow-sm hover:shadow-lg transition-shadow">
+                <Dialog>
+                    <DialogTrigger asChild>
+                        <div className="aspect-video w-full overflow-hidden cursor-pointer">
+                            <Image src={item.embedUrl} alt={item.title} width={400} height={225} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
                         </div>
-                    </div>
-                </DialogTrigger>
-                <DialogContent className="max-w-3xl p-0">
-                    <Image src={item.embedUrl} alt={item.title} width={1000} height={800} className="rounded-t-lg object-contain w-full h-auto max-h-[80vh]" />
-                    <div className="p-6 pt-2">
-                        <DialogTitle>{item.title}</DialogTitle>
-                        {item.description && <DialogDescription className="mt-2">{item.description}</DialogDescription>}
-                    </div>
-                </DialogContent>
-            </Dialog>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-3xl p-0">
+                        <Image src={item.embedUrl} alt={item.title} width={1000} height={800} className="rounded-t-lg object-contain w-full h-auto max-h-[80vh]" />
+                         <div className="p-6 pt-2">
+                            <DialogTitle>{item.title}</DialogTitle>
+                            {item.description && <DialogDescription className="mt-2">{item.description}</DialogDescription>}
+                        </div>
+                    </DialogContent>
+                </Dialog>
+                 <div className="p-4 flex-grow flex flex-col">
+                    <h3 className="font-bold text-primary dark:text-white">{item.title}</h3>
+                    {item.description && <p className="text-sm text-neutral-subtle mt-1 flex-grow">{item.description}</p>}
+                </div>
+            </div>
         );
     }
 
     if (item.mediaType === 'video' || item.mediaType === 'instagram') {
         let embedSrc = item.embedUrl;
         if (item.mediaType === 'instagram' && !embedSrc.includes('/embed')) {
-            embedSrc = `${embedSrc}embed`;
+            embedSrc = `${embedSrc}embed/`;
         }
         
         return (
-            <div className="aspect-w-1 aspect-h-1 rounded-xl overflow-hidden">
-                <iframe 
-                    src={embedSrc}
-                    className="w-full h-full"
-                    allowFullScreen 
-                    scrolling="no" 
-                    allowTransparency 
-                    frameBorder="0">
-                </iframe>
+            <div className="rounded-xl overflow-hidden border bg-white dark:bg-primary/5 dark:border-gray-800 flex flex-col shadow-sm">
+                <div className="aspect-video w-full">
+                    <iframe 
+                        src={embedSrc}
+                        className="w-full h-full"
+                        allowFullScreen 
+                        scrolling="no" 
+                        allowTransparency
+                        frameBorder="0">
+                    </iframe>
+                </div>
+                <div className="p-4">
+                    <h3 className="font-bold text-primary dark:text-white">{item.title}</h3>
+                    {item.description && <p className="text-sm text-neutral-subtle mt-1">{item.description}</p>}
+                </div>
             </div>
         );
     }
@@ -83,8 +91,9 @@ export default function CampStoriesPage() {
 
   const { data: stories, isLoading } = useCollection(storiesQuery);
 
-  const featuredStory = React.useMemo(() => stories?.[0], [stories]);
-  const otherStories = React.useMemo(() => stories?.slice(1), [stories]);
+  const featuredStory = React.useMemo(() => stories?.find(s => s.mediaType === 'image'), [stories]);
+  const otherStories = React.useMemo(() => stories?.filter(s => s.id !== featuredStory?.id), [stories, featuredStory]);
+
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -92,7 +101,7 @@ export default function CampStoriesPage() {
       <main className="flex-1 pt-20">
         
         {isLoading && (
-            <div className="relative w-full h-[60vh] bg-gray-200 dark:bg-gray-800 animate-pulse">
+            <div className="relative w-full h-[50vh] bg-gray-200 dark:bg-gray-800 animate-pulse">
                 <div className="absolute inset-0 flex flex-col justify-center items-center text-center p-4">
                     <Skeleton className="h-10 w-3/4 max-w-lg" />
                     <Skeleton className="h-6 w-1/2 max-w-md mt-4" />
@@ -101,7 +110,7 @@ export default function CampStoriesPage() {
         )}
 
         {!isLoading && featuredStory && (
-            <section className="relative w-full h-[60vh] flex items-center justify-center text-center text-white">
+            <section className="relative w-full h-[50vh] flex items-center justify-center text-center text-white">
                 <Image
                     src={featuredStory.embedUrl}
                     alt={featuredStory.title}
@@ -138,18 +147,23 @@ export default function CampStoriesPage() {
           <h2 className="font-display text-primary dark:text-white text-2xl font-bold leading-tight tracking-[-0.015em] px-4 pb-4 pt-8 text-center">Galeri Momen Camp</h2>
           <p className="text-center max-w-2xl mx-auto px-4 pb-12 text-neutral-subtle">Melihat lebih dekat keseruan, kolaborasi, dan inovasi yang terjadi di setiap camp.</p>
           
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 px-4 w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-4 w-full">
              {isLoading ? (
                 Array.from({ length: 6 }).map((_, index) => (
-                    <div key={index} className="aspect-w-1 aspect-h-1">
-                        <Skeleton className="w-full h-full rounded-xl" />
+                    <div key={index} className="rounded-xl border bg-white dark:bg-primary/5 flex flex-col">
+                        <Skeleton className="w-full aspect-video" />
+                        <div className="p-4 space-y-2">
+                            <Skeleton className="h-5 w-3/4" />
+                            <Skeleton className="h-4 w-full" />
+                            <Skeleton className="h-4 w-1/2" />
+                        </div>
                     </div>
                 ))
              ) : (
                 otherStories?.map((story) => <GalleryItem key={story.id} item={story} />)
              )}
              
-             {!isLoading && (!stories || stories.length === 0) && (
+             {!isLoading && (!stories || stories.length <= 1) && (
                 <p className="col-span-full text-center text-neutral-subtle py-10">Belum ada item galeri yang ditambahkan.</p>
              )}
           </div>
