@@ -148,7 +148,7 @@ export default function CampStoriesPage() {
             <p className="font-display text-2xl md:text-3xl font-bold text-primary dark:text-white leading-tight">"Lebih dari 95% alumni kami merasa lebih siap menghadapi tantangan masa depan setelah mengikuti camp."</p>
             <p className="mt-4 text-sm text-neutral-subtle">- Survei Dampak Alumni 2023</p>
           </div>
-          <h2 className="font-display text-primary dark:text-white text-3xl font-bold leading-tight tracking-[-0.015em] px-4 pb-4 pt-16 text-center">Galeri Momen Camp</h2>
+          <h2 className="font-display text-primary dark:text-white text-2xl font-bold leading-tight tracking-[-0.015em] px-4 pb-4 pt-12 text-center">Galeri Momen Camp</h2>
           <p className="text-center max-w-2xl mx-auto px-4 pb-12 text-neutral-subtle">Melihat lebih dekat keseruan, kolaborasi, dan inovasi yang terjadi di setiap camp.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 px-4 w-full">
              {isLoading ? (
