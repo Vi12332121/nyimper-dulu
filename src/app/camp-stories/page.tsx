@@ -111,7 +111,7 @@ export default function CampStoriesPage() {
       <main className="flex flex-col items-center w-full pt-20">
         <div className="layout-content-container flex flex-col max-w-5xl flex-1 px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
           <div className="w-full @container">
-            <div className="flex flex-col gap-6 px-4 py-8 md:py-16 text-center items-center">
+            <div className="flex flex-col gap-6 px-4 py-8 text-center items-center">
                 <div className="flex flex-col gap-2">
                   <h1 className="font-display text-primary dark:text-white text-4xl font-black leading-tight tracking-[-0.033em] @[480px]:text-5xl">Cerita Camp</h1>
                   <h2 className="text-base font-normal leading-relaxed max-w-2xl text-neutral-subtle">Kisah inspiratif dan pengalaman tak terlupakan dari para alumni kami. Lihat bagaimana mereka mengubah masa depan.</h2>
@@ -164,13 +164,13 @@ export default function CampStoriesPage() {
                 <p className="col-span-full text-center text-neutral-subtle py-10">Belum ada item galeri yang ditambahkan.</p>
              )}
           </div>
-          <div className="w-full bg-primary text-white rounded-xl mt-20 p-8 md:p-12 text-center flex flex-col items-center">
+        </div>
+        <div className="w-full bg-primary text-white p-8 md:p-12 text-center flex flex-col items-center">
             <h2 className="font-display text-3xl font-bold">Punya Cerita Sendiri?</h2>
             <p className="mt-2 max-w-xl">Kami ingin mendengar kisah sukses dan pengalaman Anda selama di Future Skills Camp. Bagikan cerita Anda dan inspirasi generasi berikutnya!</p>
             <Button className="btn-fill-animation flex mt-6 min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-6 bg-accent-1 text-primary text-base font-bold leading-normal tracking-[0.015em]">
               <span>Bagikan Cerita Anda</span>
             </Button>
-          </div>
         </div>
       </main>
       <Footer />
