@@ -165,13 +165,13 @@ export default function CampStoriesPage() {
              )}
           </div>
         </div>
-        <div className="w-full bg-primary text-white p-8 md:p-12 text-center flex flex-col items-center">
+        {/* <div className="w-full bg-primary text-white p-8 md:p-12 text-center flex flex-col items-center">
             <h2 className="font-display text-3xl font-bold">Punya Cerita Sendiri?</h2>
             <p className="mt-2 max-w-xl">Kami ingin mendengar kisah sukses dan pengalaman Anda selama di Future Skills Camp. Bagikan cerita Anda dan inspirasi generasi berikutnya!</p>
             <Button className="btn-fill-animation flex mt-6 min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-6 bg-accent-1 text-primary text-base font-bold leading-normal tracking-[0.015em]">
               <span>Bagikan Cerita Anda</span>
             </Button>
-        </div>
+        </div> */}
       </main>
       <Footer />
     </div>
