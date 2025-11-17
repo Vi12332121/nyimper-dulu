@@ -10,6 +10,7 @@ import Footer from '@/components/landing/footer';
 import type { Metadata } from 'next';
 import CampCalendar from '@/components/landing/camp-calendar';
 import { getFirebaseAdmin } from '@/firebase/server-init';
+import AboutUs from '@/components/landing/about-us';
 
 export const metadata: Metadata = {
   title: 'FutureSkillsCamp - Laboratorium Inovasi untuk Keterampilan Masa Depan',
@@ -41,6 +42,11 @@ export default async function Home() {
           <Hero heroImageUrl={settings?.heroImageUrl} />
           <Partners partnersTitle={settings?.partnersTitle} />
           <SkillsHighlight />
+          <AboutUs 
+            aboutTitle={settings?.aboutTitle}
+            aboutDescription={settings?.aboutDescription}
+            aboutImageUrl={settings?.aboutImageUrl}
+          />
           <HowItWorks />
           <CampCalendar />
           <Testimonial />

@@ -17,7 +17,7 @@ import { FirestorePermissionError } from '@/firebase/errors';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '../ui/skeleton';
 import PartnerSettings from './settings-partners';
-import { uploadFooterLogo, uploadHeroImage } from '@/app/admin/settings/actions';
+import { uploadFooterLogo, uploadHeroImage, uploadAboutImage } from '@/app/admin/settings/actions';
 import Image from 'next/image';
 
 const linkSchema = z.object({
@@ -32,6 +32,9 @@ const footerColumnSchema = z.object({
 
 const websiteSettingsSchema = z.object({
   heroImageUrl: z.string().url().optional().or(z.literal('')),
+  aboutTitle: z.string().optional(),
+  aboutDescription: z.string().optional(),
+  aboutImageUrl: z.string().url().optional().or(z.literal('')),
   ctaTitle: z.string().optional(),
   ctaDescription: z.string().optional(),
   footerDescription: z.string().optional(),
@@ -113,6 +116,96 @@ const HeroSettings = ({ form, isLoading }: { form: any, isLoading: boolean }) =>
         </Card>
     );
 };
+
+const AboutUsSettings = ({ form, isLoading }: { form: any, isLoading: boolean }) => {
+    const { control } = form;
+    const fileInputRef = React.useRef<HTMLInputElement>(null);
+    const [isUploading, setIsUploading] = React.useState(false);
+    const [previewUrl, setPreviewUrl] = React.useState<string | null>(form.getValues('aboutImageUrl') || null);
+    const { toast } = useToast();
+
+    useEffect(() => {
+        setPreviewUrl(form.getValues('aboutImageUrl'));
+    }, [form.getValues('aboutImageUrl')]);
+
+    const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        setIsUploading(true);
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const result = await uploadAboutImage(formData);
+            if (result.success && result.url) {
+                form.setValue('aboutImageUrl', result.url, { shouldValidate: true, shouldDirty: true });
+                setPreviewUrl(result.url);
+                toast({ title: 'Sukses', description: 'Gambar "Tentang Kami" berhasil diunggah.' });
+            } else {
+                throw new Error(result.message || 'Gagal mengunggah gambar.');
+            }
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Gagal', description: error.message });
+        } finally {
+            setIsUploading(false);
+        }
+    };
+
+    if (isLoading) {
+        return <Skeleton className="h-64 w-full" />
+    }
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Bagian Tentang Kami</CardTitle>
+                <CardDescription>Kelola konten untuk bagian "Tentang Kami" di halaman utama.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <FormField
+                    control={control}
+                    name="aboutTitle"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Judul "Tentang Kami"</FormLabel>
+                            <FormControl><Input placeholder="Tentang FutureSkillsCamp" {...field} /></FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={control}
+                    name="aboutDescription"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Deskripsi "Tentang Kami"</FormLabel>
+                            <FormControl><Textarea placeholder="Jelaskan secara singkat tentang camp Anda..." {...field} /></FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormItem>
+                    <FormLabel>Gambar "Tentang Kami"</FormLabel>
+                    {previewUrl && (
+                        <div className="my-4">
+                            <Image src={previewUrl} alt="Pratinjau gambar tentang kami" width={400} height={225} className="rounded-md border p-1 aspect-video object-cover" />
+                        </div>
+                    )}
+                    <div className="flex items-center gap-4">
+                        <Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
+                            {isUploading ? 'Mengunggah...' : (previewUrl ? 'Ganti Gambar' : 'Unggah Gambar')}
+                        </Button>
+                    </div>
+                    <FormControl>
+                        <Input type="file" className="hidden" ref={fileInputRef} onChange={handleFileChange} accept="image/png, image/jpeg, image/webp" />
+                    </FormControl>
+                    <FormMessage />
+                </FormItem>
+            </CardContent>
+        </Card>
+    );
+}
 
 const FooterSettings = ({ form, isLoading }: { form: any, isLoading: boolean }) => {
     const { control, register } = form;
@@ -301,6 +394,9 @@ export default function WebsiteSettings() {
         resolver: zodResolver(websiteSettingsSchema),
         defaultValues: {
             heroImageUrl: '',
+            aboutTitle: '',
+            aboutDescription: '',
+            aboutImageUrl: '',
             ctaTitle: '',
             ctaDescription: '',
             footerCopyright: '',
@@ -350,6 +446,7 @@ export default function WebsiteSettings() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                 <div className="space-y-6">
                     <HeroSettings form={form} isLoading={isLoading} />
+                    <AboutUsSettings form={form} isLoading={isLoading} />
                     <PartnerSettings />
                     <Card>
                         <CardHeader>

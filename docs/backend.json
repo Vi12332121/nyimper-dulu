@@ -433,6 +433,19 @@
             "format": "uri",
             "description": "URL for the main hero image on the homepage."
           },
+          "aboutTitle": {
+            "type": "string",
+            "description": "The title for the About Us section on the homepage."
+          },
+          "aboutDescription": {
+            "type": "string",
+            "description": "The description for the About Us section on the homepage."
+          },
+          "aboutImageUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL for the image in the About Us section."
+          },
           "ctaTitle": {
             "type": "string",
             "description": "The title for the main Call-to-Action section."
