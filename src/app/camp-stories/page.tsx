@@ -111,18 +111,16 @@ export default function CampStoriesPage() {
       <main className="flex flex-col items-center w-full pt-20">
         <div className="layout-content-container flex flex-col max-w-5xl flex-1 px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
           <div className="w-full @container">
-            <div className="flex flex-col gap-6 px-4 py-10 @[864px]:items-center">
-              <div className="flex flex-col gap-6 @[864px]:justify-center @[864px]:pr-8 text-center @[864px]:text-left w-full items-center @[864px]:items-start">
+            <div className="flex flex-col gap-6 px-4 py-8 md:py-16 text-center items-center">
                 <div className="flex flex-col gap-2">
                   <h1 className="font-display text-primary dark:text-white text-4xl font-black leading-tight tracking-[-0.033em] @[480px]:text-5xl">Cerita Camp</h1>
-                  <h2 className="text-base font-normal leading-relaxed max-w-2xl">Kisah inspiratif dan pengalaman tak terlupakan dari para alumni kami. Lihat bagaimana mereka mengubah masa depan.</h2>
+                  <h2 className="text-base font-normal leading-relaxed max-w-2xl text-neutral-subtle">Kisah inspiratif dan pengalaman tak terlupakan dari para alumni kami. Lihat bagaimana mereka mengubah masa depan.</h2>
                 </div>
                 <Button asChild className={cn("btn-fill-bottom-animation", "flex self-center @[864px]:self-start min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-accent-1 text-primary text-base font-bold leading-normal tracking-[0.015em]")}>
                   <Link href="/register">
                     <span className="btn-text">Ikut Program</span>
                   </Link>
                 </Button>
-              </div>
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-4 w-full">
