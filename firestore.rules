@@ -110,7 +110,7 @@ service cloud.firestore {
      */
     match /events/{eventId} {
       allow read: if true;
-      allow write: if isCampAdmin() || isSuperAdmin();
+      allow create, update, delete: if isCampAdmin() || isSuperAdmin();
     }
     
     /**
@@ -181,5 +181,3 @@ service cloud.firestore {
     }
   }
 }
-
-    
