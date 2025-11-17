@@ -140,7 +140,7 @@ export default function EventDetailClient({ initialEvent, slug }: { initialEvent
                         <div className="md:col-span-2 space-y-12">
                             <div>
                                 <h2 className="font-display text-2xl font-bold text-primary dark:text-white mb-4">Tentang Camp Ini</h2>
-                                <div className="prose dark:prose-invert" dangerouslySetInnerHTML={{ __html: displayEvent.description }}></div>
+                                <div className="prose dark:prose-invert max-w-none text-neutral-subtle" dangerouslySetInnerHTML={{ __html: displayEvent.description }}></div>
                             </div>
 
                             <div>
