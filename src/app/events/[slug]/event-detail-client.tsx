@@ -9,6 +9,12 @@ import Link from 'next/link';
 import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+
 
 // This component receives the initial data as a prop from the server component.
 // It can then use client-side hooks to subscribe to real-time updates if needed.
@@ -108,87 +114,97 @@ export default function EventDetailClient({ initialEvent, slug }: { initialEvent
             </section>
 
             <section className="py-16 md:py-24">
-                <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-12">
-                <div className="md:col-span-2 space-y-12">
-                    
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 items-start">
-                        <Image 
-                            src={displayEvent.imageUrl} 
-                            alt={displayEvent.name}
-                            width={400}
-                            height={400}
-                            className="rounded-xl shadow-lg object-cover w-full h-auto aspect-square"
-                            data-ai-hint="event illustration"
-                        />
-                        <div className="flex flex-col">
-                          <h2 className="font-display text-2xl font-bold text-primary dark:text-white mb-4">Tentang Camp Ini</h2>
-                          <p className="text-neutral-subtle leading-relaxed">
-                            Selami dunia Kecerdasan Buatan yang menarik. Di bootcamp ini, Anda akan belajar dasar-dasar machine learning, neural networks, dan bagaimana AI membentuk dunia kita. Sempurna untuk pemula yang ingin tahu!
-                          </p>
+                <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                     <Dialog>
+                        <DialogTrigger asChild>
+                           <Image 
+                                src={displayEvent.imageUrl} 
+                                alt={displayEvent.name}
+                                width={800}
+                                height={450}
+                                className="rounded-xl shadow-lg mb-12 object-cover w-full h-auto cursor-pointer"
+                                data-ai-hint="event illustration"
+                            />
+                        </DialogTrigger>
+                        <DialogContent className="max-w-3xl p-0">
+                             <Image 
+                                src={displayEvent.imageUrl} 
+                                alt={displayEvent.name}
+                                width={1200}
+                                height={675}
+                                className="rounded-t-lg w-full h-auto"
+                            />
+                        </DialogContent>
+                    </Dialog>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+                        <div className="md:col-span-2 space-y-12">
+                            <div>
+                                <h2 className="font-display text-2xl font-bold text-primary dark:text-white mb-4">Tentang Camp Ini</h2>
+                                <div className="prose dark:prose-invert" dangerouslySetInnerHTML={{ __html: displayEvent.description }}></div>
+                            </div>
+
+                            <div>
+                                <h2 className="font-display text-2xl font-bold text-primary dark:text-white mb-4">Apa yang akan kamu pelajari?</h2>
+                                <ul className="space-y-3">
+                                    {whatYouWillLearn.map((item, index) => (
+                                    <li key={index} className="flex items-start gap-3">
+                                        <span className="material-symbols-outlined text-accent-1 mt-1">check_circle</span>
+                                        <span className="text-neutral-subtle">{item}</span>
+                                    </li>
+                                    ))}
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h2 className="font-display text-2xl font-bold text-primary dark:text-white mb-4">Jadwal Harian (Contoh)</h2>
+                                <p className="text-neutral-subtle leading-relaxed mb-6">
+                                    Setiap hari di camp akan penuh dengan kegiatan yang menarik dan interaktif, menggabungkan pembelajaran intensif dengan istirahat yang menyenangkan.
+                                </p>
+                                <div className="border rounded-lg overflow-hidden">
+                                    {dailySchedule.map((item, index) => (
+                                    <div key={index} className={`flex items-center gap-4 p-3 ${index % 2 === 0 ? 'bg-primary/5' : 'bg-white'} dark:bg-background-dark`}>
+                                        <p className="font-mono text-sm text-accent-2 font-semibold w-28">{item.time}</p>
+                                        <p className="text-neutral-subtle">{item.activity}</p>
+                                    </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                        <div className="md:col-span-1">
+                            <div className="sticky top-28 bg-primary/5 dark:bg-background-dark p-6 rounded-xl shadow-sm border dark:border-gray-700">
+                            <h4 className="font-display text-lg font-bold text-primary dark:text-white mb-4">Detail Camp</h4>
+                            <ul className="space-y-4 text-sm font-body">
+                                <li className="flex items-start gap-3">
+                                    <span className="material-symbols-outlined text-xl text-primary dark:text-white">schedule</span>
+                                    <div>
+                                        <p className="text-neutral dark:text-gray-400">Durasi:</p>
+                                        <p className="font-medium text-primary dark:text-white">{displayEvent.duration}</p>
+                                    </div>
+                                </li>
+                                <li className="flex items-start gap-3">
+                                    <span className="material-symbols-outlined text-xl text-primary dark:text-white">monetization_on</span>
+                                    <div>
+                                        <p className="text-neutral dark:text-gray-400">Biaya:</p>
+                                        <p className="font-medium text-primary dark:text-white">Rp {displayEvent.price?.toLocaleString('id-ID')}</p>
+                                    </div>
+                                </li>
+                                <li className="flex items-start gap-3">
+                                    <span className="material-symbols-outlined text-xl text-primary dark:text-white">location_on</span>
+                                    <div>
+                                        <p className="text-neutral dark:text-gray-400">Lokasi:</p>
+                                        <p className="font-medium text-primary dark:text-white">{displayEvent.location}</p>
+                                    </div>
+                                </li>
+                            </ul>
+                            <div className="border-t my-6 border-gray-200 dark:border-gray-600"></div>
+                            <h3 className="font-display text-xl font-bold text-primary dark:text-white mb-4">Siap Bergabung?</h3>
+                            <p className="font-body text-sm text-neutral dark:text-gray-400 mb-6">Amankan tempatmu sekarang untuk petualangan skill tak terlupakan!</p>
+                            <Button asChild className="w-full h-12 px-6 bg-accent-1 text-primary text-base font-bold hover:opacity-90">
+                                <Link href={`/register?eventId=${displayEvent.id}`}>Daftar Sekarang</Link>
+                            </Button>
+                            </div>
                         </div>
                     </div>
-
-                    <div>
-                      <h2 className="font-display text-2xl font-bold text-primary dark:text-white mb-4">Apa yang akan kamu pelajari?</h2>
-                      <ul className="space-y-3">
-                        {whatYouWillLearn.map((item, index) => (
-                          <li key={index} className="flex items-start gap-3">
-                            <span className="material-symbols-outlined text-accent-1 mt-1">check_circle</span>
-                            <span className="text-neutral-subtle">{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                     <div>
-                      <h2 className="font-display text-2xl font-bold text-primary dark:text-white mb-4">Jadwal Harian (Contoh)</h2>
-                       <p className="text-neutral-subtle leading-relaxed mb-6">
-                        Setiap hari di camp akan penuh dengan kegiatan yang menarik dan interaktif, menggabungkan pembelajaran intensif dengan istirahat yang menyenangkan.
-                      </p>
-                      <div className="border rounded-lg overflow-hidden">
-                        {dailySchedule.map((item, index) => (
-                           <div key={index} className={`flex items-center gap-4 p-3 ${index % 2 === 0 ? 'bg-primary/5' : 'bg-white'} dark:bg-background-dark`}>
-                              <p className="font-mono text-sm text-accent-2 font-semibold w-28">{item.time}</p>
-                              <p className="text-neutral-subtle">{item.activity}</p>
-                           </div>
-                        ))}
-                      </div>
-                    </div>
-                </div>
-                <div className="md:col-span-1">
-                    <div className="sticky top-28 bg-primary/5 dark:bg-background-dark p-6 rounded-xl shadow-sm border dark:border-gray-700">
-                     <h4 className="font-display text-lg font-bold text-primary dark:text-white mb-4">Detail Camp</h4>
-                    <ul className="space-y-4 text-sm font-body">
-                        <li className="flex items-start gap-3">
-                            <span className="material-symbols-outlined text-xl text-primary dark:text-white">schedule</span>
-                            <div>
-                                <p className="text-neutral dark:text-gray-400">Durasi:</p>
-                                <p className="font-medium text-primary dark:text-white">{displayEvent.duration}</p>
-                            </div>
-                        </li>
-                        <li className="flex items-start gap-3">
-                            <span className="material-symbols-outlined text-xl text-primary dark:text-white">monetization_on</span>
-                            <div>
-                                <p className="text-neutral dark:text-gray-400">Biaya:</p>
-                                <p className="font-medium text-primary dark:text-white">Rp {displayEvent.price?.toLocaleString('id-ID')}</p>
-                            </div>
-                        </li>
-                        <li className="flex items-start gap-3">
-                            <span className="material-symbols-outlined text-xl text-primary dark:text-white">location_on</span>
-                            <div>
-                                <p className="text-neutral dark:text-gray-400">Lokasi:</p>
-                                <p className="font-medium text-primary dark:text-white">{displayEvent.location}</p>
-                            </div>
-                        </li>
-                    </ul>
-                    <div className="border-t my-6 border-gray-200 dark:border-gray-600"></div>
-                    <h3 className="font-display text-xl font-bold text-primary dark:text-white mb-4">Siap Bergabung?</h3>
-                    <p className="font-body text-sm text-neutral dark:text-gray-400 mb-6">Amankan tempatmu sekarang untuk petualangan skill tak terlupakan!</p>
-                    <Button asChild className="w-full h-12 px-6 bg-accent-1 text-primary text-base font-bold hover:opacity-90">
-                        <Link href={`/register?eventId=${displayEvent.id}`}>Daftar Sekarang</Link>
-                    </Button>
-                    </div>
-                </div>
                 </div>
             </section>
             </>

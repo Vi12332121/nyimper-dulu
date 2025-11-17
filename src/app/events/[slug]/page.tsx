@@ -4,9 +4,6 @@ import type { Metadata } from 'next';
 import EventDetailClient from './event-detail-client';
 import { notFound } from 'next/navigation';
 
-// Import Admin SDK functions
-import { Query, DocumentData } from 'firebase-admin/firestore';
-
 type Props = {
   params: { slug: string };
 };
