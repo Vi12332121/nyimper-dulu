@@ -19,6 +19,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import React from 'react';
 
 // Since this is a client component, we handle metadata in the parent or via useEffect
 // export const metadata: Metadata = {
@@ -26,29 +27,6 @@ import {
 //   description: 'Baca kisah inspiratif dan pengalaman tak terlupakan dari para alumni FutureSkillsCamp. Lihat bagaimana mereka mengubah masa depan.',
 // };
 
-const testimonials = [
-  {
-    author: 'Anya Sharma',
-    role: 'Alumni AI for Innovators',
-    quote: '"Future Skills Camp benar-benar membuka mata saya. Saya tidak hanya belajar coding, tapi juga bagaimana berpikir kreatif dan berkolaborasi dalam tim. Proyek akhir kami bahkan mendapat perhatian dari perusahaan teknologi lokal!"',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCeD6P7cDnWJ3cAfQZW9H6wzKx_8KxnAlCH6MQZUO3lSazBF75qIUltMR64euhAqbXH7otKDHsKUBuRzxtMwrSJbbksh9PcYfd6TFTYsApIGB0Beskdjes7Wv4saDP7NG_BGXc5feQdNQwDqrERqrYmgQrC5fjXVwyVAWvBEGGSMyPpchQYYHApr3ICr83-J6gdkU7SHkoopW_Mk6YGyHQaiJmydMitkCiikISbUZtG0DkhtngCNgben7NSemEIbrGT5aGijJmDE69P',
-    imageHint: 'alumni portrait',
-  },
-  {
-    author: 'Budi Santoso',
-    role: 'Alumni Sustainable Tech',
-    quote: '"Sebagai seseorang yang peduli lingkungan, camp ini sempurna. Saya belajar bagaimana teknologi bisa menjadi solusi untuk isu keberlanjutan. Kini saya lebih percaya diri untuk mengejar karir di bidang green tech."',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB9ImhZQK2_fVlYfLCmNB4GA15M2xaKLKMTQDmFior6II6xytKPVqmWJxW3E_g_e2hRWD2sI2FH0H1qy4IjnTyc1V6wBg5QnNvTA3TfHF9Awn7n53_aUSlQfRjZxDeUF6Uwa7qyGbdu06eJeyKeE0pqNvp5u8nEkP9XFBmOIs2UL4hk3Om60Va5g6Ieao8ovPDz3v6vl5u45rn7xF5g_7WGnEf78P6mzeARHnjsH8G6bt-nB8iC13vbM99T9e3amTGfczZwsQQIuWLc',
-    imageHint: 'alumni portrait',
-  },
-  {
-    author: 'Citra Lestari',
-    role: 'Alumni Data Science',
-    quote: '"Awalnya saya takut dengan data, tapi para mentor sangat sabar dan membuat proses belajar jadi menyenangkan. Pengalaman terbaik adalah saat saya berhasil memvisualisasikan data dan menemukan insight yang tidak terduga."',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBrE1szEhpmXI4V6LW9Y0omw3cRHgOUtSrkN7T2IECuVjQU5LUrbcWUHmu5cGDHUfQ95N0Z-9z_pFvZagVeCV7LsUMVAe2yAERX6wDMF7hSlXJij23A6Q4H2W-2Fy5uwtxMcg36CplnNQ_UXpMVaqi0T7coEISo_QJWtAoBXjDEq2U0OEGpmJZI9l2w3x-Kmfw2T8Mo8KmdsuoPqAAM3LmARxRzP7h-0p7eC4OHqy3AWx_sEPqZYfDZOtpqmYVYeDgaZ0mG9bpiYXef',
-    imageHint: 'alumni portrait',
-  },
-];
 
 const GalleryItem = ({ item }: { item: any }) => {
     if (item.mediaType === 'image') {
@@ -105,27 +83,61 @@ export default function CampStoriesPage() {
 
   const { data: stories, isLoading } = useCollection(storiesQuery);
 
+  const featuredStory = React.useMemo(() => stories?.[0], [stories]);
+  const otherStories = React.useMemo(() => stories?.slice(1), [stories]);
+
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
-      <main className="flex flex-col items-center w-full pt-20">
-        <div className="layout-content-container flex flex-col max-w-5xl flex-1 px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
-          <div className="w-full @container">
-            <div className="flex flex-col gap-6 px-4 py-8 text-center items-center">
-                <div className="flex flex-col gap-2">
-                  <h1 className="font-display text-primary dark:text-white text-4xl font-black leading-tight tracking-[-0.033em] @[480px]:text-5xl">Cerita Camp</h1>
-                  <h2 className="text-base font-normal leading-relaxed max-w-2xl text-neutral-subtle">Kisah inspiratif dan pengalaman tak terlupakan dari para alumni kami. Lihat bagaimana mereka mengubah masa depan.</h2>
+      <main className="flex-1 pt-20">
+        
+        {isLoading && (
+            <div className="relative w-full h-[60vh] bg-gray-200 dark:bg-gray-800 animate-pulse">
+                <div className="absolute inset-0 flex flex-col justify-center items-center text-center p-4">
+                    <Skeleton className="h-10 w-3/4 max-w-lg" />
+                    <Skeleton className="h-6 w-1/2 max-w-md mt-4" />
                 </div>
-                <Button asChild className={cn("btn-fill-bottom-animation", "flex self-center @[864px]:self-start min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-accent-1 text-primary text-base font-bold leading-normal tracking-[0.015em]")}>
-                  <Link href="/register">
-                    <span className="btn-text">Ikut Program</span>
-                  </Link>
-                </Button>
             </div>
-          </div>
+        )}
+
+        {!isLoading && featuredStory && (
+            <section className="relative w-full h-[60vh] flex items-center justify-center text-center text-white">
+                <Image
+                    src={featuredStory.embedUrl}
+                    alt={featuredStory.title}
+                    layout="fill"
+                    objectFit="cover"
+                    className="brightness-50"
+                    priority
+                />
+                <div className="relative z-10 p-4">
+                     <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tighter">
+                        {featuredStory.title}
+                    </h1>
+                     {featuredStory.description && (
+                        <p className="mt-4 text-lg md:text-xl max-w-2xl mx-auto text-gray-200">
+                            {featuredStory.description}
+                        </p>
+                    )}
+                </div>
+            </section>
+        )}
+
+        <div className="layout-content-container flex flex-col max-w-5xl flex-1 px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+          {!featuredStory && !isLoading && (
+             <div className="w-full @container">
+                <div className="flex flex-col gap-6 px-4 py-8 text-center items-center">
+                    <div className="flex flex-col gap-2">
+                    <h1 className="font-display text-primary dark:text-white text-4xl font-black leading-tight tracking-[-0.033em] @[480px]:text-5xl">Cerita Camp</h1>
+                    <h2 className="text-base font-normal leading-relaxed max-w-2xl text-neutral-subtle">Kisah inspiratif dan pengalaman tak terlupakan dari para alumni kami. Lihat bagaimana mereka mengubah masa depan.</h2>
+                    </div>
+                </div>
+              </div>
+          )}
           
-          <h2 className="font-display text-primary dark:text-white text-2xl font-bold leading-tight tracking-[-0.015em] px-4 pb-4 pt-12 text-center">Galeri Momen Camp</h2>
+          <h2 className="font-display text-primary dark:text-white text-2xl font-bold leading-tight tracking-[-0.015em] px-4 pb-4 pt-8 text-center">Galeri Momen Camp</h2>
           <p className="text-center max-w-2xl mx-auto px-4 pb-12 text-neutral-subtle">Melihat lebih dekat keseruan, kolaborasi, dan inovasi yang terjadi di setiap camp.</p>
+          
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 px-4 w-full">
              {isLoading ? (
                 Array.from({ length: 6 }).map((_, index) => (
@@ -134,37 +146,12 @@ export default function CampStoriesPage() {
                     </div>
                 ))
              ) : (
-                stories?.map((story) => <GalleryItem key={story.id} item={story} />)
+                otherStories?.map((story) => <GalleryItem key={story.id} item={story} />)
              )}
+             
              {!isLoading && (!stories || stories.length === 0) && (
                 <p className="col-span-full text-center text-neutral-subtle py-10">Belum ada item galeri yang ditambahkan.</p>
              )}
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-4 w-full mt-20">
-            {testimonials.map((testimonial) => (
-              <div key={testimonial.author} className="flex flex-col gap-4 rounded-xl border border-gray-200 dark:border-primary/20 bg-white dark:bg-primary/5 p-6">
-                <div className="flex items-center gap-4">
-                  <Image 
-                    className="w-12 h-12 object-cover rounded-full" 
-                    alt={`Foto ${testimonial.author}`} 
-                    src={testimonial.image}
-                    width={48}
-                    height={48}
-                    data-ai-hint={testimonial.imageHint}
-                  />
-                  <div className="flex flex-col">
-                    <h3 className="font-display text-primary dark:text-white font-bold">{testimonial.author}</h3>
-                    <p className="text-sm text-neutral-subtle">{testimonial.role}</p>
-                  </div>
-                </div>
-                <p className="text-base font-normal leading-relaxed">{testimonial.quote}</p>
-              </div>
-            ))}
-          </div>
-          <div className="w-full text-center px-4 py-20">
-            <p className="font-display text-2xl md:text-3xl font-bold text-primary dark:text-white leading-tight">"Lebih dari 95% alumni kami merasa lebih siap menghadapi tantangan masa depan setelah mengikuti camp."</p>
-            <p className="mt-4 text-sm text-neutral-subtle">- Survei Dampak Alumni 2023</p>
           </div>
         </div>
       </main>
