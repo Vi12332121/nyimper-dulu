@@ -40,16 +40,17 @@ async function getEventData(slug: string) {
     return null;
   }
 
-  // Basic serialization: convert Timestamps to strings if they exist
-  const serializableData = JSON.parse(JSON.stringify(eventData, (key, value) => {
-    if (value && value.hasOwnProperty('_seconds')) { // Firebase Admin SDK Timestamps
-      return new Date(value._seconds * 1000).toISOString();
+  // Handle Timestamp serialization
+  Object.keys(eventData).forEach(key => {
+    const value = eventData[key];
+    // Check if the value is a Firestore Timestamp
+    if (value && typeof value.toDate === 'function') {
+      eventData[key] = value.toDate().toISOString();
     }
-    return value;
-  }));
+  });
 
 
-  return { ...serializableData, id: eventId };
+  return { ...eventData, id: eventId };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
