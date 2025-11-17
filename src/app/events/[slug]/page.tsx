@@ -63,7 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  // Create a plain text description for metadata
+  // Create a plain text description for metadata, handle case where description might be null
   const plainDescription = (eventData.description || '')
     .replace(/<[^>]*>?/gm, '') // Remove HTML tags
     .replace(/\s+/g, ' ') // Condense whitespace
