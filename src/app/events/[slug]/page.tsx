@@ -40,17 +40,19 @@ async function getEventData(slug: string) {
     return null;
   }
 
-  // Handle Timestamp serialization
-  Object.keys(eventData).forEach(key => {
+  // Robustly serialize Firestore Timestamps to strings
+  const serializableData: { [key: string]: any } = {};
+  for (const key in eventData) {
     const value = eventData[key];
-    // Check if the value is a Firestore Timestamp
     if (value && typeof value.toDate === 'function') {
-      eventData[key] = value.toDate().toISOString();
+      serializableData[key] = value.toDate().toISOString();
+    } else {
+      serializableData[key] = value;
     }
-  });
+  }
 
 
-  return { ...eventData, id: eventId };
+  return { ...serializableData, id: eventId };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
