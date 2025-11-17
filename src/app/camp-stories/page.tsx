@@ -123,7 +123,25 @@ export default function CampStoriesPage() {
                 </Button>
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-4 w-full">
+          
+          <h2 className="font-display text-primary dark:text-white text-2xl font-bold leading-tight tracking-[-0.015em] px-4 pb-4 pt-12 text-center">Galeri Momen Camp</h2>
+          <p className="text-center max-w-2xl mx-auto px-4 pb-12 text-neutral-subtle">Melihat lebih dekat keseruan, kolaborasi, dan inovasi yang terjadi di setiap camp.</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 px-4 w-full">
+             {isLoading ? (
+                Array.from({ length: 6 }).map((_, index) => (
+                    <div key={index} className="aspect-w-1 aspect-h-1">
+                        <Skeleton className="w-full h-full rounded-xl" />
+                    </div>
+                ))
+             ) : (
+                stories?.map((story) => <GalleryItem key={story.id} item={story} />)
+             )}
+             {!isLoading && (!stories || stories.length === 0) && (
+                <p className="col-span-full text-center text-neutral-subtle py-10">Belum ada item galeri yang ditambahkan.</p>
+             )}
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-4 w-full mt-20">
             {testimonials.map((testimonial) => (
               <div key={testimonial.author} className="flex flex-col gap-4 rounded-xl border border-gray-200 dark:border-primary/20 bg-white dark:bg-primary/5 p-6">
                 <div className="flex items-center gap-4">
@@ -147,22 +165,6 @@ export default function CampStoriesPage() {
           <div className="w-full text-center px-4 py-20">
             <p className="font-display text-2xl md:text-3xl font-bold text-primary dark:text-white leading-tight">"Lebih dari 95% alumni kami merasa lebih siap menghadapi tantangan masa depan setelah mengikuti camp."</p>
             <p className="mt-4 text-sm text-neutral-subtle">- Survei Dampak Alumni 2023</p>
-          </div>
-          <h2 className="font-display text-primary dark:text-white text-2xl font-bold leading-tight tracking-[-0.015em] px-4 pb-4 pt-12 text-center">Galeri Momen Camp</h2>
-          <p className="text-center max-w-2xl mx-auto px-4 pb-12 text-neutral-subtle">Melihat lebih dekat keseruan, kolaborasi, dan inovasi yang terjadi di setiap camp.</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 px-4 w-full">
-             {isLoading ? (
-                Array.from({ length: 6 }).map((_, index) => (
-                    <div key={index} className="aspect-w-1 aspect-h-1">
-                        <Skeleton className="w-full h-full rounded-xl" />
-                    </div>
-                ))
-             ) : (
-                stories?.map((story) => <GalleryItem key={story.id} item={story} />)
-             )}
-             {!isLoading && (!stories || stories.length === 0) && (
-                <p className="col-span-full text-center text-neutral-subtle py-10">Belum ada item galeri yang ditambahkan.</p>
-             )}
           </div>
         </div>
       </main>
