@@ -9,6 +9,7 @@ type Props = {
 
 // Simplified metadata as we are moving data fetching to the client
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  // Metadata will be dynamically set in the client component via useEffect
   return {
     title: `Detail Acara - FutureSkillsCamp`,
     description: `Lihat detail lengkap untuk acara di FutureSkillsCamp.`,
