@@ -158,7 +158,14 @@ type MemoFirebase <T> = T & {__memo?: boolean};
 
 export function useMemoFirebase<T>(factory: () => T, deps: DependencyList): T {
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const memoized = useMemo(factory, deps);
+  const memoized = useMemo(() => {
+    // Before running the factory, check if any dependency is null or undefined.
+    // This is crucial for preventing Firestore calls with uninitialized values.
+    if (deps.some(dep => dep === null || dep === undefined)) {
+        return null;
+    }
+    return factory();
+  }, deps);
   
   if(typeof memoized !== 'object' || memoized === null) return memoized;
   (memoized as MemoFirebase<T>).__memo = true;
