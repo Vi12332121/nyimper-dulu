@@ -1,5 +1,4 @@
 
-import { collection, query, where, getDocs, getDoc, doc } from 'firebase/firestore';
 import { getFirebaseAdmin } from '@/firebase/server-init';
 import type { Metadata } from 'next';
 import EventDetailClient from './event-detail-client';
@@ -16,45 +15,41 @@ async function getEventData(slug: string) {
   let eventId: string | null = null;
 
   try {
-    const eventsQuery = query(collection(firestore, 'events'), where('slug', '==', slug));
-    const querySnapshot = await getDocs(eventsQuery);
+    const eventsQuery = firestore.collection('events').where('slug', '==', slug);
+    const querySnapshot = await eventsQuery.get();
 
     if (!querySnapshot.empty) {
       const eventDoc = querySnapshot.docs[0];
       eventData = eventDoc.data();
       eventId = eventDoc.id;
     } else {
-      // Fallback to check if the slug is actually an ID for backward compatibility or direct access
-      const docRef = doc(firestore, 'events', slug);
-      const docSnap = await getDoc(docRef);
-      if (docSnap.exists()) {
+      // Fallback to check if the slug is an ID
+      const docRef = firestore.collection('events').doc(slug);
+      const docSnap = await docRef.get();
+      if (docSnap.exists) {
         eventData = docSnap.data();
         eventId = docSnap.id;
       }
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error fetching event data on server:", error);
     // Return a structured error to be displayed in the client component for debugging
-    return { error: { message: (error as Error).message, stack: (error as Error).stack } };
+    return { error: { message: error.message, stack: error.stack } };
   }
 
   if (!eventData || !eventId) {
     return null;
   }
   
-  // Safe serialization
-  const serializableData: { [key: string]: any } = { id: eventId };
-  for (const key in eventData) {
-    const value = eventData[key];
-    if (value && typeof value === 'object' && value.hasOwnProperty('_seconds')) {
-      // It's a Firestore Timestamp
-      serializableData[key] = new Date(value._seconds * 1000).toISOString();
-    } else {
-      serializableData[key] = value;
+  // Safe serialization: convert Timestamps and other non-serializable types to strings
+  const serializableData = JSON.parse(JSON.stringify(eventData, (key, value) => {
+    if (value && value.toDate) { // Check for Firestore Timestamp
+      return value.toDate().toISOString();
     }
-  }
+    return value;
+  }));
 
-  return serializableData;
+  return { ...serializableData, id: eventId };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

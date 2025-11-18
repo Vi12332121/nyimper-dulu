@@ -34,7 +34,7 @@ export default function EventDetailClient({ initialEvent, slug }: { initialEvent
               <AlertDescription>
                 <p>Terjadi kesalahan saat mengambil data di server. Silakan periksa log untuk detailnya.</p>
                 <p className="font-mono text-sm mt-2"><strong>Pesan:</strong> {initialEvent.error.message}</p>
-                <pre className="font-mono text-xs mt-2 bg-gray-100 p-2 rounded max-h-60 overflow-auto">
+                <pre className="font-mono text-xs mt-2 bg-gray-100 dark:bg-gray-800 p-2 rounded max-h-60 overflow-auto">
                     {initialEvent.error.stack}
                 </pre>
               </AlertDescription>
@@ -46,11 +46,13 @@ export default function EventDetailClient({ initialEvent, slug }: { initialEvent
     );
   }
 
-  const { data: event, isLoading } = useDoc(useMemoFirebase(() => {
+  const eventRef = useMemoFirebase(() => {
     // Only subscribe to client-side updates if we have an ID
     if (!firestore || !initialEvent?.id) return null;
     return doc(firestore, 'events', initialEvent.id);
-  }, [firestore, initialEvent?.id]));
+  }, [firestore, initialEvent?.id]);
+
+  const { data: event, isLoading } = useDoc(eventRef);
   
   // Display server-fetched data initially, then update with real-time data from the client.
   const displayEvent = event || initialEvent;
@@ -238,4 +240,3 @@ export default function EventDetailClient({ initialEvent, slug }: { initialEvent
     </div>
   );
 }
-
