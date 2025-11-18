@@ -91,6 +91,29 @@ export default function EventDetailClient({ eventId, serverConfigStatus }: { eve
       </div>
     );
   }
+  
+  if (!isLoading && !displayEvent) {
+    return (
+        <div className="flex flex-col min-h-screen">
+            <Header />
+            <main className="flex-1 flex items-center justify-center py-20 pt-36">
+                <div className="max-w-xl mx-auto px-4 text-center">
+                    <Alert variant="destructive">
+                        <AlertTitle className="font-bold">Acara Tidak Ditemukan</AlertTitle>
+                        <AlertDescription>
+                            <p>Kami tidak dapat menemukan acara dengan ID yang Anda berikan. Dokumen mungkin tidak ada di database produksi atau telah dihapus.</p>
+                            <p className="font-mono text-xs mt-2">ID Acara: {eventId}</p>
+                        </AlertDescription>
+                    </Alert>
+                    <Button asChild variant="link" className="mt-4">
+                        <Link href="/events">Kembali ke Daftar Acara</Link>
+                    </Button>
+                </div>
+            </main>
+            <Footer />
+        </div>
+    );
+  }
 
   const formatDateRange = (start: string, end: string) => {
     if (!start || !end) return '';
@@ -249,17 +272,11 @@ export default function EventDetailClient({ eventId, serverConfigStatus }: { eve
                   </div>
               </section>
               </>
-            ) : (
-              <div className="text-center py-20">
-                  <h2 className="font-display text-2xl font-bold text-primary dark:text-white">Acara tidak ditemukan</h2>
-                  <p className="text-neutral-subtle mt-2">Acara yang Anda cari mungkin tidak ada atau telah dipindahkan.</p>
-                  <Button asChild variant="link" className="mt-4">
-                    <Link href="/events">Kembali ke daftar acara</Link>
-                  </Button>
-              </div>
-            )}
+            ) : null }
       </main>
       <Footer />
     </div>
   );
 }
+
+    
