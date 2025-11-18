@@ -17,9 +17,14 @@ import {
 } from "@/components/ui/dialog"
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
+type ServerConfigStatus = {
+  projectId: boolean;
+  clientEmail: boolean;
+  privateKey: boolean;
+};
 
 // This component now fetches its own data based on the eventId prop.
-export default function EventDetailClient({ eventId }: { eventId: string }) {
+export default function EventDetailClient({ eventId, serverConfigStatus }: { eventId: string, serverConfigStatus: ServerConfigStatus }) {
   const firestore = useFirestore();
 
   // Query to find the event by its ID.
@@ -122,9 +127,22 @@ export default function EventDetailClient({ eventId }: { eventId: string }) {
     <div className="flex flex-col min-h-screen">
       <Header />
       <main className="flex-1 pt-20">
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+              <Alert variant={!Object.values(serverConfigStatus).every(Boolean) ? "destructive" : "default"} className="bg-blue-50 border-blue-200 text-blue-900 dark:bg-blue-900/50 dark:border-blue-700 dark:text-blue-200">
+                <AlertTitle className="font-bold">Status Variabel Lingkungan Server</AlertTitle>
+                <AlertDescription>
+                  <ul className="list-disc pl-5 mt-2 text-sm">
+                    <li>`FIREBASE_PROJECT_ID` ter-load: <strong>{serverConfigStatus.projectId ? 'Ya' : 'Tidak'}</strong></li>
+                    <li>`FIREBASE_CLIENT_EMAIL` ter-load: <strong>{serverConfigStatus.clientEmail ? 'Ya' : 'Tidak'}</strong></li>
+                    <li>`FIREBASE_PRIVATE_KEY` ter-load: <strong>{serverConfigStatus.privateKey ? 'Ya' : 'Tidak'}</strong></li>
+                  </ul>
+                   {!Object.values(serverConfigStatus).every(Boolean) && <p className="mt-2 text-xs">Satu atau lebih variabel tidak ditemukan. Ini adalah penyebab umum dari *Internal Server Error* di lingkungan produksi.</p>}
+                </AlertDescription>
+              </Alert>
+            </div>
             {displayEvent ? (
               <>
-              <section className="py-12 md:py-20 bg-white dark:bg-primary/5">
+              <section className="py-12 md:py-20">
                   <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                   <div className="text-center">
                       <p className="font-body text-accent-1 font-bold">{displayEvent.tags?.join(', ')}</p>
@@ -136,7 +154,7 @@ export default function EventDetailClient({ eventId }: { eventId: string }) {
                   </div>
               </section>
   
-              <section className="py-16 md:py-24">
+              <section className="pb-16 md:pb-24">
                   <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                        <Dialog>
                           <DialogTrigger asChild>

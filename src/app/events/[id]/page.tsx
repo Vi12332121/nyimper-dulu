@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 // This Server Component now only extracts the ID and passes it to the Client Component.
-// All data fetching logic is moved to the client to resolve the server-side rendering error.
+// It also passes server-side environment variable status for debugging purposes.
 export default async function CampDetailPage({ params }: Props) {
   const { id } = params;
 
@@ -24,5 +24,13 @@ export default async function CampDetailPage({ params }: Props) {
     notFound();
   }
 
-  return <EventDetailClient eventId={id} />;
+  // Safely read server environment variables to pass their status to the client.
+  // We pass boolean flags for security, not the actual values.
+  const serverConfigStatus = {
+    projectId: !!process.env.FIREBASE_PROJECT_ID,
+    clientEmail: !!process.env.FIREBASE_CLIENT_EMAIL,
+    privateKey: !!process.env.FIREBASE_PRIVATE_KEY,
+  };
+
+  return <EventDetailClient eventId={id} serverConfigStatus={serverConfigStatus} />;
 }
