@@ -124,7 +124,7 @@ export default function EventsGrid() {
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
                                     <DropdownMenuItem asChild>
-                                        <Link href={`/events/${event.id}`} target="_blank">Lihat Detail</Link>
+                                        <Link href={`/events/${event.slug}`} target="_blank">Lihat Detail</Link>
                                     </DropdownMenuItem>
                                     <DropdownMenuItem asChild>
                                         <Link href={`/admin/edit-event/${event.id}`}>Ubah</Link>

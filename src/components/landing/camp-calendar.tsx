@@ -117,7 +117,7 @@ const CampCalendar = () => {
                                                 <span className="text-xs uppercase">{format(eventDate, 'MMM', { locale: id })}</span>
                                             </div>
                                             <div className="flex-1">
-                                                <Link href={`/events/${event.id}`} className="font-bold text-primary dark:text-white hover:underline">{event.name}</Link>
+                                                <Link href={`/events/${event.slug}`} className="font-bold text-primary dark:text-white hover:underline">{event.name}</Link>
                                                 <p className="text-sm text-neutral-subtle">{event.duration} - {status.text}</p>
                                             </div>
                                             <Button asChild size="sm" className={`${status.color} font-bold`} disabled={status.disabled}>

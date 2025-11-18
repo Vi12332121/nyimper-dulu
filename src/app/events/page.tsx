@@ -35,7 +35,7 @@ const EventItem = ({ event }: { event: any }) => (
         <Button
             asChild
             className="w-full sm:w-auto mt-4 sm:mt-0 flex-shrink-0 min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-11 px-6 bg-accent-1 text-primary text-sm font-bold leading-normal tracking-wide hover:opacity-90 transition-opacity">
-            <Link href={`/events/${event.id}`}>
+            <Link href={`/events/${event.slug}`}>
                 <span className="truncate">Detail & Daftar</span>
             </Link>
         </Button>
